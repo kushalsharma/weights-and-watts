@@ -1,6 +1,6 @@
 # Episode 2: Fish Audio Drama 3 on a 12 GB RTX 3060, a two-host podcast like NotebookLM's
 
-Watch the episode: coming soon <!-- VIDEO LINK: replace "coming soon" with the episode's YouTube URL (https://www.youtube.com/watch?v=…) -->
+Watch the episode: https://www.youtube.com/watch?v=7GtaugumI3o
 
 NotebookLM turns a document into two hosts talking it through. The episode takes one minute of its two hosts, the opening of an Audio Overview of the series bible for our science-fiction series *The Echo of Lazarus*, and makes that minute again with the same lines: on the processor, on a 12 GB RTX 3060 at home, on a 24 GB card rented on Colab, and through Gemini TTS. Every take says the same nine lines, so you can hold each one up against the original.
 
