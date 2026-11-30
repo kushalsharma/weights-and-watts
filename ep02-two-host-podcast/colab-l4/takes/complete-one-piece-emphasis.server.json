@@ -1,0 +1,22 @@
+{
+ "host": "127.0.0.1",
+ "backend": "cuda",
+ "device": 0,
+ "threads": 8,
+ "lazy_load": false,
+ "max_loaded_models": 1,
+ "max_request_body_bytes": 67108864,
+ "models": [
+  {
+   "id": "drama3",
+   "family": "fish_drama3",
+   "path": "models/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
+   "task": "clon",
+   "mode": "streaming",
+   "session_options": {
+    "fish_drama3.cpu_expert_layers": 0,
+    "fish_drama3.context_length": 8192
+   }
+  }
+ ]
+}

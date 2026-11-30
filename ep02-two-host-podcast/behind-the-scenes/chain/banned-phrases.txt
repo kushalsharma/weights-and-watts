@@ -1,0 +1,28 @@
+# Phrases the lint refuses. One per line, matched whole-word, ignoring case.
+# A trailing * matches any ending (delv* catches delve, delves, delving).
+# "@after-first:" means the phrase is allowed in the first segment only.
+
+welcome back
+in conclusion
+in summary
+to sum up
+to summarize
+as we discussed
+as we mentioned
+as mentioned earlier
+as we said earlier
+it's worth noting
+it is worth noting
+delv*
+without further ado
+stay tuned
+moving on to
+let's unpack
+that's a great question
+at the end of the day
+needless to say
+
+@after-first: welcome to
+@after-first: today we're
+@after-first: in this episode
+@after-first: let's dive in

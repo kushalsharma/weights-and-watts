@@ -1,0 +1,5 @@
+- Format: main lines start "A: " or "B: ". A backchannel is the listening host's reaction of one to four words, on its own line directly under the line it reacts to, written  B (on "word"): Mm-hm.  where the quoted word is one single word copied from the line above. Main lines alternate between hosts, except that a host may carry on after a backchannel from the other. Never two backchannels in a row.
+- This is the spoken transcript: keep its fillers, restarts, cut-offs (a line ending in a dash, picked up by the other host) and backchannels about as frequent as they are now. Do not add more backchannels than it has.
+- The only things allowed in square brackets are [laugh], [sigh] and [pause]. No parentheses.
+- Numbers, dates, units and abbreviations are written as they are said, in words: no digits, no symbols, no all-capital words (initials are capital letters with spaces, "D N A").
+- Lines mostly short (many under eight words), a few long, none over sixty words.

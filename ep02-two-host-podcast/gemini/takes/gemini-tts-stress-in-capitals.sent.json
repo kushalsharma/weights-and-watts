@@ -1,0 +1,44 @@
+{
+ "model": "google/gemini-3.8-flash-tts",
+ "input": [
+  {
+   "text": "You know, usually when we think of a global apocalypse, we TEND to imagine it being really loud, like explosions, sirens, cities crumbling.",
+   "voice": "Zubenelgenubi"
+  },
+  {
+   "text": "Right. Yeah. People panicking in the STREETS. We just assume chaos and destruction are, you know, inherently noisy events.",
+   "voice": "Sulafat"
+  },
+  {
+   "text": "Exactly. HUMAN HISTORY has basically conditioned us to associate danger with volume.",
+   "voice": "Zubenelgenubi"
+  },
+  {
+   "text": "Oh, for sure.",
+   "voice": "Sulafat"
+  },
+  {
+   "text": "But the ARCHITECTURE of the DOOMSDAY you've designed in your pitch documents for your sci-fi thriller series, The Echo of Lazarus, it GOES in the exact opposite direction.",
+   "voice": "Zubenelgenubi"
+  },
+  {
+   "text": "It really does. It's so quiet.",
+   "voice": "Sulafat"
+  },
+  {
+   "text": "Right. You've CREATED this EXTINCTION-LEVEL event that is, well, for all intents and purposes, it's just a whisper.",
+   "voice": "Zubenelgenubi"
+  },
+  {
+   "text": "Yeah. It all begins with a NINETEEN point four kilohertz audio signal, which is FASCINATING, because most adults can't even perceive a frequency that high.",
+   "voice": "Sulafat"
+  },
+  {
+   "text": "Exactly. Yet this signal is hidden inside standard emergency weather alerts, and it triggers these dormant neural nanites that have been secretly seeded into, like, NINETY-EIGHT percent of the global population.",
+   "voice": "Zubenelgenubi"
+  }
+ ],
+ "instructions": "Speak with a natural General American English accent, relaxed and conversational, like two podcast hosts talking to each other. Natural pace. Words in capitals are stressed: lean on them lightly and briefly, never shout.",
+ "response_format": "pcm",
+ "store": false
+}

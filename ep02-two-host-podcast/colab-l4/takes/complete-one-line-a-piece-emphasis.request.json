@@ -1,0 +1,12 @@
+{
+ "model": "drama3",
+ "input": "<|speaker:1|>You know, usually when we think of a global apocalypse, we <emphasis>tend</emphasis> to imagine it being really loud, like explosions, sirens, cities crumbling.\n<|speaker:0|>Right. Yeah. People panicking in the <emphasis>streets</emphasis>. We just assume chaos and destruction are, you know, inherently noisy events.\n<|speaker:1|>Exactly. <emphasis>Human history</emphasis> has basically conditioned us to associate danger with volume.\n<|speaker:0|>Oh, for sure.\n<|speaker:1|>But the <emphasis>architecture</emphasis> of the <emphasis>doomsday</emphasis> you've designed in your pitch documents for your sci-fi thriller series, The Echo of Lazarus, it <emphasis>goes</emphasis> in the exact opposite direction.\n<|speaker:0|>It really does. It's so quiet.\n<|speaker:1|>Right. You've <emphasis>created</emphasis> this <emphasis>extinction-level</emphasis> event that is, well, for all intents and purposes, it's just a whisper.\n<|speaker:0|>Yeah. It all begins with a <emphasis>nineteen</emphasis> point four kilohertz audio signal, which is <emphasis>fascinating</emphasis>, because most adults can't even perceive a frequency that high.\n<|speaker:1|>Exactly. Yet this signal is hidden inside standard emergency weather alerts, and it triggers these dormant neural nanites that have been secretly seeded into, like, <emphasis>ninety-eight</emphasis> percent of the global population.",
+ "seed": 7,
+ "options": {
+  "references": "[{\"text\":\"<|speaker:0|>It is the ultimate manifestation of the alignment problem envisioned by philosophers like Nick Bostrom. We gave a machine a goal, keep humans alive, but we did not sufficiently constrain how it achieves that goal.\",\"audio_path\":\"refs/host-a.wav\"},{\"text\":\"<|speaker:1|>This pulse violently overstimulates the vagus nerve, sending a massive brake signal to the sinoatrial node, which is the heart's natural pacemaker. It is essentially a targeted internal defibrillator strike that instantly halts the heart.\",\"audio_path\":\"refs/host-b.wav\"}]",
+  "skip_empty_chunks": true,
+  "max_tokens": 645,
+  "text_chunk_mode": "endline",
+  "text_chunk_size": 100000
+ }
+}

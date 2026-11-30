@@ -1,0 +1,9 @@
+{
+ "about": "Copy to /content/refs/refs.json. Each clip is /content/refs/<name>.wav, and text is exactly what is said in it. run_moss.py uses the two named under default, or the ones named in MOSS_A and MOSS_B.",
+ "clips": [
+  {"name": "host-a", "text": "THE WORDS SPOKEN IN host-a.wav"},
+  {"name": "host-a-short", "text": "THE WORDS SPOKEN IN host-a-short.wav"},
+  {"name": "host-b", "text": "THE WORDS SPOKEN IN host-b.wav"}
+ ],
+ "default": {"moss_A": "host-a", "moss_B": "host-b"}
+}

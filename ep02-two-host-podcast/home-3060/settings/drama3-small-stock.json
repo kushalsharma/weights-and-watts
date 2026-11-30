@@ -1,0 +1,43 @@
+{
+ "server": {
+  "host": "127.0.0.1",
+  "backend": "cuda",
+  "device": 0,
+  "threads": 8,
+  "lazy_load": false,
+  "max_loaded_models": 1,
+  "max_request_body_bytes": 67108864,
+  "models": [
+   {
+    "id": "drama3",
+    "family": "fish_drama3",
+    "path": "models/drama3-small-IQ3_XXS.gguf",
+    "task": "clon",
+    "mode": "streaming",
+    "session_options": {
+     "fish_drama3.cpu_expert_layers": 0,
+     "fish_drama3.context_length": 4096
+    }
+   }
+  ]
+ },
+ "request": {
+  "model": "drama3",
+  "seed": 7,
+  "options": {
+   "skip_empty_chunks": true,
+   "max_tokens": 645
+  }
+ },
+ "references": [
+  {
+   "text": "<|speaker:0|>Multimodal generative models need a unified modeling method to process both discrete data and continuous data, for example video, audio and robot actions.",
+   "audio_path": "refs/maya-10s.wav"
+  },
+  {
+   "text": "<|speaker:1|>And that messaging absolutely landed with the user base, at least initially. People were incredibly excited.",
+   "audio_path": "refs/frank-7s.wav"
+  }
+ ],
+ "voices": "VibeVoice's stock clips"
+}

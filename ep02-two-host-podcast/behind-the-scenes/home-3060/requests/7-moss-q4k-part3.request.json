@@ -1,0 +1,10 @@
+{
+ "model": "moss",
+ "input": "[S2] Oh no.\n[S2] And people get sick.\n[S1] Twelve seconds after they're exposed, the heart stops. It's forced to start again, and the eyes come up milky white.\n[S2] Oh, wow.\n[S2] And Maya's just lucky. She's one of the two percent.\n[S1] That's wrong too. And the wait is in real time: eight episodes of forty-five minutes, six hours exactly, all of it in darkness, and—",
+ "seed": 7,
+ "language": "English",
+ "options": {
+  "voice_samples": "refs/host-a.wav,refs/host-b.wav",
+  "reference_text": "[S1] THE WORDS SPOKEN IN refs/host-a.wav [S2] THE WORDS SPOKEN IN refs/host-b.wav"
+ }
+}

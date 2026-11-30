@@ -1,0 +1,14 @@
+# What a run makes or fetches: the runtime, the model files, your voice clips and the sound stay out of the repository.
+audiocpp/
+acpp/
+acpp-dl/
+models/
+refs/
+out/
+phonon/
+gpu.lock
+*.gguf
+*.wav
+*.pcm
+*.mp3
+*.m4a

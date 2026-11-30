@@ -5,9 +5,10 @@ Code, prompts and measured numbers from [Weights & Watts](https://www.youtube.co
 | Episode | Folder | Models |
 |---|---|---|
 | 1 | [`ep01-h3-image/`](ep01-h3-image/) | MiniMax H3-Image and Pruna's P-H3-Image, on an RTX 3060 12 GB and on Colab's L4 and A100 |
+| 2 | [`ep02-two-host-podcast/`](ep02-two-host-podcast/) | One minute of NotebookLM's two hosts made again: Fish Audio's Drama 3 small on an RTX 3060 12 GB, the complete Drama 3 on Colab's L4, Phonon on the processor, and Gemini 3.8 Flash TTS through an API. The earlier trials with MOSS-TTSD, VibeVoice and SoulX-Podcast are in its `behind-the-scenes/` |
 
 Each folder has its own README, which covers everything from installing to reading the results.
 
-This repository holds code, prompts, settings and numbers. It holds no model weights and no generated pictures: the scripts fetch the weights from the makers' own pages, and those come under the makers' own licences.
+This repository holds code, prompts, settings and numbers. It holds no model weights and no generated pictures or audio: the scripts fetch the weights from the makers' own pages, and those come under the makers' own licences.
 
 By Kushal Sharma. The code is under the [MIT License](LICENSE).

@@ -1,0 +1,3 @@
+- Format: each line starts "A: " or "B: " and the hosts alternate. This is the clean script: no "um", no sounds, nothing in brackets or parentheses.
+- Numbers, dates, units and abbreviations are written as they are said: no digits, no symbols, no all-capital words.
+- Lines mostly short (many under eight words), a few long, none over sixty words.

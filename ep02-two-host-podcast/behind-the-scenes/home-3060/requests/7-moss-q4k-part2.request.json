@@ -1,0 +1,10 @@
+{
+ "model": "moss",
+ "input": "[S2] Okay, so we're after what the pictures changed, what's only proposed, and what's still waiting on your decision. I'll be listening for whether the woman in them gets to be somebody.\n[S1] Hm. I'm not sure a face can do that.\n[S2] Before anything else, though, I want that alert explained. She heard it, and it left her alone.\n[S1] Well, the show sits on that answer until episode seven, so have a guess first.\n[S2] Um, the headphones. The headphones filtered it out.\n[S1] No, the ear isn't what picks it up. Before the story starts, a secret defense program seeded microscopic machines into the air. Nanites, lying dormant in ninety-eight percent of people. The signal wakes them.",
+ "seed": 7,
+ "language": "English",
+ "options": {
+  "voice_samples": "refs/host-a.wav,refs/host-b.wav",
+  "reference_text": "[S1] THE WORDS SPOKEN IN refs/host-a.wav [S2] THE WORDS SPOKEN IN refs/host-b.wav"
+ }
+}
