@@ -1,0 +1,20 @@
+subject_definitions:
+<Subject 1> is the young woman whose face comes from <Picture 1> and whose build, hair and clothing come from <Picture 2>: fair skin with light freckles, red lipstick, long wavy black hair worn loose past her shoulders, and a red sleeveless sundress with small white polka dots and a tie at the front of the bodice.
+<Subject 2> is the photo studio shared by <Picture 1> and <Picture 2>: a plain warm grey seamless backdrop under soft, even light.
+
+summary:
+[reference generation] A single static casting-tape shot of <Subject 1> seated in front of <Subject 2>, framed from the chest up, delivering one short line with fear.
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1]): fully_preserved - her face, freckles, red lipstick, long wavy black hair and red polka-dot dress are retained.
+<Subject 2> (appears in [Shot 1]): fully_preserved - the plain warm grey seamless backdrop and soft studio light are retained.
+
+detailed_description:
+The target video is a realistic, photographic casting tape with soft studio lighting and true-to-life colour.
+[Shot 1] A static medium close-up at eye level, the camera locked on a tripod, frames <Subject 1> from the chest up, centred in front of <Subject 2>, the plain warm grey seamless backdrop. She sits upright on a stool with relaxed shoulders, facing the lens directly. Her long wavy black hair falls loose over her shoulders onto the straps of her red sleeveless dress with small white polka dots and the tie at the front of the bodice. A large softbox outside the frame to the front left lights her face softly, with gentle fill on her right side and a faint shadow on the backdrop behind her right shoulder. Her skin shows natural texture and light freckles. Her shoulders draw in and her eyes dart off to the left of the frame. <Subject 1> (S1) whispers in a hushed, shaky young woman's voice, <d>[English] Did you hear that? Someone's in the house.</d> As she finishes, her lips stay slightly parted and her jaw stops moving. She freezes, eyes still fixed off to the left, listening, through the final frame. The camera does not move.
+
+overall_soundscape:
+Quiet studio room tone with a faint, steady ventilation hum and the soft rustle of fabric as she breathes.
+
+non_diegetic_music:
+N/A
