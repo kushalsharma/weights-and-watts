@@ -100,4 +100,5 @@ Both ran back to back on one machine. With the downloads and the loading, that c
 
 [`results/takes.csv`](results/takes.csv) has one row for each of the 25 takes: the route, the line, steps and seed, seconds to make, card memory at peak, the machine's memory, the card's average power and the watt-hours, Colab units, the video's size and length, its loudness, and whether speech recognition heard the line word for word. It heard every line in all 25.
 
+- Every take, playable, with its settings and the prompts: https://testedlocally.com/projects/casting-maya
 - Every take, with the full write-up: https://claude.ai/artifact/Gt4JuMLp9CedTqoVxm75Gb
