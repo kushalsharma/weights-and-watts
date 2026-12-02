@@ -1,0 +1,61 @@
+  [PLAN] the plan's VRAM tier is not being applied
+  10.3 GB on 0:NVIDIA GeForce RTX 3060 stays unused: the engine binary has no GPU backend, so there is nothing to apply it with. Rebuild the engine with CUDA=1 to use it.
+[gateway] 32768 tokens of context (0.2 GB of conversation state and 6.7 GB of prompt workspace of 47.8 GB); --ctx sets it
+[env] COLI_POLICY is not read by deepseek-v41 (it belongs to colibri) -- it will have no effect
+[gguf] /mnt/scratch/local-models/deepseek-v41-huihui/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf: deepseek41, 5 part(s), 47005 tensors under the checkpoint's names (925 renamed, 120 fused expert tensors split per expert, 0 kept as named), read in place
+[v41] GGUF experts: IQ1_S gate/up, IQ1_S down (layer 0)
+[v41] 40 layers, 384 experts/layer (6 routed), dim 5120, hc 4, window 128, engram on — loaded in 9.03s
+[VK] pipeline cache: ~/.cache/colibri/vk-pipelines/vk-10de-2504-94d8c080-95f772a2cdb282e6880f7944ce62b8f2.bin (read)
+[VK] VRAM pressure-proofing: memory_priority on, memory_budget on
+[VK] staged uploads: copied straight from host memory where its pages import (4 KiB pages; COLI_VK_UP_IMPORT=0 stages every copy)
+[VK] memory: staged uploads, resident data in device-local memory (type 1, 12288 MiB heap) copied from host staging memory (type 3) on a transfer queue (246 of 12288 MiB of device-local memory is host-visible)
+[VK] ready: NVIDIA GeForce RTX 3060, compute qfam 0, memtype 5, fused gate+up, absorb attention, tiled GEMM from S=2 and S*O>=4096 (cooperative matrix), staged uploads
+[VK] deepseek_v41: device ready, dense matrices on the device (default)
+[VK] deepseek_v41: dense chain on (a discrete GPU, beside the expert tier)
+[VK] deepseek_v41 chain fit: free 12527271936 B, reserve 1073741824 B, fixed 937165824 B (the engine's 450626560 B, the pools' 486539264 B), tail 1481124096 B, layers 138528472 267716568 160798168 138528472 138528472 138528472 138528472 138528472 160798168 138528472 138528472 138528472 138528472 138528472 298546904 147089112 147089112 147089112 147089112 147089112 164754648 147089112 147089112 147089112 157903064 147089112 147089112 121646808 132460760 121646808 121646808 121646808 132460760 121646808 121646808 121646808 132460760 121646808 121646808 121646808 B, matrices 136902724 265926728 158333016 136902724 136902724 136902724 136902724 136902724 158333016 136902724 136902724 136902724 136902724 136902724 295917660 145463364 145463364 145463364 145463364 145463364 161650772 145463364 145463364 145463364 156276812 145463364 145463364 120021060 130834508 120021060 120021060 120021060 130834508 120021060 120021060 120021060 130834508 120021060 120021060 120021060 B
+[VK] deepseek_v41 chain: 40 of 40 layers on the device (5.42 GiB), 0 on the CPU (free 11.67 GiB, reserve 1.00 GiB)
+[VK] chain: chain_gemv2 stages x in 48 KiB of shared memory, the device's limit
+[VK] deepseek_v41 chain: 40 layers on the device (4 compressing, 8 indexing, 2 engram), 4 streams, 2.2 MiB of parameters, 710 matrices (5483.4 MiB) on the device
+[VK] deepseek_v41 chain: 40 of 40 layers placed: 5749715732 B of matrices on the device (the fit counted 5749715732 B for these layers), chain buffers 58929856 B, device memory held 5972688896 B
+[VK] tier deepseek_v41: the GGUF experts' blocks go to the device as the file has them (IQ1_S gate/up, IQ1_S down on 20 of 40 layers, the others their own types)
+[PREFIX] store: up to 4096 MiB of the prompts read, kept by content for any later request (blocks of 256 tokens; COLI_PREFIX_STORE=0 off)
+[USAGE] expert history: 824400 selections (~/colibri-bench/run7-20261202-101707/history-history)
+[VK] tier deepseek_v41: on, NVIDIA GeForce RTX 3060, budget 4.90 GiB = 622 experts of 7.2 MiB (fmt 119, down fmt 119; 20 layers in 2 forms other than most layers', every expert in a room of its own form's size (3 sizes)), device memory, own queue, up to 16 promotions per token, balanced against the CPU, streaming cold experts of prompt steps through 64 slots
+[VK] deepseek_v41: the tier's host pool took 33.2 GiB of the RAM the expert cache was sized from: 20 slots a layer, not 118
+[VK] tier deepseek_v41: host pool on, 4633 experts in 33.25 GiB of system RAM the device reads over PCIe (the 14738 its memory leaves, not all of them; 4.00 GiB of RAM left for the KV and state the engine allocates later; COLI_VK_TIER_HOST=0 off, COLI_VK_TIER_HOST_GB sets it)
+[VK] host pool: its blocks are the process's own pages, imported (cached for the CPU; COLI_VK_HOST_POOL_IMPORT=0 takes the driver's)
+[VK] tier deepseek_v41: warm start, 5255 experts in 36.9s (5255 from the history, 0 more to fill the device)
+[gateway] input modalities: text (the engine loaded no vision tower; a picture gets a 400)
+OpenAI-compatible API listening on http://127.0.0.1:8000/v1
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[VK] deepseek_v41 chain: prompt chunks of up to 512 rows (1253 KiB a row; 1.52 GiB free on the device or in RAM, half of it at most; COLI_VK_CHAIN_ROWS sets it, COLI_VK_CHAIN_ROWS_MAX caps it at 8192)
+[VK] tier deepseek_v41: 63 of 64 streaming slots
+[VK] tier deepseek_v41 stream: a step of 27 rows; cold experts with 16 rows or more go to the device (the GEMM's 16 rows: the upload and the CPU's rows not measured yet); layer 0: 1 resident, 15 streamed (15 of them copied from the host pool), 24 kept on the CPU (30 rows), 50 of the host pool on the CPU in place (2 rows or fewer)
+[v41] engram table 0 (layer 1): 5736 lookups, 4% cache hits, 5488 rows read (1.4 MB)
+[v41] engram table 1 (layer 14): 5736 lookups, 4% cache hits, 5488 rows read (1.4 MB)
+[v41] expert I/O: 3925 misses, 29659.9 MB in 15.09s (1.97 GB/s); prefill 7371.0 MB, disk 3.49s, matmul 1.15s, wall 6.36s
+[VK] tier deepseek_v41 turn: device 23536 of 57360 routed experts (41.0%; this turn 23536 of 57360) | CPU RAM hits 2752, disk loads 3925 | resident 622 (budget 622, 4.88 GiB of 4.90 GiB, 20 blocks, frag 0.89) | uploads 5693 (39.83 GiB, 5255 warm), evictions 438, skipped 0 queue + 0 rate, failed 0 | device 4293.2 ms, CPU share 36364.7 ms, waited 111.7 ms (97% of device time hidden) | balance: device share 1.00, 0 rows handed to the CPU | hybrid: 8371 steps, 25862 host pool pairs computed by the CPU in place (16583.7 ms, 611 us a pair), and 40 prompt steps' 1286 pairs | exclusive: 418 RAM copies of device experts given up first | stream: 40 steps, 1 cold experts (7.2 MiB, 0.97 GB/s) and 17 rows streamed in 40 sub-batches, prefetched 0 (0 used), 974 cold experts (1556 rows) kept on the CPU, 434 host pool experts copied into the slots (3.03 GiB) | host pool: resident 4633 (budget 4633, 32.41 GiB of 33.25 GiB)
+[VK] deepseek_v41 chain: 213 forwards, 17346 frames (295785 ops, 150699 matmuls, 617 tiled GEMM, 0 indexer tiles), 12000.5 ms waiting for the device, 39762.3 ms of routed experts on the host, 105.9 MiB on the device
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[VK] tier deepseek_v41 stream: a step of 39 rows; cold experts with 16 rows or more go to the device (an upload of 7.2 MiB at 1.0 GB/s takes 7.766 ms, the CPU 3.1810 ms a row; the GEMM from 16 rows); layer 0: 1 resident, 18 streamed (18 of them copied from the host pool), 31 kept on the CPU (52 rows), 67 of the host pool on the CPU in place (2 rows or fewer)
+[v41] engram table 0 (layer 1): 14328 lookups, 13% cache hits, 12520 rows read (3.3 MB)
+[v41] engram table 1 (layer 14): 14328 lookups, 13% cache hits, 12520 rows read (3.3 MB)
+[v41] expert I/O: 10107 misses, 76587.3 MB in 38.17s (2.01 GB/s); prefill 10071.8 MB, disk 4.69s, matmul 1.70s, wall 7.99s
+[VK] tier deepseek_v41 turn: device 46148 of 143280 routed experts (32.2%; this turn 22612 of 85920) | CPU RAM hits 9175, disk loads 10107 | resident 622 (budget 622, 4.88 GiB of 4.90 GiB, 20 blocks, frag 0.89) | uploads 6853 (47.91 GiB, 5255 warm), evictions 1598, skipped 0 queue + 0 rate, failed 0 | device 9869.7 ms, CPU share 113825.4 ms, waited 192.9 ms (98% of device time hidden) | balance: device share 1.00, 0 rows handed to the CPU | hybrid: 20991 steps, 68556 host pool pairs computed by the CPU in place (42938.5 ms, 603 us a pair), and 80 prompt steps' 2625 pairs | exclusive: 1494 RAM copies of device experts given up first | stream: 80 steps, 8 cold experts (57.3 MiB, 1.37 GB/s) and 157 rows streamed in 80 sub-batches, prefetched 0 (0 used), 2317 cold experts (3905 rows) kept on the CPU, 988 host pool experts copied into the slots (6.92 GiB) | host pool: resident 4633 (budget 4633, 32.34 GiB of 33.25 GiB)
+[VK] deepseek_v41 chain: 533 forwards, 43302 frames (740040 ops, 377102 matmuls, 1235 tiled GEMM, 5 indexer tiles), 41345.6 ms waiting for the device, 123210.2 ms of routed experts on the host, 123.2 MiB on the device
+[PREFIX] store: 2 lookups, 0 from the store (0 prompt tokens not read again); 0.0 MiB in 0 blocks and 0 checkpoints, 0 evicted
+[VK] deepseek_v41: 21320 matmuls on the GPU
+[VK] deepseek_v41: 750 resident matrices on the device, 5633.4 MiB (fp8 as fmt 12, bf16 as fmt 11)
+[VK] tier deepseek_v41 run: device 46148 of 143280 routed experts (32.2%; this run 0 of 0) | CPU RAM hits 11927, disk loads 14032 | resident 622 (budget 622, 4.88 GiB of 4.90 GiB, 20 blocks, frag 0.89) | uploads 6853 (47.91 GiB, 5255 warm), evictions 1598, skipped 0 queue + 0 rate, failed 0 | device 9869.7 ms, CPU share 113825.4 ms, waited 192.9 ms (98% of device time hidden) | balance: device share 1.00, 0 rows handed to the CPU | hybrid: 20991 steps, 68556 host pool pairs computed by the CPU in place (42938.5 ms, 603 us a pair), and 80 prompt steps' 2625 pairs | exclusive: 1494 RAM copies of device experts given up first | stream: 80 steps, 8 cold experts (57.3 MiB, 1.37 GB/s) and 157 rows streamed in 80 sub-batches, prefetched 0 (0 used), 2317 cold experts (3905 rows) kept on the CPU, 988 host pool experts copied into the slots (6.92 GiB) | host pool: resident 4633 (budget 4633, 32.34 GiB of 33.25 GiB)
+[VK] deepseek_v41 chain: 533 forwards, 43302 frames (740040 ops, 377102 matmuls, 1235 tiled GEMM, 5 indexer tiles), 41345.6 ms waiting for the device, 123210.2 ms of routed experts on the host, 123.2 MiB on the device
+[VK] memory at exit: weights 5633.4 MiB, expert tier 4996.7 MiB (peaks), KV mirror 0.0 MiB in memory type 1 (device-local, not host-visible); the dense chain's state in type 1 (device-local); 10158.6 MiB staged in 5346 copies (1479 submits), 9021.5 MiB of them straight from host memory in 4488 copies (0 not imported), 43 blocks zero-filled; resident data in host memory: 0.0 MiB

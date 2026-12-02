@@ -1,0 +1,15 @@
+11:00:41 sampling the box at rest for 15 s
+11:00:56 at rest: {'samples': 15, 'card_w_avg': 13.1, 'card_w_max': 13.24, 'card_mib_max': 143.0, 'card_util_avg': 0.0, 'mem_used_gib_max': 2.94, 'cpu_w_avg': 19.5, 'ram_w_avg': 0.9, 'disk_read_gb': 0.0, 'disk_read_mb_s': 0.0, 'cpu_busy_pct': 0.5}
+11:00:56 == src-vulkan | built on the box from source, card on through Vulkan
+11:01:37    ready after 40.4 s
+11:03:23     story 219 tokens | 11.18 s to first text | 2.614 a second | card 23.8 W cpu 87.7 W ram 2.3 W | 544.8 MB/s disk, 234 MB a token | cpu busy 42.6 %
+11:05:55     code 320 tokens | 10.01 s to first text | 2.329 a second | card 25.0 W cpu 86.9 W ram 2.3 W | 646.6 MB/s disk, 295 MB a token | cpu busy 42.6 %
+11:06:15 == src-cuda | built on the box from source, card on through CUDA
+11:06:52    ready after 37.6 s
+11:09:33     story 244 tokens | 10.39 s to first text | 1.745 a second | card 34.5 W cpu 91.9 W ram 3.3 W | 389.5 MB/s disk, 238 MB a token | cpu busy 48.2 %
+11:12:32     code 320 tokens | 11.26 s to first text | 1.961 a second | card 35.5 W cpu 91.9 W ram 3.2 W | 447.6 MB/s disk, 242 MB a token | cpu busy 46.5 %
+11:12:53 == src-no-card | built on the box from source, the card not used
+11:13:33    ready after 40.1 s
+11:15:18     story 219 tokens | 10.89 s to first text | 2.616 a second | card 24.3 W cpu 88.7 W ram 2.2 W | 541.2 MB/s disk, 230 MB a token | cpu busy 42.9 %
+11:17:50     code 320 tokens | 10.07 s to first text | 2.348 a second | card 25.2 W cpu 87.4 W ram 2.3 W | 644.6 MB/s disk, 292 MB a token | cpu busy 42.6 %
+11:18:10 done

@@ -1,0 +1,78 @@
+# Monthly Amount Aggregation
+
+Here's a Python function that reads a CSV file with `date` and `amount` columns and returns the total amount per month:
+
+```python
+import csv
+from collections import defaultdict
+from datetime import datetime
+
+
+def total_by_month(csv_path, date_format="%Y-%m-%d"):
+    """
+    Read a CSV file with 'date' and 'amount' columns and return a dict
+    mapping 'YYYY-MM' -> total amount for that month.
+
+    Args:
+        csv_path (str): Path to the CSV file.
+        date_format (str): strptime format string for the date column.
+
+    Returns:
+        dict: { 'YYYY-MM': float total }
+    """
+    totals = defaultdict(float)
+
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            date_str = row["date"].strip()
+            amount_str = row["amount"].strip()
+            if not date_str or not amount_str:
+                continue
+
+            dt = datetime.strptime(date_str, date_format)
+            month_key = f"{dt.year:04d}-{dt.month:02d}"
+            totals[month_key] += float(amount_str)
+
+    return dict(sorted(totals.items()))
+```
+
+## Example usage
+
+Assume `transactions.csv` looks like this:
+
+```csv
+date,amount
+2024-01-15,100.50
+2024-01-28,75.25
+2024-02-03,200.00
+2024-02-20,50.00
+2024-03-10,300.75
+```
+
+Call the function like this:
+
+```python
+result = total_by_month("transactions.csv")
+print(result)
+```
+
+Output:
+
+```python
+{'2024-01': 175.75, '2024-02': 250.0, '2024-03': 300.75}
+```
+
+## Notes
+
+- **Date format**: The default assumes ISO-style `YYYY-MM-DD`. If your file uses something else (e.g., `DD/MM/YYYY`), pass `date_format="%d/%m/%Y"`.
+- **Missing/invalid values**: Empty rows are skipped. If you want to be strict, wrap `strptime`/`float` in `try/except` and raise or log errors.
+- **Pandas alternative**: If pandas is available, this is a one-liner:
+
+  ```python
+  import pandas as pd
+  df = pd.read_csv("transactions.csv", parse_dates=["date"])
+  result = df.groupby(df["date"].dt.to_period("M"))["amount"].sum().to_dict()
+  ```
+
+  The pure-Python version above avoids the pandas dependency.

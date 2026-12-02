@@ -1,0 +1,9 @@
+# The five model files every run in this episode used: huihui's first upload, downloaded 4-5 Nov 2026.
+# huihui replaced four of the five on Hugging Face later in November, so a fresh download may not match these.
+# Taken on the i9 with sha256sum (files 1-2 during the runs, files 3-5 on 2 Dec 2026).
+# The files were deleted from the i9 on 2 Dec 2026 to free the disk; sizes in bytes follow each name.
+6c558406e1f14ef46b1657ef9e66d3e479fcdd1a6595702afaba0b4d3b92e7ce  DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf  # 5780928
+d859c7923017ad30a2066f6f6cd5fe9c794207102addf57a489b3f1367a68913  DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00002-of-00005.gguf  # 49120285248
+898537f0e40c8294448b0a51bb5c8de7a4a9c64c2f62586360fbab1177096914  DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00003-of-00005.gguf  # 48899707008
+863e1ba47e2479aedc9ce2cc3fe2f57e091548c943bd56d7dd149a771637a17d  DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00004-of-00005.gguf  # 24358544704
+771805301e695d72d268151dfc43043581ba904298574aa879d4349cbe67b020  DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf  # 110595290592

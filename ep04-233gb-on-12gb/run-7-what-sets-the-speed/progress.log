@@ -1,0 +1,31 @@
+10:17:07 sampling the box at rest for 15 s
+10:17:22 at rest: {'samples': 14, 'card_w_avg': 12.4, 'card_w_max': 12.51, 'card_mib_max': 143.0, 'card_util_avg': 0.0, 'mem_used_gib_max': 2.82, 'cpu_w_avg': 19.8, 'ram_w_avg': 1.0, 'disk_read_gb': 0.0, 'disk_read_mb_s': 0.0, 'cpu_busy_pct': 0.5}
+10:17:22 == base-first | the base setting: card on through Vulkan, no expert history
+10:18:05    ready after 42.3 s
+10:19:45     story 203 tokens | 10.83 s to first text | 2.594 a second | card 24.0 W cpu 87.1 W ram 2.5 W | 545.1 MB/s disk, 236 MB a token | cpu busy 42.8 %
+10:22:28     code 320 tokens | 10.04 s to first text | 2.153 a second | card 23.8 W cpu 84.8 W ram 2.5 W | 712.0 MB/s disk, 349 MB a token | cpu busy 41.5 %
+10:22:47 == history | starts from the expert history that runs 2 to 4 left
+10:23:41    ready after 54.4 s
+10:24:51     story 212 tokens | 6.37 s to first text | 4.059 a second | card 39.8 W cpu 89.8 W ram 2.6 W | 511.5 MB/s disk, 140 MB a token | cpu busy 43.9 %
+10:26:59     code 320 tokens | 7.99 s to first text | 2.779 a second | card 28.0 W cpu 87.7 W ram 2.5 W | 624.2 MB/s disk, 238 MB a token | cpu busy 43.1 %
+10:27:18 == no-card | the card is not used at all
+10:27:27    ready after 9.3 s
+10:29:17     story 183 tokens | 13.9 s to first text | 2.165 a second | card 13.4 W cpu 91.4 W ram 3.3 W | 501.6 MB/s disk, 269 MB a token | cpu busy 43.2 %
+10:32:07     code 320 tokens | 13.57 s to first text | 2.103 a second | card 12.9 W cpu 93.1 W ram 3.4 W | 490.2 MB/s disk, 251 MB a token | cpu busy 44.4 %
+10:32:24 == threads-10 | the processor is held to 10 threads of its 20
+10:33:06    ready after 41.2 s
+10:34:53     story 210 tokens | 11.03 s to first text | 2.459 a second | card 23.5 W cpu 87.0 W ram 2.3 W | 562.5 MB/s disk, 254 MB a token | cpu busy 42.5 %
+10:37:34     code 320 tokens | 9.96 s to first text | 2.189 a second | card 24.5 W cpu 85.6 W ram 2.3 W | 696.8 MB/s disk, 338 MB a token | cpu busy 41.8 %
+10:37:53 == read-depth-1 | the disk is read one expert tensor at a time, not 8
+10:38:35    ready after 42.5 s
+10:40:25     story 203 tokens | 13.67 s to first text | 2.388 a second | card 23.6 W cpu 87.0 W ram 2.3 W | 544.0 MB/s disk, 263 MB a token | cpu busy 44.0 %
+10:43:05     code 320 tokens | 11.06 s to first text | 2.221 a second | card 25.1 W cpu 88.6 W ram 2.2 W | 623.8 MB/s disk, 300 MB a token | cpu busy 46.1 %
+10:43:24 == buffered | the disk is read through the system's file cache, not directly
+10:44:06    ready after 42.1 s
+10:46:12     story 213 tokens | 15.49 s to first text | 2.146 a second | card 22.5 W cpu 85.2 W ram 2.5 W | 749.7 MB/s disk, 401 MB a token | cpu busy 41.4 %
+10:49:16     code 320 tokens | 14.63 s to first text | 1.946 a second | card 23.6 W cpu 85.2 W ram 2.4 W | 835.3 MB/s disk, 465 MB a token | cpu busy 41.7 %
+10:49:35 == base-last | the base setting again
+10:50:17    ready after 42.1 s
+10:52:12     story 242 tokens | 11.05 s to first text | 2.612 a second | card 24.4 W cpu 89.0 W ram 2.4 W | 518.7 MB/s disk, 219 MB a token | cpu busy 43.4 %
+10:54:41     code 320 tokens | 9.98 s to first text | 2.394 a second | card 25.0 W cpu 88.3 W ram 2.3 W | 611.9 MB/s disk, 273 MB a token | cpu busy 43.1 %
+10:55:01 done

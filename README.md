@@ -8,8 +8,10 @@ Code, prompts and measured numbers from [Weights & Watts](https://www.youtube.co
 | 2 | [`ep02-two-host-podcast/`](ep02-two-host-podcast/) | One minute of NotebookLM's two hosts made again: Fish Audio's Drama 3 small on an RTX 3060 12 GB, the complete Drama 3 on Colab's L4, Phonon on the processor, and Gemini 3.8 Flash TTS through an API. The earlier trials with MOSS-TTSD, VibeVoice and SoulX-Podcast are in its `behind-the-scenes/` |
 | 3 | [`ep03-casting-maya/`](ep03-casting-maya/) | One made-up actor, two pictures and five lines on five video models: HyperFlow H3 Flash on an RTX 3060 12 GB, HyperFlow and MiniMax H3 on Colab's A100, Google Flow and HeyGen |
 
+| 4 | [`ep04-233gb-on-12gb/`](ep04-233gb-on-12gb/) | DeepSeek V4.1 Flash, 233 GB in huihui's abliterated 1-bit build, on an RTX 3060 12 GB with Colibri: the install, the speed and what sets it, the power, and four coding jobs with every answer the model gave |
+
 Each folder has its own README, which covers everything from installing to reading the results.
 
-This repository holds code, prompts, settings and numbers. It holds no model weights and no generated pictures or audio: the scripts fetch the weights from the makers' own pages, and those come under the makers' own licences.
+This repository holds code, prompts, settings and numbers. It holds no model weights and no generated pictures or audio: the scripts fetch the weights from the makers' own pages, and those come under the makers' own licences. Episode 4's folder also holds the text and the web pages the language model wrote, since those are its results.
 
 By Kushal Sharma. The code is under the [MIT License](LICENSE).

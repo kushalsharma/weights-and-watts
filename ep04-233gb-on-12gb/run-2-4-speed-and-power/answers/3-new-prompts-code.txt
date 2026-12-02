@@ -1,0 +1,37 @@
+Here's a JavaScript function that finds the top three scorers:
+
+```javascript
+function getTopThreeScorers(players) {
+  // Sort a copy of the array by score descending, then take the first three
+  return [...players]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+}
+```
+
+**Example usage:**
+
+```javascript
+const players = [
+  { name: "Alice", score: 82 },
+  { name: "Bob", score: 95 },
+  { name: "Charlie", score: 71 },
+  { name: "Diana", score: 88 },
+  { name: "Evan", score: 60 }
+];
+
+const topThree = getTopThreeScorers(players);
+console.log(topThree);
+// [
+//   { name: "Bob", score: 95 },
+//   { name: "Diana", score: 88 },
+//   { name: "Alice", score: 82 }
+// ]
+```
+
+**Notes:**
+
+- `[...players]` creates a shallow copy so the original array isn't mutated by `sort()`.
+- The comparator `(a, b) => b.score - a.score` sorts descending by score.
+- `slice(0, 3)` returns the top three (or fewer if the array has fewer than three items).
+- If you need to handle ties or want a stable sort by name as a tiebreaker, you can adjust the comparator, e.g. `(a, b) => b.score - a.score || a.name.localeCompare(b.name)`.

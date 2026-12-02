@@ -1,0 +1,30 @@
+"/usr/bin/nvcc" -O3 -std=c++17 -ftz=false -arch=native -Xcompiler=-Wall,-Wextra -Xcompiler=-include,~/colibri-src/c/glibc_c23_math_compat.h -c backend_cuda.cu -o backend_cuda.o
+"/usr/bin/nvcc" -O3 -std=c++17 -ftz=false -arch=native -Xcompiler=-Wall,-Wextra -Xcompiler=-include,~/colibri-src/c/glibc_c23_math_compat.h -c cuda_chain.cu -o cuda_chain.o
+gcc -O3 -march=native -fopenmp -pthread -Wall -Wextra -Wno-unused-parameter -Wno-misleading-indentation -Wno-unused-function  -MMD -MP -DCOLI_CUDA -DCOLI_VULKAN -c cu_tier.c -o cu_tier.o
+gcc -O3 -march=native -fopenmp -pthread -Wall -Wextra -Wno-unused-parameter -Wno-misleading-indentation -Wno-unused-function  -MMD -MP -DCOLI_CUDA -DCOLI_VULKAN -c backend_vulkan.c -o backend_vulkan.o
+gcc -O3 -march=native -fopenmp -pthread -Wall -Wextra -Wno-unused-parameter -Wno-misleading-indentation -Wno-unused-function  -MMD -MP -DCOLI_CUDA -DCOLI_VULKAN -c vk_tier.c -o vk_tier.o
+"/usr/bin/nvcc" -O3 -std=c++17 -ftz=false -arch=native -Xcompiler=-Wall,-Wextra -Xcompiler=-include,~/colibri-src/c/glibc_c23_math_compat.h -c cu_xb.cu -o cu_xb.o
+gcc -O3 -march=native -fopenmp -pthread -Wall -Wextra -Wno-unused-parameter -Wno-misleading-indentation -Wno-unused-function  -MMD -MP -DCOLI_CUDA -DCOLI_VULKAN -c vk_chain.c -o vk_chain.o
+glslc --target-env=vulkan1.2 shaders/qmatmul_gate_up.comp -o shaders/qmatmul_gate_up.spv
+glslc --target-env=vulkan1.2 shaders/qmatmul_bd.comp -o shaders/qmatmul_bd.spv
+glslc --target-env=vulkan1.2 shaders/qmatmul_gate_up_bd.comp -o shaders/qmatmul_gate_up_bd.spv
+glslc --target-env=vulkan1.2 shaders/attention_absorb.comp -o shaders/attention_absorb.spv
+glslc --target-env=vulkan1.2 shaders/rmsnorm.comp -o shaders/rmsnorm.spv
+glslc --target-env=vulkan1.2 shaders/expert_act.comp -o shaders/expert_act.spv
+glslc --target-env=vulkan1.2 shaders/expert_act_v4.comp -o shaders/expert_act_v4.spv
+glslc --target-env=vulkan1.2 shaders/chain_dnconv_rows.comp -o shaders/chain_dnconv_rows.spv
+glslc --target-env=vulkan1.2 -DGATE_UP shaders/qmatmul_grp_q.comp -o shaders/qmatmul_grp_gate_up_q.spv
+cuda_chain.cu(3181): warning #177-D: function "cc_up_batch_on" was declared but never referenced
+  static int cc_up_batch_on(void) {
+             ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+cuda_chain.cu:3181:12: warning: ‘int cc_up_batch_on()’ defined but not used [-Wunused-function]
+ 3181 | static int cc_up_batch_on(void) {
+      |            ^~~~~~~~~~~~~~
+gcc -O3 -march=native -fopenmp -pthread -Wall -Wextra -Wno-unused-parameter -Wno-misleading-indentation -Wno-unused-function  -MMD -MP -DCOLI_CUDA -DCOLI_VULKAN deepseek_v41.c backend_cuda.o cuda_chain.o cu_xb.o cu_tier.o backend_vulkan.o vk_tier.o vk_chain.o -o deepseek_v41 -lm -fopenmp -pthread  -L/usr/lib64 -Wl,-rpath,/usr/lib64 -lcudart -lcublasLt -lcublas -lstdc++ -ldl
+
+real	3m13.444s
+user	5m47.673s
+sys	0m5.901s

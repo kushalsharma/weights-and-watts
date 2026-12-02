@@ -1,0 +1,22 @@
+  [PLAN] the plan's VRAM tier is not being applied
+  10.3 GB on 0:NVIDIA GeForce RTX 3060 stays unused: the engine binary has no GPU backend, so there is nothing to apply it with. Rebuild the engine with CUDA=1 to use it.
+[gateway] 32768 tokens of context (0.2 GB of conversation state and 6.7 GB of prompt workspace of 47.7 GB); --ctx sets it
+[env] COLI_POLICY is not read by deepseek-v41 (it belongs to colibri) -- it will have no effect
+[gguf] /mnt/scratch/local-models/deepseek-v41-huihui/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf: deepseek41, 5 part(s), 47005 tensors under the checkpoint's names (925 renamed, 120 fused expert tensors split per expert, 0 kept as named), read in place
+[v41] GGUF experts: IQ1_S gate/up, IQ1_S down (layer 0)
+[v41] 40 layers, 384 experts/layer (6 routed), dim 5120, hc 4, window 128, engram on — loaded in 9.01s
+[VK] deepseek_v41: COLI_VULKAN is not set: the Vulkan device stays unused (COLI_VULKAN=1 uses it)
+[gateway] input modalities: text (the engine loaded no vision tower; a picture gets a 400)
+OpenAI-compatible API listening on http://127.0.0.1:8000/v1
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[api] 127.0.0.1 - "GET /v1/models HTTP/1.1" 200 -
+[PREFIX] store: up to 4096 MiB of the prompts read, kept by content for any later request (blocks of 256 tokens; COLI_PREFIX_STORE=0 off)
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[v41] engram table 0 (layer 1): 5040 lookups, 2% cache hits, 4928 rows read (1.3 MB)
+[v41] engram table 1 (layer 14): 5040 lookups, 2% cache hits, 4928 rows read (1.3 MB)
+[v41] expert I/O: 6564 misses, 49347.3 MB in 25.23s (1.96 GB/s); prefill 19849.7 MB, disk 9.31s, matmul 3.39s, wall 13.89s
+[api] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[v41] engram table 0 (layer 1): 13632 lookups, 16% cache hits, 11480 rows read (3.0 MB)
+[v41] engram table 1 (layer 14): 13632 lookups, 16% cache hits, 11480 rows read (3.0 MB)
+[v41] expert I/O: 10737 misses, 81060.5 MB in 40.07s (2.02 GB/s); prefill 16862.3 MB, disk 7.67s, matmul 4.19s, wall 13.57s
+[PREFIX] store: 2 lookups, 0 from the store (0 prompt tokens not read again); 0.0 MiB in 0 blocks and 0 checkpoints, 0 evicted
