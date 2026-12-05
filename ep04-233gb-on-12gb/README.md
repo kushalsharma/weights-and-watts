@@ -1,6 +1,6 @@
 # Episode 4: a 233 GB model on a 12 GB card
 
-Watch the episode: (link to come)
+Watch the episode: https://youtu.be/j1CqjfFWz4o
 
 The model is DeepSeek V4.1 Flash in huihui's abliterated 1-bit build: five files, 233 GB. The card is an RTX 3060 with 12 GB. The episode runs the one on the other with [Colibri](https://github.com/JustVugg/colibri), measures how fast it writes and what sets that speed, and gives it four jobs to finish.
 

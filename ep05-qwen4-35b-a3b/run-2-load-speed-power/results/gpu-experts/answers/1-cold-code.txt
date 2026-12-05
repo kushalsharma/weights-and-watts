@@ -1,0 +1,73 @@
+# Monthly Total Amount from CSV
+
+## Function
+
+```python
+import csv
+from collections import defaultdict
+
+
+def monthly_totals(filepath):
+    """
+    Reads a CSV file with 'date' and 'amount' columns and
+    returns a dict mapping each month (YYYY-MM) to its total amount.
+
+    Args:
+        filepath: Path to the CSV file.
+
+    Returns:
+        A dictionary with keys like '2024-01' and summed float values.
+    """
+    totals = defaultdict(float)
+
+    with open(filepath, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            # Extract the YYYY-MM portion from the date string
+            month_key = row["date"][:7]
+            totals[month_key] += float(row["amount"])
+
+    return dict(sorted(totals.items()))
+```
+
+## Example CSV (`transactions.csv`)
+
+```csv
+date,amount
+2024-01-05,150.00
+2024-01-18,200.50
+2024-02-03,320.00
+2024-02-14,75.25
+2024-03-01,500.00
+```
+
+## Calling the Function
+
+```python
+result = monthly_totals("transactions.csv")
+
+for month, total in result.items():
+    print(f"{month}: ${total:.2f}")
+```
+
+**Output:**
+```
+2024-01: $350.50
+2024-02: $395.25
+2024-03: $500.00
+```
+
+## How It Works
+
+| Step | Detail |
+|------|--------|
+| **Read** | `csv.DictReader` parses each row into a dict keyed by column name. |
+| **Extract month** | `row["date"][:7]` slices `"2024-01-05"` → `"2024-01"`. |
+| **Accumulate** | `defaultdict(float)` starts each month at `0.0` and adds amounts. |
+| **Sort** | `sorted(totals.items())` ensures months appear in chronological order. |
+
+> **Note:** If your dates aren't in `YYYY-MM-DD` format, replace the slicing with `datetime.strptime` for robust parsing:
+> ```python
+> from datetime import datetime
+> month_key = datetime.strptime(row["date"], "%d/%m/%Y").strftime("%Y-%m")
+> ```

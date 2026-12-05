@@ -1,0 +1,1 @@
+Make a small browser game in one file, game.html, no libraries: you steer a paper boat down a river with the arrow keys, dodging rocks and picking up lanterns for points; the river speeds up over time; show the score and a best score saved in the browser; a start screen and a game-over screen with "press space to play again".

@@ -1,0 +1,42 @@
+# Top Three Scorers Function
+
+## Implementation
+
+```javascript
+function getTopThree(scores) {
+  return [...scores]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+}
+```
+
+### How it works
+
+1. **`[...scores]`** — Creates a shallow copy so the original array isn't mutated.
+2. **`.sort((a, b) => b.score - a.score)`** — Sorts in descending order by the `score` field.
+3. **`.slice(0, 3)`** — Returns only the first three elements (or fewer if the array has less than three entries).
+
+## Example Usage
+
+```javascript
+const students = [
+  { name: "Alice",   score: 88 },
+  { name: "Bob",     score: 95 },
+  { name: "Charlie", score: 72 },
+  { name: "Diana",   score: 91 },
+  { name: "Eve",     score: 67 },
+];
+
+console.log(getTopThree(students));
+// [
+//   { name: "Bob",     score: 95 },
+//   { name: "Diana",   score: 91 },
+//   { name: "Alice",   score: 88 },
+// ]
+```
+
+## Edge Cases Handled
+
+- **Fewer than 3 entries** — `slice(0, 3)` simply returns whatever is available (no error).
+- **Empty array** — Returns an empty array `[]`.
+- **Original array unchanged** — The spread operator ensures the input array is never mutated.

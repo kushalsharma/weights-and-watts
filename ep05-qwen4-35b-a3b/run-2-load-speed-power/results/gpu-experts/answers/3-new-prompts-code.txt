@@ -1,0 +1,45 @@
+# Top Three Scorers
+
+## Function
+
+```javascript
+function getTopThree(players) {
+  return [...players]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+}
+```
+
+### How it works
+
+1. **`[...players]`** — Creates a shallow copy so the original array isn't mutated.
+2. **`.sort((a, b) => b.score - a.score)`** — Sorts in descending order by `score`.
+3. **`.slice(0, 3)`** — Returns only the first three elements (or fewer if the array has less than three entries).
+
+## Example
+
+```javascript
+const results = [
+  { name: "Alice", score: 88 },
+  { name: "Bob",   score: 72 },
+  { name: "Carol", score: 95 },
+  { name: "Dave",  score: 61 },
+  { name: "Eve",   score: 95 },
+];
+
+console.log(getTopThree(results));
+// [
+//   { name: "Carol", score: 95 },
+//   { name: "Eve",   score: 95 },
+//   { name: "Alice", score: 88 },
+// ]
+```
+
+## Edge Cases Handled
+
+| Scenario | Result |
+|---|---|
+| Array has fewer than 3 items | Returns all items, sorted |
+| Tied scores | Both are included (stable sort preserves insertion order) |
+| Empty array | Returns `[]` |
+| Original array | Left untouched (thanks to the spread copy) |

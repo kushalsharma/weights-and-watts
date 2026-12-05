@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Boat</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: radial-gradient(circle at 50% 30%, #24343f, #141e26);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    border-radius: 10px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+"use strict";
+
+// ===== constants =====
+const W = 480, H = 720;
+const RIVER_L = 86, RIVER_R = W - 86;
+const BASE_SPEED = 150;      // px/s at the start
+const ACCEL = 7;             // px/s gained per second
+const MAX_SPEED = 430;
+const BOAT_MAX_VX = 340;
+const BEST_KEY = "paperBoat.best";
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H) * 0.96;
+  canvas.style.width = (W * s) + "px";
+  canvas.style.height = (H * s) + "px";
+  canvas.width = Math.max(1, Math.round(W * s * dpr));
+  canvas.height = Math.max(1, Math.round(H * s * dpr));
+  ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+// ===== helpers =====
+function rand(a, b) { return a + Math.random() * (b - a); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+function loadBest() {
+  try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; }
+}
+function saveBest(v) {
+  try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) { /* private mode etc. */ }
+}
+
+// ===== state =====
+let state = "start";                       // "start" | "playing" | "gameover"
+let score = 0;
+let best = loadBest();
+let newBest = false;
+let elapsed = 0;
+let speed = BASE_SPEED;
+let scroll = 0;                            // cumulative world scroll, for bank detail
+let t = 0;                                 // animation clock
+
+let boat = { x: W / 2, y: H - 130, vx: 0, r: 15, tilt: 0 };
+let rocks = [];
+let lanterns = [];
+let particles = [];
+let rockTimer = 1.0;
+let lanternTimer = 0.8;
+let wakeTimer = 0;
+
+function makeStreaks() {
+  const s = [];
+  for (let i = 0; i < 34; i++) {
+    s.push({
+      x: rand(RIVER_L + 8, RIVER_R - 8),
+      y: rand(-40, H),
+      len: rand(18, 55),
+      w: rand(1.5, 3),
+      a: rand(0.08, 0.22)
+    });
+  }
+  return s;
+}
+const streaks = makeStreaks();
+
+// ===== input =====
+const keys = Object.create(null);
+window.addEventListener("keydown", e => {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === "Space" && (state === "start" || state === "gameover")) startGame();
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+
+// ===== game flow =====
+function startGame() {
+  state = "playing";
+  score = 0;
+  newBest = false;
+  elapsed = 0;
+  speed = BASE_SPEED;
+  boat = { x: W / 2, y: H - 130, vx: 0, r: 15, tilt: 0 };
+  rocks = [];
+  lanterns = [];
+  particles = [];
+  rockTimer = 1.0;
+  lanternTimer = 0.8;
+  wakeTimer = 0;
+}
+
+function crash() {
+  state = "gameover";
+  burst(boat.x, boat.y, "225,242,255", 26);
+  if (score > best) { best = score; newBest = true; saveBest(best); }
+}
+
+function spawnRock() {
+  const r = rand(12, 22);
+  const verts = [];
+  for (let i = 0; i < 8; i++) verts.push(r * rand(0.72, 1.05));
+  rocks.push({
+    x: rand(RIVER_L + r + 6, RIVER_R - r - 6),
+    y: -r - 20,
+    r,
+    verts,
+    rot: rand(0, Math.PI * 2)
+  });
+}
+
+function spawnLantern() {
+  lanterns.push({
+    x: rand(RIVER_L + 22, RIVER_R - 22),
+    y: -30,
+    r: 11,
+    phase: rand(0, Math.PI * 2)
+  });
+}
+
+function burst(x, y, col, n) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), sp = rand(30, 170), lf = rand(0.35, 0.8);
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: lf, max: lf, r: rand(1.5, 4), col });
+  }
+}
+
+// ===== update =====
+function update(dt) {
+  t += dt;
+
+  if (state === "playing") {
+    elapsed += dt;
+    speed = Math.min(MAX_SPEED, BASE_SPEED + elapsed * ACCEL);
+  } else if (state === "gameover") {
+    speed = Math.max(0, speed - 260 * dt);   // river comes to a halt
+  }
+  const drift = state === "start" ? BASE_SPEED : speed;
+  scroll += drift * dt;
+
+  for (const s of streaks) {
+    s.y += drift * dt;
+    if (s.y - s.len > H) {
+      s.y = -rand(10, 60);
+      s.x = rand(RIVER_L + 8, RIVER_R - 8);
+      s.len = rand(18, 55);
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    p.x += p.vx * dt;
+    p.y += (p.vy + drift * 0.9) * dt;
+  }
+
+  for (let i = rocks.length - 1; i >= 0; i--) {
+    rocks[i].y += drift * dt;
+    if (rocks[i].y - rocks[i].r > H + 40) rocks.splice(i, 1);
+  }
+  for (let i = lanterns.length - 1; i >= 0; i--) {
+    lanterns[i].y += drift * dt;
+    if (lanterns[i].y - 30 > H) lanterns.splice(i, 1);
+  }
+
+  if (state !== "playing") return;
+
+  // steering
+  const dir = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+  if (dir !== 0) boat.vx += dir * 1600 * dt;
+  else boat.vx -= boat.vx * Math.min(1, 9 * dt);
+  boat.vx = clamp(boat.vx, -BOAT_MAX_VX, BOAT_MAX_VX);
+  boat.x += boat.vx * dt;
+  const minX = RIVER_L + 20, maxX = RIVER_R - 20;
+  if (boat.x < minX) { boat.x = minX; boat.vx = 0; }
+  if (boat.x > maxX) { boat.x = maxX; boat.vx = 0; }
+  boat.tilt += ((boat.vx / BOAT_MAX_VX) * 0.28 - boat.tilt) * Math.min(1, 10 * dt);
+
+  // wake
+  wakeTimer -= dt;
+  if (wakeTimer <= 0) {
+    wakeTimer = 0.05;
+    const lf = rand(0.3, 0.6);
+    particles.push({
+      x: boat.x + rand(-9, 9), y: boat.y + 13,
+      vx: rand(-8, 8), vy: rand(5, 20),
+      life: lf, max: lf, r: rand(1.5, 3.5), col: "255,255,255"
+    });
+  }
+
+  // spawning — pace tightens as the river speeds up
+  rockTimer -= dt;
+  if (rockTimer <= 0) {
+    spawnRock();
+    rockTimer = clamp(230 / speed, 0.5, 1.2) * rand(0.8, 1.35);
+  }
+  lanternTimer -= dt;
+  if (lanternTimer <= 0) {
+    spawnLantern();
+    lanternTimer = rand(1.3, 2.6);
+  }
+
+  // collisions
+  for (let i = rocks.length - 1; i >= 0; i--) {
+    const rk = rocks[i];
+    const d = Math.hypot(rk.x - boat.x, rk.y - boat.y);
+    if (d < rk.r * 0.82 + boat.r) { crash(); return; }
+  }
+  for (let i = lanterns.length - 1; i >= 0; i--) {
+    const ln = lanterns[i];
+    const d = Math.hypot(ln.x - boat.x, ln.y - boat.y);
+    if (d < boat.r + ln.r + 4) {
+      lanterns.splice(i, 1);
+      score += 10;
+      burst(ln.x, ln.y, "255,190,90", 14);
+    }
+  }
+}
+
+// ===== drawing =====
+function drawTuft(x, y) {
+  ctx.strokeStyle = "#3a5c33";
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let i = -1; i <= 1; i++) {
+    ctx.moveTo(x + i * 5, y + 8);
+    ctx.quadraticCurveTo(x + i * 6, y - 2, x + i * 9, y - 8);
+  }
+  ctx.stroke();
+}
+
+function drawRock(rk) {
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  ctx.beginPath();
+  ctx.ellipse(rk.x, rk.y + rk.r * 0.55, rk.r * 1.5, rk.r * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  const n = rk.verts.length;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rk.rot;
+    const px = rk.x + Math.cos(a) * rk.verts[i];
+    const py = rk.y + Math.sin(a) * rk.verts[i] * 0.85;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#78848d";
+  ctx.fill();
+  ctx.strokeStyle = "#59636b";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(255,255,255,0.25)";
+  ctx.beginPath();
+  ctx.ellipse(rk.x - rk.r * 0.3, rk.y - rk.r * 0.35, rk.r * 0.35, rk.r * 0.2, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawLantern(ln) {
+  const y = ln.y + Math.sin(t * 3 + ln.phase) * 3;
+  const x = ln.x;
+
+  const gr = 26 + Math.sin(t * 5 + ln.phase) * 3;
+  const g = ctx.createRadialGradient(x, y, 2, x, y, gr);
+  g.addColorStop(0, "rgba(255,190,90,0.5)");
+  g.addColorStop(1, "rgba(255,190,90,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, gr, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#8a5a2b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y - 14, 3, Math.PI, 0);
+  ctx.stroke();
+
+  ctx.fillStyle = "#8a5a2b";
+  ctx.fillRect(x - 5, y - 13, 10, 3);
+  ctx.fillRect(x - 5, y + 10, 10, 3);
+
+  ctx.fillStyle = "#ff9f43";
+  ctx.beginPath();
+  ctx.ellipse(x, y, 9, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#d97c1e";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(217,124,30,0.7)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(x, y, 4.5, 11, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffe08a";
+  ctx.beginPath();
+  ctx.ellipse(x, y, 3, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawBoat() {
+  ctx.save();
+  const bob = state === "start" ? Math.sin(t * 2) * 3 : 0;
+  ctx.translate(boat.x, boat.y + bob);
+  ctx.rotate(boat.tilt + (state === "gameover" ? 1.1 : Math.sin(t * 1.7) * 0.03));
+
+  ctx.fillStyle = "rgba(0,0,0,0.15)";
+  ctx.beginPath();
+  ctx.ellipse(0, 13, 24, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // hull
+  ctx.fillStyle = "#f8f4e6";
+  ctx.strokeStyle = "#c9c2ab";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-24, 0);
+  ctx.lineTo(24, 0);
+  ctx.lineTo(13, 13);
+  ctx.lineTo(-13, 13);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // sail
+  ctx.fillStyle = "#fffdf4";
+  ctx.beginPath();
+  ctx.moveTo(-11, 0);
+  ctx.lineTo(0, -20);
+  ctx.lineTo(11, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // folds
+  ctx.strokeStyle = "#d8d2bc";
+  ctx.beginPath();
+  ctx.moveTo(0, -20);
+  ctx.lineTo(0, 0);
+  ctx.moveTo(-11, 0);
+  ctx.lineTo(0, -6);
+  ctx.lineTo(11, 0);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function text(str, x, y, font, align, fill, alpha) {
+  ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+  ctx.font = font;
+  ctx.textAlign = align;
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.fillText(str, x + 1.5, y + 1.5);
+  ctx.fillStyle = fill;
+  ctx.fillText(str, x, y);
+  ctx.globalAlpha = 1;
+}
+
+const HUD_FONT = "700 22px system-ui, -apple-system, sans-serif";
+
+function draw() {
+  // water
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#4a92ba");
+  g.addColorStop(1, "#33688c");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // banks
+  ctx.fillStyle = "#4f7a45";
+  ctx.fillRect(0, 0, RIVER_L, H);
+  ctx.fillRect(RIVER_R, 0, W - RIVER_R, H);
+  ctx.fillStyle = "#c8b57e";
+  ctx.fillRect(RIVER_L - 8, 0, 8, H);
+  ctx.fillRect(RIVER_R, 0, 8, H);
+
+  // scrolling grass tufts
+  const spacing = 84;
+  for (let y = (scroll % spacing) - spacing; y < H + spacing; y += spacing) {
+    drawTuft(RIVER_L - 40, y);
+    drawTuft(RIVER_R + 32, y + spacing / 2);
+  }
+
+  // current streaks
+  ctx.lineCap = "round";
+  for (const s of streaks) {
+    ctx.strokeStyle = "rgba(255,255,255," + s.a + ")";
+    ctx.lineWidth = s.w;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y - s.len);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+  }
+
+  for (const rk of rocks) drawRock(rk);
+  for (const ln of lanterns) drawLantern(ln);
+
+  for (const p of particles) {
+    ctx.fillStyle = "rgba(" + p.col + "," + (0.9 * p.life / p.max) + ")";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawBoat();
+
+  if (state === "playing") {
+    text("SCORE " + score, 16, 14, HUD_FONT, "left", "#ffffff");
+    text("BEST " + best, W - 16, 14, HUD_FONT, "right", "#ffe9b0");
+  }
+
+  if (state === "start") {
+    ctx.fillStyle = "rgba(8,18,28,0.55)";
+    ctx.fillRect(0, 0, W, H);
+    text("PAPER BOAT", W / 2, 170, "800 48px system-ui, sans-serif", "center", "#fdf6e3");
+    text("a drift down the lantern river", W / 2, 236, "italic 400 17px system-ui, sans-serif", "center", "#bcd6e4");
+    text("← →  steer the boat", W / 2, 330, "500 17px system-ui, sans-serif", "center", "#dce9f2");
+    text("dodge the rocks", W / 2, 360, "500 17px system-ui, sans-serif", "center", "#dce9f2");
+    text("catch lanterns for points", W / 2, 390, "500 17px system-ui, sans-serif", "center", "#dce9f2");
+    if (best > 0) text("BEST " + best, W / 2, 440, "700 20px system-ui, sans-serif", "center", "#ffd166");
+    const blink = 0.55 + 0.45 * Math.sin(t * 4);
+    text("Press SPACE to start", W / 2, 530, "700 22px system-ui, sans-serif", "center", "#ffffff", blink);
+  }
+
+  if (state === "gameover") {
+    ctx.fillStyle = "rgba(8,18,28,0.6)";
+    ctx.fillRect(0, 0, W, H);
+    text("CAPSIZED!", W / 2, 210, "800 46px system-ui, sans-serif", "center", "#ff9d76");
+    text("Score  " + score, W / 2, 300, "700 26px system-ui, sans-serif", "center", "#ffffff");
+    text("Best  " + best + (newBest ? "   ★ NEW!" : ""), W / 2, 342, "700 22px system-ui, sans-serif", "center", newBest ? "#ffd166" : "#ffe9b0");
+    const blink = 0.55 + 0.45 * Math.sin(t * 4);
+    text("Press SPACE to play again", W / 2, 450, "700 22px system-ui, sans-serif", "center", "#ffffff", blink);
+  }
+}
+
+// ===== main loop =====
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

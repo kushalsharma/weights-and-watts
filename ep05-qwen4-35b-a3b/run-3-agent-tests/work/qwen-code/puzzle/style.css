@@ -1,0 +1,114 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #161a22;
+  --panel: #212734;
+  --tile: #3d7bfd;
+  --tile-hi: #5c92ff;
+  --text: #e8ecf4;
+  --muted: #9aa4b5;
+  --win: #7ee787;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app {
+  width: min(92vw, 460px);
+  padding: 32px 0 48px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 0 20px;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.controls label {
+  color: var(--muted);
+}
+
+select,
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid #333c4d;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2b3345;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--size, 4), 1fr);
+  gap: 8px;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 10px;
+  aspect-ratio: 1;
+}
+
+.tile {
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--tile-hi), var(--tile));
+  color: #fff;
+  font-size: clamp(0.9rem, 4.5vmin, 2rem);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.tile:not(.blank):hover {
+  filter: brightness(1.12);
+}
+
+.tile:not(.blank):active {
+  transform: scale(0.96);
+}
+
+.tile.blank {
+  background: transparent;
+  cursor: default;
+}
+
+.status {
+  color: var(--muted);
+  margin: 16px 0 0;
+}
+
+.message {
+  min-height: 1.4em;
+  color: var(--win);
+  font-weight: 600;
+  margin: 8px 0 0;
+}

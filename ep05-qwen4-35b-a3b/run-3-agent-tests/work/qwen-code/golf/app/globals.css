@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #8ecdf2;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+canvas {
+  touch-action: none;
+  display: block;
+}
+
+.game-root {
+  position: fixed;
+  inset: 0;
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hud-card {
+  position: absolute;
+  background: rgba(12, 32, 20, 0.72);
+  color: #f2fbf3;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 10px 14px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.hud-top-left {
+  top: 14px;
+  left: 14px;
+  min-width: 210px;
+}
+
+.hud-top-right {
+  top: 14px;
+  right: 14px;
+  max-width: 280px;
+  font-size: 12.5px;
+  color: #d9efdc;
+}
+
+.hud-hole {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.hud-name {
+  font-weight: 400;
+  color: #b9dcbf;
+  font-size: 14px;
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hud-strokes {
+  font-weight: 700;
+  color: #ffe28a;
+}
+
+.hud-muted {
+  color: #a9c9ae;
+  font-size: 12.5px;
+}
+
+/* ---------- Power bar ---------- */
+
+.power-bar {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 70vw);
+  background: rgba(12, 32, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 10px 14px;
+  backdrop-filter: blur(6px);
+}
+
+.power-label {
+  color: #d9efdc;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.power-track {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.power-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 40ms linear;
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 40, 60, 0.85);
+  color: #eaf6ff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  animation: toast-in 180ms ease-out;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* ---------- Overlays ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 20, 12, 0.45);
+  backdrop-filter: blur(3px);
+  animation: toast-in 200ms ease-out;
+}
+
+.overlay-card {
+  background: linear-gradient(160deg, #12351f, #0d2717);
+  color: #f2fbf3;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  padding: 28px 36px;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  max-width: min(520px, 92vw);
+}
+
+.overlay-card h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
+.overlay-score {
+  margin: 0 0 18px;
+  color: #cde8d1;
+  font-size: 15px;
+}
+
+.overlay-score strong {
+  color: #ffe28a;
+}
+
+.btn {
+  pointer-events: auto;
+  background: #3fae5a;
+  color: #06210f;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.btn:hover {
+  background: #4cc76b;
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Scorecard ---------- */
+
+.scorecard {
+  border-collapse: collapse;
+  margin: 6px auto 16px;
+  font-size: 15px;
+}
+
+.scorecard th,
+.scorecard td {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 7px 14px;
+  min-width: 44px;
+}
+
+.scorecard th {
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 700;
+}
+
+.scorecard td.under {
+  color: #7ee2a0;
+  font-weight: 800;
+}
+
+.scorecard td.over {
+  color: #ff9d8a;
+  font-weight: 800;
+}
+
+.scorecard td.total {
+  font-weight: 800;
+  color: #ffe28a;
+}
