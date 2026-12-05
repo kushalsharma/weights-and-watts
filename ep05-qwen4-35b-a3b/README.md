@@ -1,6 +1,6 @@
 # Episode 5: Qwen4-35B-A3B on a 12 GB card
 
-Watch the episode: (link added once it is public)
+Watch the episode: https://youtu.be/MayfXXmOwyA
 
 Qwen4-35B-A3B came out on 3 December 2026. It has 35 billion parameters, and about 3 billion of them work on each token. Unsloth's 4-bit build is two files, 24.7 GB and 11.5 GB. The card is an RTX 3060 with 12 GB. The episode runs the model with llama.cpp, measures how fast it writes and what it draws, and gives it real work through Qwen Code: a calculator, a paper boat game, a sliding puzzle, a bug fix and a 3D mini golf game. It also runs the calculator job on Qwen3.8-27B, the model people were using on cards this size before.
 
