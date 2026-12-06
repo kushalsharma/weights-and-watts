@@ -1,6 +1,6 @@
 # Episode 6: Qwen4-35B-A3B on a 12 GB card, three times faster
 
-Watch the episode: (link added once it is public)
+Watch the episode: https://youtu.be/mIymMdAirL8
 
 [Episode 5](../ep05-qwen4-35b-a3b/) ran Qwen4-35B-A3B on an RTX 3060 with 12 GB at 25 tokens a second. Two viewers wrote in with faster numbers on similar cards, and one of them named the engine: Strata. This episode goes back to the same box, the same 4-bit file and the same prompts, and measures what each change is worth.
 
