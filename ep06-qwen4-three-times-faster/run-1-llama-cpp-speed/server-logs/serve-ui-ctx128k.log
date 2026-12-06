@@ -1,0 +1,18 @@
+0.00.134.579 W DEPRECATED: argument '-c' specified multiple times, use comma-separated values instead (only last value will be used)
+0.00.134.960 I srv  llama_server: initializing ...
+0.00.134.972 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.135.145 I srv  init_listene: The UI is disabled
+0.00.135.147 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.135.242 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.137.895 I srv    load_model: loading model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.01.119.892 W common_fit_params: failed to fit params to free device memory: model_params::tensor_buft_overrides already set by user, abort
+0.01.345.075 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.03.030.904 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 4680.69 MiB on device 0: cudaMalloc failed: out of memory
+0.03.030.911 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 4908057216
+0.03.030.911 E graph_reserve: failed to allocate compute buffers
+0.03.037.628 E llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers
+0.03.037.635 E cmn  common_init_: failed to create context with model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.03.037.639 E cmn  common_init_: failed to create context with model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.03.037.643 E srv    load_model: failed to create_context with model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.03.037.661 I srv    operator(): operator(): cleaning up before exit...
+0.03.038.420 E srv  server_run_i: exiting due to model loading error

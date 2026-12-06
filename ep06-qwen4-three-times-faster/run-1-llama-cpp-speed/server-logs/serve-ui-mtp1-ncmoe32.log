@@ -1,0 +1,122 @@
+0.00.193.632 I srv  llama_server: initializing ...
+0.00.193.647 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.193.824 I srv  init_listene: The UI is disabled
+0.00.193.826 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.193.925 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.196.514 I srv    load_model: loading model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.01.159.860 W common_fit_params: failed to fit params to free device memory: model_params::tensor_buft_overrides already set by user, abort
+0.01.385.712 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.03.263.508 I cmn          init: llama threadpool init, n_threads = 10
+0.03.396.871 I common_speculative_init_result: creating MTP draft context against the target model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.03.422.614 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.03.422.618 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.03.422.618 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+0.03.699.683 I srv    load_model: loaded multimodal model, '/mnt/scratch/local-models/qwen4-35b-a3b/mmproj-F16.gguf'
+0.03.699.720 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 32768, kv_unified = 'true'
+0.03.755.898 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.03.755.953 I srv  server_run_i: model loaded
+0.03.757.334 I srv  server_on_li: listening on http://<box>:8001
+0.36.395.790 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.36.395.923 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.40.389.539 I slot print_timing: id  0 | task 0 | n_gen =    112, tg =  36.97 t/s, tg_3s =  37.31 t/s
+0.43.405.933 I slot print_timing: id  0 | task 0 | n_gen =    223, tg =  36.89 t/s, tg_3s =  36.80 t/s
+0.46.414.565 I slot print_timing: id  0 | task 0 | n_gen =    338, tg =  37.33 t/s, tg_3s =  38.22 t/s
+0.49.439.037 I slot print_timing: id  0 | task 0 | n_gen =    455, tg =  37.67 t/s, tg_3s =  38.68 t/s
+0.51.589.811 I slot print_timing: id  0 | task 0 | prompt eval time =     991.47 ms /    47 tokens (   21.10 ms per token,    47.40 tokens per second)
+0.51.589.816 I slot print_timing: id  0 | task 0 |        eval time =   14202.33 ms /   538 tokens (   26.45 ms per token,    37.81 tokens per second)
+0.51.589.817 I slot print_timing: id  0 | task 0 |       total time =   15193.80 ms /   585 tokens
+0.51.589.822 I slot print_timing: id  0 | task 0 |    graphs reused =        321
+0.51.589.823 I slot print_timing: id  0 | task 0 |   graph reallocs =          7    /     0        (same size) / (changed size)
+0.51.589.826 I slot print_timing: id  0 | task 0 | draft acceptance = 0.64724 (  211 accepted /   326 generated), mean len =  1.65
+0.51.589.887 I slot      release: id  0 | task 0 | stop processing: n_tokens = 584, truncated = 0
+1.03.166.078 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.286 (> 0.100 thold), f_keep = 0.031
+1.03.205.910 I slot launch_slot_: id  0 | task 330 | processing task, is_child = 0
+1.07.231.002 I slot print_timing: id  0 | task 330 | n_gen =    135, tg =  44.23 t/s, tg_3s =  44.56 t/s
+1.10.234.606 I slot print_timing: id  0 | task 330 | n_gen =    269, tg =  44.42 t/s, tg_3s =  44.61 t/s
+1.13.285.063 I slot print_timing: id  0 | task 330 | n_gen =    397, tg =  43.59 t/s, tg_3s =  41.96 t/s
+1.13.416.921 I slot print_timing: id  0 | task 330 | prompt eval time =     995.43 ms /    50 tokens (   19.91 ms per token,    50.23 tokens per second)
+1.13.416.925 I slot print_timing: id  0 | task 330 |        eval time =    9215.51 ms /   403 tokens (   22.92 ms per token,    43.62 tokens per second)
+1.13.416.926 I slot print_timing: id  0 | task 330 |       total time =   10210.94 ms /   453 tokens
+1.13.416.927 I slot print_timing: id  0 | task 330 |    graphs reused =        528
+1.13.416.928 I slot print_timing: id  0 | task 330 |   graph reallocs =          9    /     0        (same size) / (changed size)
+1.13.416.930 I slot print_timing: id  0 | task 330 | draft acceptance = 0.92344 (  193 accepted /   209 generated), mean len =  1.92
+1.13.416.969 I slot      release: id  0 | task 330 | stop processing: n_tokens = 465, truncated = 0
+1.40.459.264 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+1.40.459.356 I slot launch_slot_: id  1 | task 542 | processing task, is_child = 0
+/__w/llama.cpp/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:117: CUDA error
+1.41.108.234 E CUDA error: out of memory
+1.41.108.239 E   current device: 0, in function alloc at /__w/llama.cpp/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:734
+1.41.108.240 E   cuMemCreate(&handle, reserve_size, &prop, 0)
+[New LWP 32066]
+[New LWP 32065]
+[New LWP 32064]
+[New LWP 32063]
+[New LWP 32062]
+[New LWP 32061]
+[New LWP 32060]
+[New LWP 32059]
+[New LWP 32058]
+[New LWP 32057]
+[New LWP 32032]
+[New LWP 32031]
+[New LWP 32030]
+[New LWP 32029]
+[New LWP 32028]
+[New LWP 32027]
+[New LWP 32026]
+[New LWP 32025]
+[New LWP 32024]
+[New LWP 32023]
+[New LWP 32022]
+[New LWP 32021]
+[New LWP 32020]
+[New LWP 32019]
+[New LWP 32018]
+[New LWP 32017]
+[New LWP 32016]
+[New LWP 32015]
+[New LWP 32014]
+[New LWP 32013]
+[New LWP 32012]
+[New LWP 32011]
+[New LWP 32010]
+[New LWP 32006]
+[New LWP 32001]
+[New LWP 32000]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+⚠️ warning: 56	../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S: No such file or directory
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+56	in ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S
+#1  0x000074cfc0ca035c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=61) at ./nptl/cancellation.c:49
+⚠️ warning: 49	./nptl/cancellation.c: No such file or directory
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=61) at ./nptl/cancellation.c:75
+75	in ./nptl/cancellation.c
+#3  0x000074cfc0d1ca8f in __GI___wait4 (pid=<optimized out>, stat_loc=<optimized out>, options=<optimized out>, usage=<optimized out>) at ../sysdeps/unix/sysv/linux/wait4.c:30
+⚠️ warning: 30	../sysdeps/unix/sysv/linux/wait4.c: No such file or directory
+#4  0x000074cfc1bab1c3 in ggml_print_backtrace () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#5  0x000074cfc1bab36b in ggml_abort () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#6  0x000074cfaa71a537 in ggml_cuda_error(char const*, char const*, char const*, int, char const*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#7  0x000074cfaa734fa5 in ggml_cuda_pool_vmm::alloc(unsigned long, unsigned long*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#8  0x000074cfaa727312 in ggml_cuda_mul_mat_cublas(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#9  0x000074cfaa729caf in ggml_cuda_mul_mat(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#10 0x000074cfaa72fd55 in ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#11 0x000074cfc1bcbe5a in ggml_backend_sched_graph_compute_async () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#12 0x000074cfbfea743c in llama_context::graph_compute(ggml_cgraph*, bool) () from ~/llama-b12977/llama-b12977/libllama.so.1
+#13 0x000074cfbfeaab2d in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from ~/llama-b12977/llama-b12977/libllama.so.1
+#14 0x000074cfbfeb5656 in llama_context::decode(llama_batch_ext const&) () from ~/llama-b12977/llama-b12977/libllama.so.1
+#15 0x000074cfc15d530c in std::_Function_handler<void (), server_context_impl::decode(int&, int)::{lambda()#1}>::_M_invoke(std::_Any_data const&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#16 0x000074cfc1584446 in server_queue::yield_to_queue(std::function<void ()>&&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#17 0x000074cfc15ee300 in server_context_impl::decode(int&, int) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#18 0x000074cfc15effde in server_context_impl::update_slots() () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#19 0x000074cfc1585085 in server_queue::start_loop(long) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#20 0x000074cfc15182f6 in server_run(common_params&, int, char**, server_role&, server_run_opts const&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#21 0x000074cfc1518b90 in llama_server(int, char**) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#22 0x000074cfc0c2a601 in __libc_start_call_main (main=main@entry=0x584c1325d2d0 <main>, argc=argc@entry=45, argv=argv@entry=0x7fffb5033dd8) at ../sysdeps/nptl/libc_start_call_main.h:59
+⚠️ warning: 59	../sysdeps/nptl/libc_start_call_main.h: No such file or directory
+#23 0x000074cfc0c2a718 in __libc_start_main_impl (main=0x584c1325d2d0 <main>, argc=45, argv=0x7fffb5033dd8, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7fffb5033dc8) at ../csu/libc-start.c:360
+⚠️ warning: 360	../csu/libc-start.c: No such file or directory
+#24 0x0000584c1325d305 in _start ()
+[Inferior 1 (process 31995) detached]

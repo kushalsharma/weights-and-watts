@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: #16171b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #ececef;
+  }
+
+  .calculator {
+    width: min(340px, 94vw);
+    background: #1f2026;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  .display {
+    min-height: 76px;
+    margin-bottom: 14px;
+    padding: 10px 16px;
+    background: #16171b;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 44px;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    user-select: none;
+  }
+
+  .keypad button {
+    height: 62px;
+    border: none;
+    border-radius: 14px;
+    background: #2b2c33;
+    color: #ececef;
+    font-size: 22px;
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.12s ease, transform 0.05s ease;
+  }
+
+  .keypad button:hover { background: #363740; }
+  .keypad button:active,
+  .keypad button.pressed { background: #454752; transform: scale(0.96); }
+  .keypad button:focus-visible { outline: 2px solid #ff9f0a; outline-offset: 2px; }
+
+  .keypad button.fn { background: #3a3b44; color: #c9ccd6; }
+  .keypad button.op { background: #33343c; color: #ff9f0a; font-weight: 600; }
+  .keypad button.eq { background: #ff9f0a; color: #201a08; font-weight: 700; }
+  .keypad button.eq:hover { background: #ffb340; }
+
+  .keypad button.zero { grid-column: span 2; }
+
+  .hint {
+    max-width: 340px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #74767f;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<main class="calculator" aria-label="Calculator">
+  <div id="display" class="display" aria-live="polite">0</div>
+  <div id="keypad" class="keypad">
+    <button type="button" class="fn" data-key="Escape" aria-label="All clear">AC</button>
+    <button type="button" class="fn" data-key="Backspace" aria-label="Backspace">&#9003;</button>
+    <button type="button" class="fn" data-key="%">%</button>
+    <button type="button" class="op" data-key="/" aria-label="Divide">&divide;</button>
+
+    <button type="button" data-key="7">7</button>
+    <button type="button" data-key="8">8</button>
+    <button type="button" data-key="9">9</button>
+    <button type="button" class="op" data-key="*" aria-label="Multiply">&times;</button>
+
+    <button type="button" data-key="4">4</button>
+    <button type="button" data-key="5">5</button>
+    <button type="button" data-key="6">6</button>
+    <button type="button" class="op" data-key="-" aria-label="Subtract">&minus;</button>
+
+    <button type="button" data-key="1">1</button>
+    <button type="button" data-key="2">2</button>
+    <button type="button" data-key="3">3</button>
+    <button type="button" class="op" data-key="+" aria-label="Add">+</button>
+
+    <button type="button" class="zero" data-key="0">0</button>
+    <button type="button" data-key=".">.</button>
+    <button type="button" class="eq" data-key="Enter" aria-label="Equals">=</button>
+  </div>
+</main>
+
+<p class="hint">
+  Keyboard: digits 0&ndash;9, <code>.</code>, <code>+ - * /</code> (or <code>x</code>),
+  <code>Enter</code>/<code>=</code>, <code>%</code>, <code>Backspace</code>,
+  <code>Esc</code>/<code>C</code> to clear.
+</p>
+
+<script>
+(function () {
+  'use strict';
+
+  var display = document.getElementById('display');
+  var keypad = document.getElementById('keypad');
+
+  var state = { display: '0', acc: null, op: null, waiting: false, error: false };
+
+  var keyButtons = {};
+  var btns = document.querySelectorAll('button[data-key]');
+  for (var i = 0; i < btns.length; i++) {
+    keyButtons[btns[i].getAttribute('data-key')] = btns[i];
+  }
+
+  function render() {
+    display.textContent = state.display;
+    var len = state.display.length;
+    display.style.fontSize = len > 13 ? '26px' : len > 9 ? '34px' : '44px';
+  }
+
+  function fmt(n) {
+    if (!isFinite(n)) return null;
+    return String(Number(n.toPrecision(12)));
+  }
+
+  function compute(a, b, op) {
+    var r;
+    if (op === '+') r = a + b;
+    else if (op === '-') r = a - b;
+    else if (op === '*') r = a * b;
+    else r = a / b;
+    return isFinite(r) ? r : null;
+  }
+
+  function setError() {
+    state.error = true;
+    state.display = 'Error';
+    state.acc = null;
+    state.op = null;
+    state.waiting = false;
+    render();
+  }
+
+  function clearAll() {
+    state.display = '0';
+    state.acc = null;
+    state.op = null;
+    state.waiting = false;
+    state.error = false;
+    render();
+  }
+
+  function inputDigit(d) {
+    if (state.error) clearAll();
+    if (state.waiting) {
+      state.display = d;
+      state.waiting = false;
+    } else if (state.display === '0') {
+      state.display = d;
+    } else if (state.display.length < 16) {
+      state.display += d;
+    }
+    render();
+  }
+
+  function inputDot() {
+    if (state.error) clearAll();
+    if (state.waiting) {
+      state.display = '0.';
+      state.waiting = false;
+    } else if (state.display.indexOf('.') === -1) {
+      state.display += '.';
+    }
+    render();
+  }
+
+  function setOperator(op) {
+    if (state.error) return;
+    if (state.op !== null && state.waiting) {
+      state.op = op;
+      render();
+      return;
+    }
+    if (state.op !== null) {
+      var r = compute(state.acc, parseFloat(state.display), state.op);
+      if (r === null) { setError(); return; }
+      state.acc = r;
+      state.display = fmt(r);
+    } else {
+      state.acc = parseFloat(state.display);
+    }
+    state.op = op;
+    state.waiting = true;
+    render();
+  }
+
+  function equals() {
+    if (state.error) return;
+    if (state.op === null) { state.waiting = true; return; }
+    var r = compute(state.acc, parseFloat(state.display), state.op);
+    if (r === null) { setError(); return; }
+    state.display = fmt(r);
+    state.acc = null;
+    state.op = null;
+    state.waiting = true;
+    render();
+  }
+
+  function percent() {
+    if (state.error) return;
+    var v = parseFloat(state.display) / 100;
+    if ((state.op === '+' || state.op === '-') && state.acc !== null) {
+      v = state.acc * v;
+    }
+    var s = fmt(v);
+    if (s === null) { setError(); return; }
+    state.display = s;
+    state.waiting = false;
+    render();
+  }
+
+  function backspace() {
+    if (state.error) { clearAll(); return; }
+    if (state.waiting) return;
+    state.display = state.display.slice(0, -1);
+    if (state.display === '' || state.display === '-') state.display = '0';
+    render();
+  }
+
+  function press(key) {
+    if (key === 'Enter') equals();
+    else if (key === 'Backspace') backspace();
+    else if (key === 'Escape') clearAll();
+    else if (key === '%') percent();
+    else if (key === '+' || key === '-' || key === '*' || key === '/') setOperator(key);
+    else if (key === '.') inputDot();
+    else if (key >= '0' && key <= '9') inputDigit(key);
+    flash(key);
+  }
+
+  function flash(key) {
+    var b = keyButtons[key];
+    if (!b) return;
+    b.classList.add('pressed');
+    setTimeout(function () { b.classList.remove('pressed'); }, 120);
+  }
+
+  keypad.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-key]');
+    if (btn) press(btn.getAttribute('data-key'));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && t && t.tagName === 'BUTTON') return;
+
+    var k = e.key;
+    var handled = true;
+    if (k >= '0' && k <= '9') press(k);
+    else if (k === '.') press('.');
+    else if (k === '+' || k === '-') press(k);
+    else if (k === '*' || k === 'x' || k === 'X') press('*');
+    else if (k === '/') press('/');
+    else if (k === '%') press('%');
+    else if (k === 'Enter' || k === '=') press('Enter');
+    else if (k === 'Backspace') press('Backspace');
+    else if (k === 'Escape' || k === 'Delete' || k === 'c' || k === 'C') press('Escape');
+    else handled = false;
+
+    if (handled) e.preventDefault();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

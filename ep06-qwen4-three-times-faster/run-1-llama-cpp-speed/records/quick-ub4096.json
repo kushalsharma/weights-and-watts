@@ -1,0 +1,42 @@
+[
+ {
+  "label": "ub4096",
+  "test": "story",
+  "prompt_tokens": 47,
+  "prefill_tps": 53.8,
+  "out_tokens": 527,
+  "decode_tps": 24.7,
+  "wall_s": 22.2,
+  "card_mem_mib_after": 6343.0
+ },
+ {
+  "label": "ub4096",
+  "test": "code",
+  "prompt_tokens": 63,
+  "prefill_tps": 22.1,
+  "out_tokens": 373,
+  "decode_tps": 24.8,
+  "wall_s": 17.9,
+  "card_mem_mib_after": 6343.0
+ },
+ {
+  "label": "ub4096",
+  "test": "long-4k",
+  "prompt_tokens": 4140,
+  "prefill_tps": 483.6,
+  "out_tokens": 134,
+  "decode_tps": 25.2,
+  "wall_s": 13.9,
+  "card_mem_mib_after": 6659.0
+ },
+ {
+  "label": "ub4096",
+  "test": "long-16k",
+  "prompt_tokens": 17211,
+  "prefill_tps": 444.2,
+  "out_tokens": 150,
+  "decode_tps": 25.1,
+  "wall_s": 44.7,
+  "card_mem_mib_after": 6661.0
+ }
+]

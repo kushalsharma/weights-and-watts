@@ -1,0 +1,139 @@
+0.00.130.764 I srv  llama_server: initializing ...
+0.00.130.778 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.130.971 I srv  init_listene: The UI is disabled
+0.00.130.973 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.131.069 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.133.441 I srv    load_model: loading model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.00.681.045 W common_fit_params: failed to fit params to free device memory: model_params::tensor_buft_overrides already set by user, abort
+0.00.909.328 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.00.998.762 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.998.767 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.998.786 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.998.841 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.998.845 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.998.863 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.998.981 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.00.999.011 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.00.999.029 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.00.999.055 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.00.999.091 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.999.096 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.999.100 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.999.120 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.999.143 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.999.146 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.999.149 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.999.169 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.999.236 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.999.257 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.999.276 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.999.307 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.999.385 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.999.461 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.999.537 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.00.999.606 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.999.611 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.999.615 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.999.619 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.00.999.639 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.02.795.923 I cmn          init: llama threadpool init, n_threads = 10
+0.02.928.538 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.02.928.544 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.02.928.545 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+0.03.208.668 I srv    load_model: loaded multimodal model, '/mnt/scratch/local-models/qwen4-35b-a3b/mmproj-F16.gguf'
+0.03.263.613 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 32768, kv_unified = 'true'
+0.03.267.880 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.03.267.949 I srv  server_run_i: model loaded
+0.03.269.405 I srv  server_on_li: listening on http://<box>:8001
+0.30.738.753 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.30.738.891 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.34.447.164 I slot print_timing: id  0 | task 0 | n_gen =    103, tg =  33.81 t/s, tg_3s =  34.14 t/s
+0.37.447.828 I slot print_timing: id  0 | task 0 | n_gen =    205, tg =  33.90 t/s, tg_3s =  33.99 t/s
+0.40.475.234 I slot print_timing: id  0 | task 0 | n_gen =    307, tg =  33.83 t/s, tg_3s =  33.69 t/s
+0.43.485.450 I slot print_timing: id  0 | task 0 | n_gen =    409, tg =  33.85 t/s, tg_3s =  33.88 t/s
+0.46.489.055 I slot print_timing: id  0 | task 0 | n_gen =    510, tg =  33.80 t/s, tg_3s =  33.63 t/s
+0.47.282.373 I slot print_timing: id  0 | task 0 | prompt eval time =     691.53 ms /    47 tokens (   14.71 ms per token,    67.96 tokens per second)
+0.47.282.378 I slot print_timing: id  0 | task 0 |        eval time =   15851.87 ms /   537 tokens (   29.57 ms per token,    33.81 tokens per second)
+0.47.282.379 I slot print_timing: id  0 | task 0 |       total time =   16543.40 ms /   584 tokens
+0.47.282.384 I slot print_timing: id  0 | task 0 |    graphs reused =        532
+0.47.282.385 I slot print_timing: id  0 | task 0 |   graph reallocs =          7    /     0        (same size) / (changed size)
+0.47.282.419 I slot      release: id  0 | task 0 | stop processing: n_tokens = 583, truncated = 0
+1.06.747.074 I slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+1.06.747.253 I slot launch_slot_: id  1 | task 540 | processing task, is_child = 0
+/__w/llama.cpp/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:117: CUDA error
+1.07.132.383 E CUDA error: out of memory
+1.07.132.388 E   current device: 0, in function alloc at /__w/llama.cpp/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:734
+1.07.132.388 E   cuMemCreate(&handle, reserve_size, &prop, 0)
+[New LWP 22186]
+[New LWP 22178]
+[New LWP 22177]
+[New LWP 22176]
+[New LWP 22175]
+[New LWP 22174]
+[New LWP 22173]
+[New LWP 22172]
+[New LWP 22171]
+[New LWP 22170]
+[New LWP 22152]
+[New LWP 22151]
+[New LWP 22150]
+[New LWP 22149]
+[New LWP 22148]
+[New LWP 22147]
+[New LWP 22146]
+[New LWP 22145]
+[New LWP 22144]
+[New LWP 22143]
+[New LWP 22142]
+[New LWP 22141]
+[New LWP 22140]
+[New LWP 22139]
+[New LWP 22138]
+[New LWP 22137]
+[New LWP 22136]
+[New LWP 22135]
+[New LWP 22134]
+[New LWP 22133]
+[New LWP 22132]
+[New LWP 22131]
+[New LWP 22130]
+[New LWP 22126]
+[New LWP 22121]
+[New LWP 22120]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+⚠️ warning: 56	../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S: No such file or directory
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+56	in ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S
+#1  0x00007af67eaa035c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=61) at ./nptl/cancellation.c:49
+⚠️ warning: 49	./nptl/cancellation.c: No such file or directory
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=61) at ./nptl/cancellation.c:75
+75	in ./nptl/cancellation.c
+#3  0x00007af67eb1ca8f in __GI___wait4 (pid=<optimized out>, stat_loc=<optimized out>, options=<optimized out>, usage=<optimized out>) at ../sysdeps/unix/sysv/linux/wait4.c:30
+⚠️ warning: 30	../sysdeps/unix/sysv/linux/wait4.c: No such file or directory
+#4  0x00007af67f8e61c3 in ggml_print_backtrace () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#5  0x00007af67f8e636b in ggml_abort () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#6  0x00007af66a71a537 in ggml_cuda_error(char const*, char const*, char const*, int, char const*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#7  0x00007af66a734fa5 in ggml_cuda_pool_vmm::alloc(unsigned long, unsigned long*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#8  0x00007af66a726fe0 in ggml_cuda_mul_mat_cublas(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#9  0x00007af66a729caf in ggml_cuda_mul_mat(ggml_backend_cuda_context&, ggml_tensor const*, ggml_tensor const*, ggml_tensor*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#10 0x00007af66a72fd55 in ggml_backend_cuda_graph_compute(ggml_backend*, ggml_cgraph*) () from ~/llama-b12977/llama-b12977/libggml-cuda.so
+#11 0x00007af67f906e5a in ggml_backend_sched_graph_compute_async () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#12 0x00007af67dca743c in llama_context::graph_compute(ggml_cgraph*, bool) () from ~/llama-b12977/llama-b12977/libllama.so.1
+#13 0x00007af67dcaab2d in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from ~/llama-b12977/llama-b12977/libllama.so.1
+#14 0x00007af67dcb5656 in llama_context::decode(llama_batch_ext const&) () from ~/llama-b12977/llama-b12977/libllama.so.1
+#15 0x00007af67f3d530c in std::_Function_handler<void (), server_context_impl::decode(int&, int)::{lambda()#1}>::_M_invoke(std::_Any_data const&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#16 0x00007af67f384446 in server_queue::yield_to_queue(std::function<void ()>&&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#17 0x00007af67f3ee300 in server_context_impl::decode(int&, int) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#18 0x00007af67f3effde in server_context_impl::update_slots() () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#19 0x00007af67f385085 in server_queue::start_loop(long) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#20 0x00007af67f3182f6 in server_run(common_params&, int, char**, server_role&, server_run_opts const&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#21 0x00007af67f318b90 in llama_server(int, char**) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#22 0x00007af67ea2a601 in __libc_start_call_main (main=main@entry=0x5fa55a6712d0 <main>, argc=argc@entry=44, argv=argv@entry=0x7ffee81ddcc8) at ../sysdeps/nptl/libc_start_call_main.h:59
+⚠️ warning: 59	../sysdeps/nptl/libc_start_call_main.h: No such file or directory
+#23 0x00007af67ea2a718 in __libc_start_main_impl (main=0x5fa55a6712d0 <main>, argc=44, argv=0x7ffee81ddcc8, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffee81ddcb8) at ../csu/libc-start.c:360
+⚠️ warning: 360	../csu/libc-start.c: No such file or directory
+#24 0x00005fa55a671305 in _start ()
+[Inferior 1 (process 22114) detached]

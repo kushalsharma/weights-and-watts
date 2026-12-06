@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sliding Tiles Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>Sliding Tiles</h1>
+    <p class="hint">Slide the tiles so the numbers run 1&ndash;15.</p>
+    <div id="grid" class="grid" role="grid" aria-label="Sliding tile puzzle"></div>
+    <div class="controls">
+      <button id="shuffle" type="button">Shuffle</button>
+      <span class="moves">Moves: <strong id="moves">0</strong></span>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

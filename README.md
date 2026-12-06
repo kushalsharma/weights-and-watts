@@ -9,9 +9,10 @@ Code, prompts and measured numbers from [Weights & Watts](https://www.youtube.co
 | 3 | [`ep03-casting-maya/`](ep03-casting-maya/) | One made-up actor, two pictures and five lines on five video models: HyperFlow H3 Flash on an RTX 3060 12 GB, HyperFlow and MiniMax H3 on Colab's A100, Google Flow and HeyGen |
 | 4 | [`ep04-233gb-on-12gb/`](ep04-233gb-on-12gb/) | DeepSeek V4.1 Flash, 233 GB in huihui's abliterated 1-bit build, on an RTX 3060 12 GB with Colibri: the install, the speed and what sets it, the power, and four coding jobs with every answer the model gave |
 | 5 | [`ep05-qwen4-35b-a3b/`](ep05-qwen4-35b-a3b/) | Qwen4-35B-A3B in Unsloth's 4-bit build on an RTX 3060 12 GB with llama.cpp: speed and power under four settings, five coding jobs in Qwen Code with every file it wrote, Qwen3.8-27B on the same calculator job, and a skill that walks a coding agent through it all |
+| 6 | [`ep06-qwen4-three-times-faster/`](ep06-qwen4-three-times-faster/) | Qwen4-35B-A3B on the same RTX 3060 12 GB, three times faster: the card moved to a 16-lane slot, a bigger reading batch, every llama.cpp setting we tried, then Strata on the same 4-bit files. Episode 5's four jobs run again with every file the model wrote, and a skill that walks a coding agent through the speed-up |
 
 Each folder has its own README, which covers everything from installing to reading the results.
 
-This repository holds code, prompts, settings and numbers. It holds no model weights and no generated pictures or audio: the scripts fetch the weights from the makers' own pages, and those come under the makers' own licences. Episodes 4 and 5 also hold the text, the web pages and the code the language models wrote, since those are their results.
+This repository holds code, prompts, settings and numbers. It holds no model weights and no generated pictures or audio: the scripts fetch the weights from the makers' own pages, and those come under the makers' own licences. Episodes 4, 5 and 6 also hold the text, the web pages and the code the language models wrote, since those are their results.
 
 By Kushal Sharma. The code is under the [MIT License](LICENSE).

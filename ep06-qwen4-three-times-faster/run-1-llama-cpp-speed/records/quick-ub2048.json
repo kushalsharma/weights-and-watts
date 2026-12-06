@@ -1,0 +1,42 @@
+[
+ {
+  "label": "ub2048",
+  "test": "story",
+  "prompt_tokens": 47,
+  "prefill_tps": 53.9,
+  "out_tokens": 527,
+  "decode_tps": 24.3,
+  "wall_s": 22.6,
+  "card_mem_mib_after": 5659.0
+ },
+ {
+  "label": "ub2048",
+  "test": "code",
+  "prompt_tokens": 63,
+  "prefill_tps": 22.1,
+  "out_tokens": 373,
+  "decode_tps": 24.3,
+  "wall_s": 18.3,
+  "card_mem_mib_after": 5659.0
+ },
+ {
+  "label": "ub2048",
+  "test": "long-4k",
+  "prompt_tokens": 4140,
+  "prefill_tps": 296.1,
+  "out_tokens": 141,
+  "decode_tps": 21.9,
+  "wall_s": 20.4,
+  "card_mem_mib_after": 5815.0
+ },
+ {
+  "label": "ub2048",
+  "test": "long-16k",
+  "prompt_tokens": 17211,
+  "prefill_tps": 281.6,
+  "out_tokens": 150,
+  "decode_tps": 21.8,
+  "wall_s": 68.0,
+  "card_mem_mib_after": 5815.0
+ }
+]

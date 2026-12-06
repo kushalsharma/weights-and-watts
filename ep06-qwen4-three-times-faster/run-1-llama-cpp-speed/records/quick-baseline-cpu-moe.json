@@ -1,0 +1,42 @@
+[
+ {
+  "label": "baseline-cpu-moe",
+  "test": "story",
+  "prompt_tokens": 47,
+  "prefill_tps": 58.1,
+  "out_tokens": 527,
+  "decode_tps": 25.2,
+  "wall_s": 21.7,
+  "card_mem_mib_after": 5285.0
+ },
+ {
+  "label": "baseline-cpu-moe",
+  "test": "code",
+  "prompt_tokens": 63,
+  "prefill_tps": 21.7,
+  "out_tokens": 373,
+  "decode_tps": 25.2,
+  "wall_s": 17.8,
+  "card_mem_mib_after": 5285.0
+ },
+ {
+  "label": "baseline-cpu-moe",
+  "test": "long-4k",
+  "prompt_tokens": 4140,
+  "prefill_tps": 100.1,
+  "out_tokens": 150,
+  "decode_tps": 24.9,
+  "wall_s": 47.4,
+  "card_mem_mib_after": 5321.0
+ },
+ {
+  "label": "baseline-cpu-moe",
+  "test": "long-16k",
+  "prompt_tokens": 17211,
+  "prefill_tps": 95.4,
+  "out_tokens": 150,
+  "decode_tps": 24.6,
+  "wall_s": 186.5,
+  "card_mem_mib_after": 5321.0
+ }
+]

@@ -1,0 +1,111 @@
+0.00.125.928 W DEPRECATED: argument '-c' specified multiple times, use comma-separated values instead (only last value will be used)
+0.00.126.321 I srv  llama_server: initializing ...
+0.00.126.338 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.126.534 I srv  init_listene: The UI is disabled
+0.00.126.537 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.126.654 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.129.490 I srv    load_model: loading model '/mnt/scratch/local-models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf'
+0.00.609.828 W common_fit_params: failed to fit params to free device memory: model_params::tensor_buft_overrides already set by user, abort
+0.00.835.653 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.00.853.008 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.853.017 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.853.037 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.853.090 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.853.094 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.853.111 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.853.230 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.00.853.251 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.00.853.270 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.00.853.312 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.00.853.351 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.853.356 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.853.360 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.853.379 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.853.407 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.853.418 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.853.427 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.853.468 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.853.539 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.853.562 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.853.582 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.853.612 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.853.684 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.853.754 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.853.824 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.00.853.892 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.853.901 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.853.909 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.853.916 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.00.853.976 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.02.079.248 I cmn          init: llama threadpool init, n_threads = 10
+0.02.241.221 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.02.241.224 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.02.241.224 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+/__w/llama.cpp/llama.cpp/ggml/src/ggml-backend.cpp:329: GGML_ASSERT(buffer) failed
+0.02.243.265 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 857.61 MiB on device 0: cudaMalloc failed: out of memory
+0.02.243.271 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 899265152
+[New LWP 40872]
+[New LWP 40871]
+[New LWP 40870]
+[New LWP 40869]
+[New LWP 40868]
+[New LWP 40867]
+[New LWP 40866]
+[New LWP 40865]
+[New LWP 40864]
+[New LWP 40848]
+[New LWP 40847]
+[New LWP 40846]
+[New LWP 40845]
+[New LWP 40844]
+[New LWP 40843]
+[New LWP 40842]
+[New LWP 40841]
+[New LWP 40840]
+[New LWP 40839]
+[New LWP 40838]
+[New LWP 40837]
+[New LWP 40836]
+[New LWP 40835]
+[New LWP 40834]
+[New LWP 40833]
+[New LWP 40832]
+[New LWP 40831]
+[New LWP 40830]
+[New LWP 40829]
+[New LWP 40828]
+[New LWP 40827]
+[New LWP 40826]
+[New LWP 40821]
+[New LWP 40816]
+[New LWP 40815]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+__syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+⚠️ warning: 56	../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S: No such file or directory
+#0  __syscall_cancel_arch () at ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S:56
+56	in ../sysdeps/unix/sysv/linux/x86_64/syscall_cancel.S
+#1  0x00007a17d2ca035c in __internal_syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=0, a6=0, nr=61) at ./nptl/cancellation.c:49
+⚠️ warning: 49	./nptl/cancellation.c: No such file or directory
+#2  __syscall_cancel (a1=<optimized out>, a2=<optimized out>, a3=<optimized out>, a4=<optimized out>, a5=a5@entry=0, a6=a6@entry=0, nr=61) at ./nptl/cancellation.c:75
+75	in ./nptl/cancellation.c
+#3  0x00007a17d2d1ca8f in __GI___wait4 (pid=<optimized out>, stat_loc=<optimized out>, options=<optimized out>, usage=<optimized out>) at ../sysdeps/unix/sysv/linux/wait4.c:30
+⚠️ warning: 30	../sysdeps/unix/sysv/linux/wait4.c: No such file or directory
+#4  0x00007a17d3b121c3 in ggml_print_backtrace () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#5  0x00007a17d3b1236b in ggml_abort () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#6  0x00007a17d3b2da21 in ggml_backend_buffer_set_usage () from ~/llama-b12977/llama-b12977/libggml-base.so.1
+#7  0x00007a17d23faac4 in mtmd_model_loader::load_tensors(mtmd_model&, ggml_backend_buffer_type*, bool) () from ~/llama-b12977/llama-b12977/libmtmd.so.1
+#8  0x00007a17d23cc175 in mtmd_model_load(char const*, mtmd_model_params const&, ggml_backend_buffer_type*)::{lambda(mtmd_modality)#1}::operator()(mtmd_modality) const () from ~/llama-b12977/llama-b12977/libmtmd.so.1
+#9  0x00007a17d23cc481 in mtmd_model_load(char const*, mtmd_model_params const&, ggml_backend_buffer_type*) () from ~/llama-b12977/llama-b12977/libmtmd.so.1
+#10 0x00007a17d230a075 in mtmd_context::mtmd_context(char const*, llama_model const*, mtmd_context_params const&, bool) () from ~/llama-b12977/llama-b12977/libmtmd.so.1
+#11 0x00007a17d22eeee1 in mtmd_init_from_file () from ~/llama-b12977/llama-b12977/libmtmd.so.1
+#12 0x00007a17d3602694 in server_context_impl::load_model(common_params&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#13 0x00007a17d35175cb in server_run(common_params&, int, char**, server_role&, server_run_opts const&) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#14 0x00007a17d3518b90 in llama_server(int, char**) () from ~/llama-b12977/llama-b12977/libllama-server-impl.so
+#15 0x00007a17d2c2a601 in __libc_start_call_main (main=main@entry=0x60ff4a7c62d0 <main>, argc=argc@entry=39, argv=argv@entry=0x7ffdaa67da58) at ../sysdeps/nptl/libc_start_call_main.h:59
+⚠️ warning: 59	../sysdeps/nptl/libc_start_call_main.h: No such file or directory
+#16 0x00007a17d2c2a718 in __libc_start_main_impl (main=0x60ff4a7c62d0 <main>, argc=39, argv=0x7ffdaa67da58, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffdaa67da48) at ../csu/libc-start.c:360
+⚠️ warning: 360	../csu/libc-start.c: No such file or directory
+#17 0x000060ff4a7c6305 in _start ()
+[Inferior 1 (process 40809) detached]

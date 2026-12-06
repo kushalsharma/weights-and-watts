@@ -1,0 +1,42 @@
+[
+ {
+  "label": "ub4096-x16",
+  "test": "story",
+  "prompt_tokens": 47,
+  "prefill_tps": 62.7,
+  "out_tokens": 527,
+  "decode_tps": 29.1,
+  "wall_s": 18.9,
+  "card_mem_mib_after": 6366.0
+ },
+ {
+  "label": "ub4096-x16",
+  "test": "code",
+  "prompt_tokens": 63,
+  "prefill_tps": 47.1,
+  "out_tokens": 373,
+  "decode_tps": 29.1,
+  "wall_s": 14.2,
+  "card_mem_mib_after": 6366.0
+ },
+ {
+  "label": "ub4096-x16",
+  "test": "long-4k",
+  "prompt_tokens": 4140,
+  "prefill_tps": 883.0,
+  "out_tokens": 134,
+  "decode_tps": 30.9,
+  "wall_s": 9.0,
+  "card_mem_mib_after": 6682.0
+ },
+ {
+  "label": "ub4096-x16",
+  "test": "long-16k",
+  "prompt_tokens": 17211,
+  "prefill_tps": 864.0,
+  "out_tokens": 150,
+  "decode_tps": 30.6,
+  "wall_s": 24.8,
+  "card_mem_mib_after": 6684.0
+ }
+]

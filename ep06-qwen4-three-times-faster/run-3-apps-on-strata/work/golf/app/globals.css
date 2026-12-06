@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+:root {
+  --font-geist-sans: ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #8ec9ee;
+  font-family: var(--font-geist-sans);
+}
+
+/* --------------------------------- layout --------------------------------- */
+
+.game-root {
+  position: fixed;
+  inset: 0;
+}
+
+.game-root canvas {
+  touch-action: none;
+}
+
+.scene-loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #14344a;
+  font-size: 1.1rem;
+  background: linear-gradient(#8ec9ee, #bfe3f7);
+}
+
+/* ----------------------------------- HUD ---------------------------------- */
+
+.hud {
+  position: absolute;
+  z-index: 10;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  user-select: none;
+  pointer-events: none;
+}
+
+.hud-top-left {
+  top: 16px;
+  left: 16px;
+}
+
+.hud-hole {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.hud-name {
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.hud-stats {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+}
+
+.hud-chip {
+  background: rgba(15, 46, 66, 0.55);
+  backdrop-filter: blur(4px);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.hud-chip-strokes {
+  background: rgba(21, 87, 36, 0.65);
+}
+
+.hud-top-right {
+  top: 16px;
+  right: 16px;
+  max-width: 280px;
+  text-align: right;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+/* --------------------------------- toast ---------------------------------- */
+
+.toast {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  background: rgba(15, 46, 66, 0.82);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  animation: toast-in 0.25s ease-out;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* -------------------------------- overlays -------------------------------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 30, 45, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.scorecard {
+  background: #ffffff;
+  color: #16323f;
+  border-radius: 18px;
+  padding: 28px 34px;
+  min-width: 320px;
+  max-width: 92vw;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  animation: toast-in 0.25s ease-out;
+}
+
+.scorecard h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+}
+
+.score-caption {
+  margin: 0 0 16px;
+  color: #40606f;
+  font-size: 0.95rem;
+}
+
+.scorecard table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.scorecard th,
+.scorecard td {
+  padding: 8px 10px;
+  text-align: center;
+  border-bottom: 1px solid #e3ecef;
+  font-size: 0.95rem;
+}
+
+.scorecard th {
+  color: #6b8794;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.scorecard tfoot td {
+  font-weight: 700;
+  border-top: 2px solid #cfdde3;
+  border-bottom: none;
+}
+
+.row-current {
+  background: #eef7ee;
+}
+
+.score-label {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.btn {
+  appearance: none;
+  border: none;
+  background: #2e7d32;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: #256428;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+  .hud-top-right {
+    display: none;
+  }
+}
