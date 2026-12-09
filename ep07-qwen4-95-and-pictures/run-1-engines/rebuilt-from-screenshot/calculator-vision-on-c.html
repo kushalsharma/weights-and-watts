@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #0a0e1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .calculator {
+    background: #1a1f35;
+    border-radius: 20px;
+    padding: 20px;
+    width: 280px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .display {
+    background: #0d1025;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+    text-align: right;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .display .expression {
+    color: #5a5f7a;
+    font-size: 14px;
+    margin-bottom: 6px;
+    min-height: 20px;
+    word-break: break-all;
+  }
+
+  .display .result {
+    color: #ffffff;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.1;
+    word-break: break-all;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    border: none;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    height: 52px;
+    transition: filter 0.15s, transform 0.1s;
+    outline: none;
+  }
+
+  button:active {
+    transform: scale(0.95);
+    filter: brightness(0.8);
+  }
+
+  .btn-number {
+    background: #252a40;
+    color: #c0c4d6;
+  }
+
+  .btn-number:hover {
+    background: #2e3450;
+  }
+
+  .btn-function {
+    background: #2a2f48;
+    color: #8a8fad;
+  }
+
+  .btn-function:hover {
+    background: #333858;
+  }
+
+  .btn-operator {
+    background: #4b6efb;
+    color: #ffffff;
+  }
+
+  .btn-operator:hover {
+    background: #5a7aff;
+  }
+
+  .btn-equals {
+    background: #4aedc4;
+    color: #0d1025;
+    font-weight: 700;
+  }
+
+  .btn-equals:hover {
+    background: #5ef5d0;
+  }
+
+  .btn-zero {
+    grid-column: span 2;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display">
+    <div class="expression" id="expression"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="buttons">
+    <button class="btn-function" onclick="clearAll()">AC</button>
+    <button class="btn-function" onclick="backspace()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a8fad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/>
+        <line x1="18" y1="9" x2="12" y2="15"/>
+        <line x1="12" y1="9" x2="18" y2="15"/>
+      </svg>
+    </button>
+    <button class="btn-function" onclick="inputPercent()">%</button>
+    <button class="btn-operator" onclick="inputOperator('÷')">÷</button>
+
+    <button class="btn-number" onclick="inputNumber('7')">7</button>
+    <button class="btn-number" onclick="inputNumber('8')">8</button>
+    <button class="btn-number" onclick="inputNumber('9')">9</button>
+    <button class="btn-operator" onclick="inputOperator('×')">×</button>
+
+    <button class="btn-number" onclick="inputNumber('4')">4</button>
+    <button class="btn-number" onclick="inputNumber('5')">5</button>
+    <button class="btn-number" onclick="inputNumber('6')">6</button>
+    <button class="btn-operator" onclick="inputOperator('−')">−</button>
+
+    <button class="btn-number" onclick="inputNumber('1')">1</button>
+    <button class="btn-number" onclick="inputNumber('2')">2</button>
+    <button class="btn-number" onclick="inputNumber('3')">3</button>
+    <button class="btn-operator" onclick="inputOperator('+')">+</button>
+
+    <button class="btn-number btn-zero" onclick="inputNumber('0')">0</button>
+    <button class="btn-number" onclick="inputDecimal()">.</button>
+    <button class="btn-equals" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  let currentInput = '0';
+  let previousInput = '';
+  let operator = null;
+  let shouldResetDisplay = false;
+  let lastExpression = '';
+
+  const resultEl = document.getElementById('result');
+  const expressionEl = document.getElementById('expression');
+
+  function updateDisplay() {
+    resultEl.textContent = currentInput;
+    expressionEl.textContent = lastExpression;
+  }
+
+  function inputNumber(num) {
+    if (shouldResetDisplay) {
+      currentInput = num;
+      shouldResetDisplay = false;
+    } else {
+      if (currentInput === '0') {
+        currentInput = num;
+      } else {
+        currentInput += num;
+      }
+    }
+    updateDisplay();
+  }
+
+  function inputDecimal() {
+    if (shouldResetDisplay) {
+      currentInput = '0.';
+      shouldResetDisplay = false;
+    } else if (!currentInput.includes('.')) {
+      currentInput += '.';
+    }
+    updateDisplay();
+  }
+
+  function inputOperator(op) {
+    if (operator && !shouldResetDisplay) {
+      calculate();
+    }
+    previousInput = currentInput;
+    operator = op;
+    shouldResetDisplay = true;
+    lastExpression = formatNumber(previousInput) + ' ' + op;
+    updateDisplay();
+  }
+
+  function inputPercent() {
+    currentInput = String(parseFloat(currentInput) / 100);
+    updateDisplay();
+  }
+
+  function clearAll() {
+    currentInput = '0';
+    previousInput = '';
+    operator = null;
+    shouldResetDisplay = false;
+    lastExpression = '';
+    updateDisplay();
+  }
+
+  function backspace() {
+    if (shouldResetDisplay) return;
+    if (currentInput.length > 1) {
+      currentInput = currentInput.slice(0, -1);
+    } else {
+      currentInput = '0';
+    }
+    updateDisplay();
+  }
+
+  function formatNumber(numStr) {
+    const num = parseFloat(numStr);
+    if (isNaN(num)) return '0';
+    if (Number.isInteger(num) && !numStr.includes('.')) return num.toString();
+    return parseFloat(num.toPrecision(12)).toString();
+  }
+
+  function calculate() {
+    if (!operator || !previousInput) return;
+
+    const a = parseFloat(previousInput);
+    const b = parseFloat(currentInput);
+    let res;
+
+    switch (operator) {
+      case '+': res = a + b; break;
+      case '−': res = a - b; break;
+      case '×': res = a * b; break;
+      case '÷':
+        if (b === 0) {
+          lastExpression = previousInput + ' ÷ 0 =';
+          currentInput = 'Error';
+          operator = null;
+          previousInput = '';
+          shouldResetDisplay = true;
+          updateDisplay();
+          return;
+        }
+        res = a / b;
+        break;
+      default: return;
+    }
+
+    // Round to avoid floating point weirdness
+    res = parseFloat(res.toPrecision(12));
+
+    lastExpression = formatNumber(previousInput) + ' ' + operator + ' ' + formatNumber(currentInput) + ' =';
+    currentInput = res.toString();
+    operator = null;
+    previousInput = '';
+    shouldResetDisplay = true;
+    updateDisplay();
+  }
+
+  // Keyboard support
+  document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') inputNumber(e.key);
+    else if (e.key === '.') inputDecimal();
+    else if (e.key === '+') inputOperator('+');
+    else if (e.key === '-') inputOperator('−');
+    else if (e.key === '*') inputOperator('×');
+    else if (e.key === '/') { e.preventDefault(); inputOperator('÷'); }
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Backspace') backspace();
+    else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') clearAll();
+    else if (e.key === '%') inputPercent();
+  });
+</script>
+
+</body>
+</html>

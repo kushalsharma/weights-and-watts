@@ -1,0 +1,82 @@
+[
+ {
+  "label": "128k-mtp-on-q4_0",
+  "picture": "chart.jpg",
+  "prompt_tokens": 316,
+  "read_s": 0.74,
+  "out_tokens": 110,
+  "decode_tps": 89.7,
+  "wall_s": 3.2,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Here are the three bars in the chart:\n\n1. **Red bar** \u2013 Label: *Where we started*, Number: **25**\n2. **Yellow bar** \u2013 Label: *llama.cpp's best*, Number: **about 38**\n3. **Purple bar** \u2013 Label: *Strata*, Number: **74**\n\nThe chart compares writing speed in tokens per second, with Strata being 3x faster than the starting point and 2x faster than llama.cpp\u2019s best."
+ },
+ {
+  "label": "128k-mtp-on-q4_0",
+  "picture": "comment.jpg",
+  "prompt_tokens": 329,
+  "read_s": 0.65,
+  "out_tokens": 198,
+  "decode_tps": 97.3,
+  "wall_s": 3.9,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image:\n\n- The writer gets **44 tok/s** (tokens per second) with 64k context.\n- Their graphics card is an **RTX 3080 Ti**.\n\nThis information is clearly stated in the highlighted text: \u201cI run a 9950X3D, 3080Ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to 44 tok/s with 64k and 31 tok/s with 120k of context.\u201d\n\nAdditionally, the sidebar on the left confirms \u201cRTX 3080 Ti\u201d as one of the viewers\u2019 specs.\n\n\u2705 So, the answer is: **44 tok/s with 64k context**, and the graphics card is **RTX 3080 Ti**."
+ },
+ {
+  "label": "128k-mtp-on-q4_0",
+  "picture": "golf.jpg",
+  "prompt_tokens": 334,
+  "read_s": 0.64,
+  "out_tokens": 52,
+  "decode_tps": 93.4,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the top-left corner of the game interface:\n\n*   **Hole Name:** The Warm-Up\n*   **Par:** 2\n*   **Strokes:** 1\n*   **Flag Colour:** Red"
+ },
+ {
+  "label": "128k-mtp-on-q4_0",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 323,
+  "read_s": 0.64,
+  "out_tokens": 86,
+  "decode_tps": 101.0,
+  "wall_s": 2.7,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text:** The text on the left says \"**135 GB**\" with a green arrow pointing to \"**12 GB**\".\n*   **What she is holding:** The woman is holding a **computer graphics card (GPU)**.\n*   **Number of fans:** The graphics card has **two** fans visible on it."
+ },
+ {
+  "label": "128k-mtp-on-q4_0",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 327,
+  "read_s": 0.64,
+  "out_tokens": 47,
+  "decode_tps": 104.9,
+  "wall_s": 2.3,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Calculation:** 78 \u00f7 6 =\n*   **Result:** 13\n*   **Equals button colour:** Green"
+ },
+ {
+  "label": "128k-mtp-on-q4_0",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 324,
+  "read_s": 0.61,
+  "out_tokens": 177,
+  "decode_tps": 93.0,
+  "wall_s": 3.7,
+  "card_mem_mib_after": 11338.0,
+  "pass": false,
+  "missing": [
+   "346"
+  ],
+  "answer": "Based on the image provided, here is the information you requested:\n\n*   **Line calling `equals()`**: Looking at the code snippet on the right side, specifically around the middle of the visible block, there is a conditional statement `else if (key === \"Enter\") {`. The line immediately following this condition is `event.preventDefault();`. The line after that is `equals();`. Counting down from the top visible line number (which appears to be around 382), the line calling `equals()` is **line 331**.\n\n*   **Last line number shown**: Scrolling to the very bottom of the code editor window in the image, the last visible line number is **345**.\n\nTherefore, the line number calling `equals()` is **331**, and the last line number shown is **345**."
+ }
+]

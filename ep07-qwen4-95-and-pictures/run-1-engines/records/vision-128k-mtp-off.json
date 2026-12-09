@@ -1,0 +1,83 @@
+[
+ {
+  "label": "128k-mtp-off",
+  "picture": "chart.jpg",
+  "prompt_tokens": 316,
+  "read_s": 0.73,
+  "out_tokens": 51,
+  "decode_tps": 61.3,
+  "wall_s": 2.9,
+  "card_mem_mib_after": 11321.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the chart, here are the labels and numbers for each bar:\n\n*   **Where we started**: 25\n*   **llama.cpp's best**: about 38\n*   **Strata**: 74"
+ },
+ {
+  "label": "128k-mtp-off",
+  "picture": "comment.jpg",
+  "prompt_tokens": 329,
+  "read_s": 0.65,
+  "out_tokens": 137,
+  "decode_tps": 66.6,
+  "wall_s": 4.1,
+  "card_mem_mib_after": 11321.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image:\n\n- The writer gets **44 tok/s** (tokens per second) with 64k context.\n- The graphics card they have is an **RTX 3080 Ti**.\n\nThis information is clearly stated in the text: \u201cI run a 9950X3D, 3080Ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to 44 tok/s with 64k and 31 tok/s with 120k of context.\u201d"
+ },
+ {
+  "label": "128k-mtp-off",
+  "picture": "golf.jpg",
+  "prompt_tokens": 334,
+  "read_s": 0.64,
+  "out_tokens": 48,
+  "decode_tps": 69.7,
+  "wall_s": 2.6,
+  "card_mem_mib_after": 11321.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the game interface:\n\n*   **Hole Name:** The Warm-Up\n*   **Par:** 2\n*   **Strokes Played:** 1\n*   **Flag Colour:** Red"
+ },
+ {
+  "label": "128k-mtp-off",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 323,
+  "read_s": 0.64,
+  "out_tokens": 80,
+  "decode_tps": 71.9,
+  "wall_s": 3.1,
+  "card_mem_mib_after": 11321.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text written on the picture:** \"135 GB\" and \"12 GB\" (with a green arrow pointing from the top to the bottom).\n*   **What the woman is holding:** A graphics card (GPU).\n*   **How many fans it has:** It has two fans."
+ },
+ {
+  "label": "128k-mtp-off",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 327,
+  "read_s": 0.7,
+  "out_tokens": 41,
+  "decode_tps": 71.6,
+  "wall_s": 2.6,
+  "card_mem_mib_after": 11321.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image of the calculator:\n\n*   **Calculation:** 78 \u00f7 6\n*   **Result:** 13\n*   **Equals button color:** Green"
+ },
+ {
+  "label": "128k-mtp-off",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 324,
+  "read_s": 0.59,
+  "out_tokens": 86,
+  "decode_tps": 68.9,
+  "wall_s": 3.1,
+  "card_mem_mib_after": 11321.0,
+  "pass": false,
+  "missing": [
+   "331",
+   "346"
+  ],
+  "answer": "Based on the image provided, here is the information you requested:\n\n-   The line number that calls `equals()` is **131**. The code on this line is `} else if (key === \"Backspace\" || key === \"Enter\") { equals();`.\n-   The last line number shown in the code editor is **141**, which contains the closing `</html>` tag."
+ }
+]

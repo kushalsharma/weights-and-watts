@@ -1,0 +1,28 @@
+[!] No API key: anyone who can reach this port can use the model and its tools (they can read and change files on this computer). Leave --no-api-key out to get a key.
+    Checking the engine for Qwen Qwen4-35B-A3B…
+    Engine for Qwen Qwen4-35B-A3B 0.1.75.1 (cuda) is installed.
+    The model already installed here is somewhere else than the folder you gave, so Strata uses the folder you gave and points this launch at it.
+    Preparing Qwen Qwen4-35B-A3B UD-Q4_K_XL from your model files…
+    Getting your model ready
+    Checking your computer
+    Getting the helper packages ready
+    Checking the engine for this PC
+    Getting the model files
+    The model files are on this computer; checking them
+    Saving the model's settings
+    Qwen Qwen4-35B-A3B UD-Q4_K_XL is ready.
+    Writing this launch's settings…
+    Settings are saved.
+    Starting the engine and loading the model. The first start can take a few minutes.
+    Loading the model… 15 s
+    The model is loaded and answering.
+    Ready: http://<your-box>:8001
+    Strata is serving.
+
+Strata is serving.
+  Tailscale      http://<your-box>:8001/v1
+  Anthropic apps http://<your-box>:8001   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     <home>/.local/state/strata/launch/ud-q4_k_xl-32k.engine.log   (follow it: strata logs --follow)
+  Watch it:    strata monitor --url http://<your-box>:8001
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.

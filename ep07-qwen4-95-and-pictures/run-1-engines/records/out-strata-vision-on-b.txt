@@ -1,0 +1,26 @@
+2026-12-07 06:26:44 launch
+launch exit 0
+  Tailscale      http://<your-box>:8001/v1
+  Anthropic apps http://<your-box>:8001   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     <home>/.local/state/strata/launch/ud-q4_k_xl-32k.engine.log   (follow it: strata logs --follow)
+  Watch it:    strata monitor --url http://<your-box>:8001
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.
+serving after 48 s; card 11326 MiB
+{"label": "vision-cpu-1024", "test": "story", "prompt_tokens": 47, "cache_tokens": 0, "prefill_tps": 142.3, "out_tokens": 552, "decode_tps": 82.3, "draft_n": 295, "draft_accepted": 202, "usage_prompt_tokens": 47, "reasoning_tokens": 0, "finish": "stop", "wall_s": 7.1, "card_mem_mib_after": 11328.0}
+{"label": "vision-cpu-1024", "test": "code", "prompt_tokens": 63, "cache_tokens": 0, "prefill_tps": 133.7, "out_tokens": 382, "decode_tps": 94.3, "draft_n": 276, "draft_accepted": 225, "usage_prompt_tokens": 63, "reasoning_tokens": 0, "finish": "stop", "wall_s": 4.5, "card_mem_mib_after": 11328.0}
+{"label": "vision-cpu-1024", "test": "long-4k", "prompt_tokens": 4140, "cache_tokens": 0, "prefill_tps": 1675.9, "out_tokens": 143, "decode_tps": 86.7, "draft_n": 86, "draft_accepted": 71, "usage_prompt_tokens": 4140, "reasoning_tokens": 0, "finish": "stop", "wall_s": 4.2, "card_mem_mib_after": 11328.0}
+{"label": "vision-cpu-1024", "test": "long-16k", "prompt_tokens": 17211, "cache_tokens": 0, "prefill_tps": 1910.9, "out_tokens": 150, "decode_tps": 89.0, "draft_n": 94, "draft_accepted": 73, "usage_prompt_tokens": 17211, "reasoning_tokens": 0, "finish": "length", "wall_s": 10.7, "card_mem_mib_after": 11328.0}
+card before pictures: 11328 MiB
+{"label": "vision-cpu-1024", "picture": "chart.jpg", "prompt_tokens": 316, "read_s": 0.69, "out_tokens": 108, "decode_tps": 92.8, "wall_s": 3.2, "card_mem_mib_after": 11328.0, "pass": true, "missing": [], "answer": "Here are the details for each of the three bars in the chart:\n\n-   **Top Bar (Red):**\n    -   Label: `Where we started`\n    -   Number: `25`\n\n-   **Middle Bar (Yellow):**\n    -   Label: `llama.cpp's best`\n    -   Number: `about 38`\n\n-   **Bottom Bar (Purple):**\n    -   Label: `Strata`\n    -   Number"}
+{"label": "vision-cpu-1024", "picture": "comment.jpg", "prompt_tokens": 329, "read_s": 0.61, "out_tokens": 154, "decode_tps": 102.1, "wall_s": 3.4, "card_mem_mib_after": 11328.0, "pass": true, "missing": [], "answer": "Based on the comment in the image, the writer gets **44 tok/s** with 64k context, and they have an **RTX 3080 Ti** graphics card.\n\nThe comment reads:\n> \"I run a 9950X3D, 3080ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to **44 tok/s with 64k** and 31 tok/s wi"}
+{"label": "vision-cpu-1024", "picture": "golf.jpg", "prompt_tokens": 334, "read_s": 0.61, "out_tokens": 44, "decode_tps": 90.7, "wall_s": 2.4, "card_mem_mib_after": 11328.0, "pass": true, "missing": [], "answer": "Based on the information displayed in the game interface:\n\n- **Hole Name:** The Warm-Up\n- **Par:** 2\n- **Strokes Played:** 1\n- **Flag Colour:** Red"}
+{"label": "vision-cpu-1024", "picture": "thumbnail.jpg", "prompt_tokens": 323, "read_s": 0.65, "out_tokens": 72, "decode_tps": 100.5, "wall_s": 2.7, "card_mem_mib_after": 11328.0, "pass": true, "missing": [], "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text written on the picture:** \"135 GB -> 12 GB\"\n*   **What the woman is holding:** She is holding a computer graphics card (GPU).\n*   **How many fans it has:** The graphics card has two fans."}
+{"label": "vision-cpu-1024", "picture": "calculator.jpg", "prompt_tokens": 327, "read_s": 0.63, "out_tokens": 47, "decode_tps": 98.6, "wall_s": 2.4, "card_mem_mib_after": 11328.0, "pass": true, "missing": [], "answer": "Based on the image, here are the answers to your questions:\n\n*   **Calculation:** 78 \u00f7 6 =\n*   **Result:** 13\n*   **Equals button colour:** Green"}
+{"label": "vision-cpu-1024", "picture": "terminal.jpg", "prompt_tokens": 324, "read_s": 0.58, "out_tokens": 400, "decode_tps": 101.1, "wall_s": 5.8, "card_mem_mib_after": 11328.0, "pass": false, "missing": ["331", "346"], "answer": "Based on the code visible in the image:\n\n- The line that calls `equals()` is **line 131**.\n- The last line number shown in the code editor is **141**.\n\n---\n\n**Explanation:**\n\nLooking at the JavaScript code on the right side of the image:\n\n- Line 131 contains: `} else if (key === \"Enter\" || key === \""}
+{"label": "vision-cpu-1024-build", "picture": "calculator.jpg", "prompt_tokens": 342, "read_s": 0.66, "out_tokens": 2118, "decode_tps": 113.0, "wall_s": 19.4, "card_mem_mib_after": 11328.0, "pass": true, "missing": [], "answer": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Calculator</title>\n<style>\n  * {\n    margin: 0;\n    padding: 0;\n    box-sizing: border-box;\n  }\n\n  body {\n    display: flex;\n    justify-content: cente"}
+card after: 11328 MiB
+engine log: <home>/.local/state/strata/launch/ud-q4_k_xl-32k.engine.log
+2026-12-07 06:28:38 stop
+Stopped ud-q4_k_xl-32k.
+stopped

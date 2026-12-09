@@ -1,0 +1,83 @@
+[
+ {
+  "label": "128k-pictures",
+  "picture": "chart.jpg",
+  "prompt_tokens": 316,
+  "read_s": 0.65,
+  "out_tokens": 143,
+  "decode_tps": 67.3,
+  "wall_s": 4.1,
+  "card_mem_mib_after": null,
+  "pass": true,
+  "missing": [],
+  "answer": "Here are the three bars with their labels and numbers:\n\n1. **Where we started** \u2013 25 tokens/s  \n2. **llama.cpp\u2019s best** \u2013 about 38 tokens/s  \n3. **Strata** \u2013 74 tokens/s  \n\nThe chart also includes multipliers on the right:  \n- Strata is **3\u00d7** faster than \u201cWhere we started\u201d (74 \u00f7 25 \u2248 2.96 \u2192 rounded to 3\u00d7)  \n- Strata is **2\u00d7** faster than \u201cllama.cpp\u2019s best\u201d (74 \u00f7 38 \u2248 1.95 \u2192 rounded to 2\u00d7)"
+ },
+ {
+  "label": "128k-pictures",
+  "picture": "comment.jpg",
+  "prompt_tokens": 329,
+  "read_s": 0.58,
+  "out_tokens": 152,
+  "decode_tps": 73.2,
+  "wall_s": 4.0,
+  "card_mem_mib_after": null,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image:\n\n*   **Speed with 64k context:** 44 tok/s (tokens per second)\n*   **Graphics card:** RTX 3080 Ti\n\nThe writer states: \"I run a 9950X3D, 3080ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to **44 tok/s with 64k** and 31 tok/s with 120k of context.\" The graphics card is also listed as \"RTX 3080 Ti\" on the left side of the image."
+ },
+ {
+  "label": "128k-pictures",
+  "picture": "golf.jpg",
+  "prompt_tokens": 334,
+  "read_s": 0.6,
+  "out_tokens": 52,
+  "decode_tps": 70.9,
+  "wall_s": 2.6,
+  "card_mem_mib_after": null,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the top-left corner of the game interface:\n\n*   **Hole Name:** The Warm-Up\n*   **Par:** 2\n*   **Strokes:** 1\n*   **Flag Colour:** Red"
+ },
+ {
+  "label": "128k-pictures",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 323,
+  "read_s": 0.6,
+  "out_tokens": 85,
+  "decode_tps": 71.5,
+  "wall_s": 3.1,
+  "card_mem_mib_after": null,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text written on the picture:** \"135 GB\" and \"12 GB\" (with a green arrow pointing from the first to the second).\n*   **What the woman is holding:** A graphics processing unit (GPU) / graphics card.\n*   **How many fans it has:** It has two fans."
+ },
+ {
+  "label": "128k-pictures",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 327,
+  "read_s": 0.61,
+  "out_tokens": 47,
+  "decode_tps": 71.7,
+  "wall_s": 2.6,
+  "card_mem_mib_after": null,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Calculation:** 78 \u00f7 6 =\n*   **Result:** 13\n*   **Equals button colour:** Green"
+ },
+ {
+  "label": "128k-pictures",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 324,
+  "read_s": 0.58,
+  "out_tokens": 49,
+  "decode_tps": 69.8,
+  "wall_s": 2.6,
+  "card_mem_mib_after": null,
+  "pass": false,
+  "missing": [
+   "331",
+   "346"
+  ],
+  "answer": "Based on the image provided, here is the information you requested:\n\n-   The line number that calls `equals()` is **131**.\n-   The last line number shown in the code block is **141**."
+ }
+]

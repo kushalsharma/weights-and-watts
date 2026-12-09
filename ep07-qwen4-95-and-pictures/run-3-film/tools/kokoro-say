@@ -1,0 +1,7 @@
+#!/bin/bash
+# kokoro-say VOICE OUT.wav "TEXT" [SPEED]: Kokoro-82M reads TEXT in VOICE on <voice-box>'s processor (24 kHz mono WAV).
+# SPEED 0.5 to 2.0, default 1.0. About 4 s per second of speech, plus a few seconds to load.
+set -e; V=$1; O=$2; X=$3; S=${4:-1.0}; [ -n "$V" ] && [ -n "$O" ] && [ -n "$X" ] || { echo "usage: kokoro-say VOICE OUT.wav \"TEXT\" [SPEED]"; exit 1; }
+R=/tmp/kokoro-$$-$RANDOM.wav
+printf '%s' "$X" | ssh -o BatchMode=yes <voice-box> "cd /tmp && CUDA_VISIBLE_DEVICES= ~/kokoro/.venv/bin/python ~/agent-tools/kokoro_say.py $(printf '%q' "$V") $(printf '%q' "$S") $R 2>&1 | tail -1"
+scp -q <voice-box>:$R "$O"; ssh -o BatchMode=yes <voice-box> "rm -f $R"; echo "wrote $O"

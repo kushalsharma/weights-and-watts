@@ -1,0 +1,6 @@
+#!/bin/bash
+# phonon-say VOICE OUT.wav "TEXT": Phonon reads TEXT in VOICE on the box's processor; the WAV (24 kHz mono) lands at OUT.wav.
+set -e; V=$1; O=$2; shift 2; [ -n "$V" ] && [ -n "$O" ] && [ -n "$*" ] || { echo "usage: phonon-say VOICE OUT.wav \"TEXT\""; exit 1; }
+R=/tmp/phonon-$$-$RANDOM.wav
+printf '%s' "$*" | ssh -o BatchMode=yes <your-box> "~/voice-models/venvs/phonon/bin/python ~/qwen4-bench/agent-tools/phonon_say.py $(printf '%q' "$V") $R 2>/dev/null"
+scp -q <your-box>:$R "$O"; ssh -o BatchMode=yes <your-box> "rm -f $R"; echo "wrote $O"

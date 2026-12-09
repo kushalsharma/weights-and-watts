@@ -1,0 +1,17 @@
+2026-12-07 05:29:43 launch
+launch exit 0
+  Tailscale      http://<your-box>:8001/v1
+  Anthropic apps http://<your-box>:8001   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     <home>/.local/state/strata/launch/ud-q4_k_xl-32k.engine.log   (follow it: strata logs --follow)
+  Watch it:    strata monitor --url http://<your-box>:8001
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.
+serving after 26 s; card 11326 MiB
+{"label": "effort-low", "test": "sum", "prompt_tokens": 44, "cache_tokens": 0, "prefill_tps": 152.2, "out_tokens": 165, "decode_tps": 109.3, "draft_n": 134, "draft_accepted": 106, "usage_prompt_tokens": 44, "reasoning_tokens": 154, "finish": "stop", "wall_s": 1.8, "card_mem_mib_after": 11328.0, "answer": "18,911,542", "thinking_chars": 175}
+{"label": "effort-low", "test": "jugs", "prompt_tokens": 69, "cache_tokens": 0, "prefill_tps": 206.3, "out_tokens": 1631, "decode_tps": 107.2, "draft_n": 1170, "draft_accepted": 944, "usage_prompt_tokens": 69, "reasoning_tokens": 1306, "finish": "stop", "wall_s": 15.6, "card_mem_mib_after": 11328.0, "answer": "## Shortest solution: 6 steps\n\n| Step | Action | 3\u2011L jug | 5\u2011L jug |\n|---|---|---|---|\n| 1 | Fill the 5\u2011L jug from the tap | 0 L | **5 L** |\n| 2 | Pour from the", "thinking_chars": 2743}
+{"label": "effort-low", "test": "palindrome", "prompt_tokens": 48, "cache_tokens": 0, "prefill_tps": 126.8, "out_tokens": 776, "decode_tps": 101.5, "draft_n": 549, "draft_accepted": 453, "usage_prompt_tokens": 48, "reasoning_tokens": 534, "finish": "stop", "wall_s": 8.1, "card_mem_mib_after": 11328.0, "answer": "```python\ndef longest_palindromic_substring(s: str) -> str:\n    \"\"\"Return the longest contiguous palindromic substring of s.\"\"\"\n    if not s:\n        return \"\"\n", "thinking_chars": 1367}
+card after: 11328 MiB
+engine log: <home>/.local/state/strata/launch/ud-q4_k_xl-32k.engine.log
+2026-12-07 05:30:34 stop
+Stopped ud-q4_k_xl-32k.
+stopped

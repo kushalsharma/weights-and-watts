@@ -1,0 +1,83 @@
+[
+ {
+  "label": "128k-everyday-mtp",
+  "picture": "chart.jpg",
+  "prompt_tokens": 316,
+  "read_s": 0.71,
+  "out_tokens": 65,
+  "decode_tps": 92.9,
+  "wall_s": 2.7,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Here are the three bars in the chart:\n\n1.  **Label:** Where we started\n    **Number:** 25\n\n2.  **Label:** llama.cpp's best\n    **Number:** about 38\n\n3.  **Label:** Strata\n    **Number:** 74"
+ },
+ {
+  "label": "128k-everyday-mtp",
+  "picture": "comment.jpg",
+  "prompt_tokens": 329,
+  "read_s": 0.62,
+  "out_tokens": 137,
+  "decode_tps": 110.3,
+  "wall_s": 3.1,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image:\n\n- The writer gets **44 tok/s** (tokens per second) with 64k context.\n- The graphics card they have is an **RTX 3080 Ti**.\n\nThis information is clearly stated in the text: \u201cI run a 9950X3D, 3080Ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to 44 tok/s with 64k and 31 tok/s with 120k of context.\u201d"
+ },
+ {
+  "label": "128k-everyday-mtp",
+  "picture": "golf.jpg",
+  "prompt_tokens": 334,
+  "read_s": 0.62,
+  "out_tokens": 44,
+  "decode_tps": 87.6,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the game interface:\n\n- **Hole Name:** The Warm-Up\n- **Par:** 2\n- **Strokes Played:** 1\n- **Flag Colour:** Red"
+ },
+ {
+  "label": "128k-everyday-mtp",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 323,
+  "read_s": 0.64,
+  "out_tokens": 85,
+  "decode_tps": 109.4,
+  "wall_s": 2.6,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text written on the picture:** \"135 GB\" and \"12 GB\" (with a green arrow pointing from the top to the bottom).\n*   **What the woman is holding:** A graphics processing unit (GPU) / graphics card.\n*   **How many fans it has:** It has two fans."
+ },
+ {
+  "label": "128k-everyday-mtp",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 327,
+  "read_s": 0.66,
+  "out_tokens": 47,
+  "decode_tps": 97.3,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11338.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Calculation:** 78 \u00f7 6 =\n*   **Result:** 13\n*   **Equals button colour:** Green"
+ },
+ {
+  "label": "128k-everyday-mtp",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 324,
+  "read_s": 0.59,
+  "out_tokens": 400,
+  "decode_tps": 97.1,
+  "wall_s": 6.0,
+  "card_mem_mib_after": 11338.0,
+  "pass": false,
+  "missing": [
+   "331",
+   "346"
+  ],
+  "answer": "Based on the code visible in the image:\n\n- The line that calls `equals()` is **line 131**.\n- The last line number shown in the code editor is **141**.\n\n---\n\n**Explanation:**\n\nLooking at the right-hand side of the image, you can see a code editor with line numbers running vertically from approximately 102 to 141.\n\nOn **line 131**, the code reads:\n```javascript\n} else if (key === \"Backspace\") {\n```\nBut just above it, on **line 130**, is:\n```javascript\nevent.preventDefault();\n```\nAnd then on **line 131**, inside the `else if` block for `\"Backspace\"`, there\u2019s no direct call to `equals()`.\n\nActually, let\u2019s re-examine carefully.\n\nLooking again \u2014 **line 131** says:\n```javascript\n} else if (key === \"Backspace\") {\n```\n\nThat\u2019s not calling `equals()`.\n\nWait \u2014 perhaps you meant the *string* `\"equals\"`? Or maybe you're referring to a method named `equals()`?\n\nIn standard JavaScript, there is no built-in `equals()` method for strings or keys. However, looking at **line 131**, it's part of a conditional chain checking key values like `\"Enter\"`, `\"Backspace\"`, etc.\n\nBut perhaps you\u2019re referring to **line 131** as the line where the condition involving `\"Backspace\"` is handled \u2014 but still, no `equals()` function is called.\n\nAlternatively, maybe you misread and meant **line 131** contains the word \u201cequals\u201d \u2014 but it doesn\u2019t.\n\nWait \u2014 let\u2019s look at **line 131** again:\n\nIt says:\n```javascript\n} else if (key === \"Backspace"
+ }
+]

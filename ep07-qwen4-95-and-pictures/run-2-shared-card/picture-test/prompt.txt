@@ -1,0 +1,14 @@
+Evaluate the picture model Z-Image Turbo, using the make-pictures skill to make the pictures.
+
+Plan a test of about 24 pictures that shows what this model does well and badly. Write the picture prompts yourself, and choose the settings for each request from the ones the model takes. How you send the requests is up to you.
+
+When the pictures are made, open every one with read_file and look at it carefully. Remakes are allowed if a result needs checking again.
+
+Then write report.md in this folder:
+- your test plan and why you chose those prompts and settings
+- for each picture: its prompt, settings and path, how long it took, what you actually see, how well it matches the prompt (what is right, what is missing or wrong, any faults such as garbled text, extra or melted parts, odd hands), and a score out of 10
+- scores by kind of test, what the model is good and bad at, and an overall verdict
+
+Describe only what you can see in the pictures; don't guess from the prompts.
+
+Last, make a showcase website of the results in a folder called showcase/ in this folder: one index.html with animated, motion-graphics style presentation of the pictures, their prompts, scores and your findings. Copy the pictures into showcase/ so the page opens straight from the file with no server and no internet.

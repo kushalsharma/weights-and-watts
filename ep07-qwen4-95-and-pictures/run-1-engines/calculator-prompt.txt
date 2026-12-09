@@ -1,0 +1,1 @@
+Build a calculator as one HTML file, calculator.html, with the CSS and JavaScript inside it and no libraries. It needs the digits, a decimal point, add, subtract, multiply, divide, percent, clear and backspace. It should work with the mouse and the keyboard, and show "Error" when dividing by zero.

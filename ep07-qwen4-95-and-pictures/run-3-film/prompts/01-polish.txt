@@ -1,0 +1,5 @@
+script.md in this folder is the script for a short anime film, "Infected, script 2: the hands". Read it, then make it the best anime script it can be.
+
+Work it out second by second: the storyline, the shots for every beat (as many as each beat needs), their timing, framing, camera and placement, the visual design, the dialogue, narration and voice-over, the sound design and music. Make it as catchy and watchworthy as possible.
+
+Write it all as one polished document, anime-script.md, in this folder.

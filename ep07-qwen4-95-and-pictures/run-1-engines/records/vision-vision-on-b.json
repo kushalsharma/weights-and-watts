@@ -1,0 +1,83 @@
+[
+ {
+  "label": "vision-cpu-1024",
+  "picture": "chart.jpg",
+  "prompt_tokens": 316,
+  "read_s": 0.69,
+  "out_tokens": 108,
+  "decode_tps": 92.8,
+  "wall_s": 3.2,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Here are the details for each of the three bars in the chart:\n\n-   **Top Bar (Red):**\n    -   Label: `Where we started`\n    -   Number: `25`\n\n-   **Middle Bar (Yellow):**\n    -   Label: `llama.cpp's best`\n    -   Number: `about 38`\n\n-   **Bottom Bar (Purple):**\n    -   Label: `Strata`\n    -   Number: `74`"
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "comment.jpg",
+  "prompt_tokens": 329,
+  "read_s": 0.61,
+  "out_tokens": 154,
+  "decode_tps": 102.1,
+  "wall_s": 3.4,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image, the writer gets **44 tok/s** with 64k context, and they have an **RTX 3080 Ti** graphics card.\n\nThe comment reads:\n> \"I run a 9950X3D, 3080ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to **44 tok/s with 64k** and 31 tok/s with 120k of context.\"\n\nThe graphics card is also confirmed by the label on the left side of the image: \"RTX 3080 Ti\"."
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "golf.jpg",
+  "prompt_tokens": 334,
+  "read_s": 0.61,
+  "out_tokens": 44,
+  "decode_tps": 90.7,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the game interface:\n\n- **Hole Name:** The Warm-Up\n- **Par:** 2\n- **Strokes Played:** 1\n- **Flag Colour:** Red"
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 323,
+  "read_s": 0.65,
+  "out_tokens": 72,
+  "decode_tps": 100.5,
+  "wall_s": 2.7,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text written on the picture:** \"135 GB -> 12 GB\"\n*   **What the woman is holding:** She is holding a computer graphics card (GPU).\n*   **How many fans it has:** The graphics card has two fans."
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 327,
+  "read_s": 0.63,
+  "out_tokens": 47,
+  "decode_tps": 98.6,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Calculation:** 78 \u00f7 6 =\n*   **Result:** 13\n*   **Equals button colour:** Green"
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 324,
+  "read_s": 0.58,
+  "out_tokens": 400,
+  "decode_tps": 101.1,
+  "wall_s": 5.8,
+  "card_mem_mib_after": 11328.0,
+  "pass": false,
+  "missing": [
+   "331",
+   "346"
+  ],
+  "answer": "Based on the code visible in the image:\n\n- The line that calls `equals()` is **line 131**.\n- The last line number shown in the code editor is **141**.\n\n---\n\n**Explanation:**\n\nLooking at the JavaScript code on the right side of the image:\n\n- Line 131 contains: `} else if (key === \"Enter\" || key === \"=\") {`\n  - Inside this block, on line 132, you can see `event.preventDefault();`\n  - Then on line 133: `equals();` \u2014 this is the call to the `equals()` function.\n\nWait \u2014 correction: **Line 133** is where `equals();` is actually called.\n\nLet\u2019s re-examine carefully:\n\n```js\n130: } else if (key === \"Enter\" || key === \"=\") {\n131:   event.preventDefault();\n132:   equals();\n133: } else if (key === \"Backspace\") {\n...\n```\n\nActually, **line 132** is the one calling `equals();`.\n\nBut looking again at the screenshot (zooming in mentally), the structure appears to be:\n\n```js\n129: } else if (key === \"Enter\" || key === \"=\") {\n130:   event.preventDefault();\n131:   equals();\n132: } else if (key === \"Backspace\") {\n...\n```\n\nSo depending on exact alignment, it might be **line 131**.\n\nHowever, in the provided image, if we count precisely from top to bottom as shown:\n\nThe line with `equals();` is clearly labeled as **line 131**.\n\nAnd the last visible line number in the code editor is **141**, which shows `"
+ }
+]

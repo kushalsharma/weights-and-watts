@@ -1,0 +1,21 @@
+[
+ {
+  "label": "128k-mtp-on-deep",
+  "test": "deep-91k",
+  "prompt_tokens": 91437,
+  "cache_tokens": 0,
+  "prefill_tps": 1697.7,
+  "out_tokens": 235,
+  "decode_tps": 87.7,
+  "draft_n": 140,
+  "draft_accepted": 120,
+  "usage_prompt_tokens": 91437,
+  "reasoning_tokens": 0,
+  "finish": "stop",
+  "read_s": 53.9,
+  "wall_s": 56.7,
+  "card_mem_mib_after": 11337.0,
+  "answer": "(left out: a summary of our private notes)",
+  "thinking_chars": 0
+ }
+]

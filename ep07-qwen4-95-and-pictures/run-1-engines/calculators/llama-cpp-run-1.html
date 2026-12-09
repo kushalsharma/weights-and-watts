@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e1e2e;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+
+  .calculator {
+    width: 320px;
+    background: #2a2a3d;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .display {
+    width: 100%;
+    height: 72px;
+    margin-bottom: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #1a1a28;
+    color: #f5f5f7;
+    font-size: 2rem;
+    text-align: right;
+    padding: 0 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .display.error { color: #ff6b6b; }
+
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    height: 56px;
+    border: none;
+    border-radius: 10px;
+    background: #3d3d55;
+    color: #f5f5f7;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background 0.12s, transform 0.05s;
+    user-select: none;
+  }
+
+  button:hover { background: #4a4a68; }
+  button:active { transform: scale(0.96); }
+
+  button.op { background: #f39c12; }
+  button.op:hover { background: #ffb03a; }
+
+  button.fn { background: #5c5c7a; }
+  button.fn:hover { background: #6e6e90; }
+
+  button.equals {
+    background: #2ecc71;
+    grid-column: span 2;
+  }
+  button.equals:hover { background: #44d882; }
+
+  button.pressed { outline: 3px solid #8ab4f8; }
+
+  .hint {
+    margin-top: 14px;
+    text-align: center;
+    color: #8888a0;
+    font-size: 0.75rem;
+  }
+</style>
+</head>
+<body>
+  <main class="calculator" aria-label="Calculator">
+    <div class="display" id="display" role="status" aria-live="polite">0</div>
+    <div class="keys" id="keys">
+      <button data-action="clear" class="fn">C</button>
+      <button data-action="backspace" class="fn">⌫</button>
+      <button data-action="percent" class="fn">%</button>
+      <button data-op="/" class="op">÷</button>
+
+      <button data-digit="7">7</button>
+      <button data-digit="8">8</button>
+      <button data-digit="9">9</button>
+      <button data-op="*" class="op">×</button>
+
+      <button data-digit="4">4</button>
+      <button data-digit="5">5</button>
+      <button data-digit="6">6</button>
+      <button data-op="-" class="op">−</button>
+
+      <button data-digit="1">1</button>
+      <button data-digit="2">2</button>
+      <button data-digit="3">3</button>
+      <button data-op="+" class="op">+</button>
+
+      <button data-digit="0">0</button>
+      <button data-action="decimal">.</button>
+      <button data-action="equals" class="equals">=</button>
+    </div>
+    <p class="hint">Keyboard: digits, + − × ÷ ( * / ), Enter = equals, Backspace, Esc = clear, % = percent</p>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  var display = document.getElementById("display");
+  var keys = document.getElementById("keys");
+
+  var current = "0";      // number being typed
+  var stored = null;      // stored operand
+  var operator = null;    // pending operator
+  var overwrite = true;   // next digit replaces display
+  var errored = false;
+
+  function show(text) {
+    display.textContent = text;
+    display.classList.toggle("error", errored);
+  }
+
+  function clearAll() {
+    current = "0";
+    stored = null;
+    operator = null;
+    overwrite = true;
+    errored = false;
+    show("0");
+  }
+
+  function inputError() {
+    errored = true;
+    stored = null;
+    operator = null;
+    overwrite = true;
+    show("Error");
+  }
+
+  function resetAfterError() {
+    if (errored) {
+      clearAll();
+    }
+  }
+
+  function inputDigit(d) {
+    resetAfterError();
+    if (overwrite) {
+      current = d;
+      overwrite = false;
+    } else if (current.replace(/[-.]/g, "").length < 15) {
+      current = current === "0" ? d : current + d;
+    }
+    show(current);
+  }
+
+  function inputDecimal() {
+    resetAfterError();
+    if (overwrite) {
+      current = "0.";
+      overwrite = false;
+    } else if (current.indexOf(".") === -1) {
+      current += ".";
+    }
+    show(current);
+  }
+
+  function backspace() {
+    resetAfterError();
+    if (overwrite) return;
+    current = current.slice(0, -1);
+    if (current === "" || current === "-") current = "0";
+    show(current);
+  }
+
+  function percent() {
+    resetAfterError();
+    var value = parseFloat(current) / 100;
+    current = formatNumber(value);
+    overwrite = true;
+    show(current);
+  }
+
+  function compute(a, op, b) {
+    switch (op) {
+      case "+": return a + b;
+      case "-": return a - b;
+      case "*": return a * b;
+      case "/":
+        if (b === 0) return null;
+        return a / b;
+    }
+    return b;
+  }
+
+  function formatNumber(value) {
+    if (!isFinite(value)) return null;
+    // Round to 12 decimal places to kill floating-point noise, then strip zeros.
+    var rounded = parseFloat(value.toPrecision(12));
+    var text = String(rounded);
+    if (text.length > 16) {
+      text = rounded.toExponential(6);
+    }
+    return text;
+  }
+
+  function chooseOperator(op) {
+    resetAfterError();
+    if (operator !== null && !overwrite) {
+      // Chain: e.g. 2 + 3 + ...
+      var result = compute(parseFloat(stored), operator, parseFloat(current));
+      if (result === null) {
+        inputError();
+        return;
+      }
+      stored = formatNumber(result);
+      if (stored === null) {
+        inputError();
+        return;
+      }
+      current = stored;
+    } else if (stored === null) {
+      stored = current;
+    }
+    operator = op;
+    overwrite = true;
+  }
+
+  function equals() {
+    resetAfterError();
+    if (operator === null || stored === null) return;
+    var result = compute(parseFloat(stored), operator, parseFloat(current));
+    if (result === null) {
+      inputError();
+      return;
+    }
+    var text = formatNumber(result);
+    if (text === null) {
+      inputError();
+      return;
+    }
+    show(text);
+    current = text;
+    stored = null;
+    operator = null;
+    overwrite = true;
+  }
+
+  function press(button) {
+    if (button.dataset.digit !== undefined) {
+      inputDigit(button.dataset.digit);
+    } else if (button.dataset.op !== undefined) {
+      chooseOperator(button.dataset.op);
+    } else {
+      switch (button.dataset.action) {
+        case "clear": clearAll(); break;
+        case "backspace": backspace(); break;
+        case "percent": percent(); break;
+        case "decimal": inputDecimal(); break;
+        case "equals": equals(); break;
+      }
+    }
+  }
+
+  keys.addEventListener("click", function (e) {
+    var button = e.target.closest("button");
+    if (button) press(button);
+  });
+
+  function flash(selector) {
+    var button = keys.querySelector(selector);
+    if (!button) return;
+    button.classList.add("pressed");
+    setTimeout(function () { button.classList.remove("pressed"); }, 120);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var key = e.key;
+
+    if (key >= "0" && key <= "9") {
+      inputDigit(key);
+      flash('[data-digit="' + key + '"]');
+    } else if (key === "." || key === ",") {
+      inputDecimal();
+      flash('[data-action="decimal"]');
+    } else if (key === "+" || key === "-" || key === "*" || key === "/") {
+      chooseOperator(key);
+      flash('[data-op="' + key + '"]');
+    } else if (key === "Enter" || key === "=") {
+      e.preventDefault();
+      equals();
+      flash('[data-action="equals"]');
+    } else if (key === "Backspace") {
+      backspace();
+      flash('[data-action="backspace"]');
+    } else if (key === "Escape" || key.toLowerCase() === "c") {
+      clearAll();
+      flash('[data-action="clear"]');
+    } else if (key === "%") {
+      percent();
+      flash('[data-action="percent"]');
+    }
+  });
+})();
+</script>
+</body>
+</html>

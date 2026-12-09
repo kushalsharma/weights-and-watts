@@ -1,0 +1,7 @@
+anime-script.md in this folder is your anime script for a short film. Now make the film. Use your skills (make-pictures, phonon-voice, kokoro-voice, transcribe and make-video) to turn anime-script.md into the finished 50-second anime short, film.mp4, in this folder.
+
+The character designs are in characters/: Leo and Maya, each as a face and a full body. Look at them and keep the two of them looking the same in every picture.
+
+You decide the shots, the voices, the sound and the timing. Watch and listen to your result with your tools before you call it done, and fix what is wrong.
+
+When it is finished, put film.mp4 into Patchbay and write making-of.md: what you made, which voices and settings you chose and why, how long each part took, and what you would do better next time.

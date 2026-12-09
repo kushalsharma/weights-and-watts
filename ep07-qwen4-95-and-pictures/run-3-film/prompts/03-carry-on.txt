@@ -1,0 +1,1 @@
+The last request failed because the conversation passed the model's 131,072-token limit. Carry on making the film from where you stopped: the title card and the final concat into film.mp4, then check it, put it into Patchbay and write making-of.md.

@@ -1,0 +1,18 @@
+2026-12-07 05:28:20 launch
+launch exit 0
+  Tailscale      http://<your-box>:8001/v1
+  Anthropic apps http://<your-box>:8001   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     <home>/.local/state/strata/launch/ud-q4_k_xl-32k.engine.log   (follow it: strata logs --follow)
+  Watch it:    strata monitor --url http://<your-box>:8001
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.
+serving after 45 s; card 11331 MiB
+{"label": "prefill8192", "test": "story", "prompt_tokens": 47, "cache_tokens": 0, "prefill_tps": 138.5, "out_tokens": 552, "decode_tps": 84.2, "draft_n": 295, "draft_accepted": 202, "usage_prompt_tokens": 47, "reasoning_tokens": 0, "finish": "stop", "wall_s": 6.9, "card_mem_mib_after": 11333.0}
+{"label": "prefill8192", "test": "code", "prompt_tokens": 63, "cache_tokens": 0, "prefill_tps": 135.5, "out_tokens": 382, "decode_tps": 94.6, "draft_n": 276, "draft_accepted": 225, "usage_prompt_tokens": 63, "reasoning_tokens": 0, "finish": "stop", "wall_s": 4.5, "card_mem_mib_after": 11333.0}
+{"label": "prefill8192", "test": "long-4k", "prompt_tokens": 4140, "cache_tokens": 0, "prefill_tps": 1848.7, "out_tokens": 150, "decode_tps": 85.1, "draft_n": 97, "draft_accepted": 71, "usage_prompt_tokens": 4140, "reasoning_tokens": 0, "finish": "length", "wall_s": 4.0, "card_mem_mib_after": 11333.0}
+{"label": "prefill8192", "test": "long-16k", "prompt_tokens": 17211, "cache_tokens": 0, "prefill_tps": 1960.0, "out_tokens": 150, "decode_tps": 92.2, "draft_n": 97, "draft_accepted": 76, "usage_prompt_tokens": 17211, "reasoning_tokens": 0, "finish": "length", "wall_s": 10.5, "card_mem_mib_after": 11333.0}
+card after: 11333 MiB
+engine log: <home>/.local/state/strata/launch/ud-q4_k_xl-32k.engine.log
+2026-12-07 05:29:31 stop
+Stopped ud-q4_k_xl-32k.
+stopped

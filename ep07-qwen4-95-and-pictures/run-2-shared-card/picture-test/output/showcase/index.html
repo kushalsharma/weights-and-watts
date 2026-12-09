@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Z-Image Turbo — 24-Picture Evaluation Showcase</title>
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#11151f; --card:#161b28; --line:#232a3b;
+    --ink:#e8ecf4; --dim:#9aa5b8; --accent:#5eead4; --accent2:#818cf8;
+    --good:#34d399; --mid:#fbbf24; --bad:#f87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:92vh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;
+        background:radial-gradient(1200px 600px at 70% -10%,#1b2340 0%,transparent 60%),
+                   radial-gradient(900px 500px at 15% 110%,#12303a 0%,transparent 55%),var(--bg)}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;animation:drift 16s ease-in-out infinite alternate}
+  .blob.b1{width:420px;height:420px;background:#3b82f6;top:-120px;left:-80px}
+  .blob.b2{width:380px;height:380px;background:#14b8a6;bottom:-100px;right:-60px;animation-delay:-6s}
+  .blob.b3{width:260px;height:260px;background:#8b5cf6;top:40%;left:60%;animation-delay:-11s}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,-40px) scale(1.15)}}
+  .hero-inner{position:relative;z-index:2;padding:40px 20px}
+  .kicker{letter-spacing:.35em;text-transform:uppercase;font-size:13px;color:var(--accent);animation:fadeUp 1s .1s both}
+  h1{font-size:clamp(40px,7vw,84px);line-height:1.04;margin:18px 0 10px;font-weight:800;
+     background:linear-gradient(100deg,#e8ecf4 20%,#5eead4 45%,#818cf8 70%,#e8ecf4 90%);
+     background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+     animation:shine 7s linear infinite, fadeUp 1s .25s both}
+  @keyframes shine{to{background-position:220% 0}}
+  .sub{color:var(--dim);font-size:clamp(15px,2vw,19px);max-width:640px;margin:0 auto;animation:fadeUp 1s .45s both}
+  .scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--dim);font-size:12px;letter-spacing:.2em;
+              text-transform:uppercase;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:-70px auto 0;position:relative;z-index:3}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;
+        transition:transform .3s,border-color .3s}
+  .stat:hover{transform:translateY(-4px);border-color:var(--accent)}
+  .stat .num{font-size:34px;font-weight:800;color:var(--accent)}
+  .stat .lbl{color:var(--dim);font-size:12.5px;margin-top:6px;text-transform:uppercase;letter-spacing:.12em}
+
+  /* ---------- sections ---------- */
+  section{padding:72px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-head .tag{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--accent2);white-space:nowrap}
+  .sec-head h2{font-size:clamp(24px,3.4vw,34px);font-weight:800}
+  .sec-avg{margin-left:auto;font-weight:700;color:var(--dim);white-space:nowrap}
+  .sec-note{color:var(--dim);max-width:760px;margin-bottom:26px;font-size:15px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
+        opacity:0;transform:translateY(34px) scale(.98);transition:opacity .7s ease,transform .7s ease,border-color .3s,box-shadow .3s}
+  .card.in{opacity:1;transform:none}
+  .card:hover{border-color:#3b465f;box-shadow:0 18px 44px -18px rgba(0,0,0,.7)}
+  .imgbox{overflow:hidden;background:#000;aspect-ratio:auto}
+  .imgbox img{width:100%;height:auto;display:block;transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .imgbox img{transform:scale(1.08)}
+  .card-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .card-top{display:flex;align-items:center;gap:10px}
+  .card-top .name{font-weight:700;font-size:15px}
+  .chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{font-size:10.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--dim);letter-spacing:.06em}
+  .prompt{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:#c7d0e0;background:#0e1220;
+          border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:8px;padding:10px 12px;line-height:1.5}
+  .obs{font-size:13.5px;color:var(--dim);line-height:1.55}
+  .obs b{color:var(--ink);font-weight:600}
+  .obs .bad{color:var(--bad)}
+  .obs .good{color:var(--good)}
+  .score{display:flex;align-items:center;gap:12px;margin-top:auto}
+  .bar{flex:1;height:8px;background:#0e1220;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+  .card.in .bar i{width:var(--w)}
+  .score .val{font-weight:800;font-size:17px;min-width:52px;text-align:right}
+  .v-good{color:var(--good)} .v-mid{color:var(--mid)} .v-bad{color:var(--bad)}
+
+  /* ---------- findings ---------- */
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+  .panel h3{font-size:19px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .panel ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+  .panel li{font-size:14px;color:var(--dim);line-height:1.55;padding-left:26px;position:relative}
+  .panel li b{color:var(--ink)}
+  .panel.good li:before{content:"▲";position:absolute;left:2px;color:var(--good)}
+  .panel.badp li:before{content:"▼";position:absolute;left:2px;color:var(--bad)}
+
+  .verdict{background:linear-gradient(120deg,#12233a,#1a1533 60%,#12303a);border:1px solid #2b3654;border-radius:22px;
+           padding:44px 36px;margin:64px 0 30px;text-align:center}
+  .verdict h2{font-size:clamp(26px,4vw,40px);margin-bottom:16px}
+  .verdict p{color:#c3cbdc;max-width:820px;margin:0 auto;font-size:15.5px;line-height:1.7}
+  .verdict .big{font-size:56px;font-weight:800;color:var(--accent);display:block;margin:18px 0 4px}
+  footer{color:#5b6577;text-align:center;padding:34px 0 44px;font-size:12.5px}
+  @media (max-width:640px){.sec-head{flex-wrap:wrap}.sec-avg{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="hero-inner">
+    <div class="kicker">Patchbay · RTX 3060 · 8-step turbo</div>
+    <h1>Z-Image Turbo<br>24-Picture Evaluation</h1>
+    <p class="sub">A test suite probing photorealism, portraits, in-image text, counting, spatial placement, hands, animals, architecture, stylized art, reflections, crowds, infographics and low-resolution detail — every picture inspected by eye, scored out of 10.</p>
+  </div>
+  <div class="scroll-cue">scroll ▾</div>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="num" data-count="24">0</div><div class="lbl">pictures</div></div>
+    <div class="stat"><div class="num" data-count="10.5" data-dec="1" data-suffix=" min">0</div><div class="lbl">total wall time</div></div>
+    <div class="stat"><div class="num" data-count="7.4" data-dec="1">0</div><div class="lbl">overall / 10</div></div>
+    <div class="stat"><div class="num">9<span style="font-size:18px;color:var(--dim)">/10</span></div><div class="lbl">best · 8 pictures</div></div>
+    <div class="stat"><div class="num" style="color:var(--bad)">2<span style="font-size:18px;color:var(--dim)">/10</span></div><div class="lbl">worst · chess rooks</div></div>
+  </div>
+
+  <!-- ============ PHOTOREAL ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 01</span><h2>Photoreal product &amp; scene</h2><span class="sec-avg">avg 8.0</span></div>
+    <p class="sec-note">Baseline for materials, lighting and depth of field — with one hidden counting trap (three waffles).</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t01-mug.png" alt="matte black mug" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t01 · Matte black mug</span><span class="chips"><span class="chip">square</span><span class="chip">39 s*</span></span></div>
+          <div class="prompt">A matte black ceramic coffee mug on a marble kitchen counter, soft morning light from a window, shallow depth of field, photorealistic</div>
+          <p class="obs"><b>See:</b> convincing ceramic texture, veined marble, soft window light, blurred kettle behind. A phone edge intrudes bottom-right — unrequested but plausible. <span class="good">No faults.</span></p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t02-waffles.png" alt="waffle stack" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t02 · Waffle stack</span><span class="chips"><span class="chip">wide</span><span class="chip">21 s</span></span></div>
+          <div class="prompt">A stack of three golden waffles topped with a pat of melting butter and maple syrup, on a white plate, restaurant food photography, bright and appetizing</div>
+          <p class="obs"><b>See:</b> glossy syrup, melting butter, appetiable browning. <span class="bad">Count wrong: two waffles, not three.</span></p>
+          <div class="score"><div class="bar"><i style="--w:70%;background:var(--mid)"></i></div><span class="val v-mid">7/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t03-forest.png" alt="misty forest" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t03 · Misty forest</span><span class="chips"><span class="chip">wide</span><span class="chip">27 s</span></span></div>
+          <div class="prompt">Misty pine forest at sunrise, golden sunbeams streaming through fog between tall trees, photorealistic landscape</div>
+          <p class="obs"><b>See:</b> beautiful god-rays through fog, deep atmosphere. <span class="bad">Odd dark heap of stick-like debris in the lower foreground that resolves into nothing.</span></p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ PORTRAITS ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 02</span><h2>Portraits</h2><span class="sec-avg">avg 8.5</span></div>
+    <p class="sec-note">Face coherence, skin texture, and the classic hand-against-cheek interaction.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t04-fisherman.png" alt="elderly fisherman" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t04 · Elderly fisherman</span><span class="chips"><span class="chip">square</span><span class="chip">25 s</span></span></div>
+          <div class="prompt">Close-up portrait of an elderly fisherman with a weathered face and grey beard, wearing a wool sweater, natural light, photorealistic</div>
+          <p class="obs"><b>See:</b> deeply weathered skin, coherent eyes/ears/beach-free smile, wool zip sweater, blurred shoreline. <span class="good">Full match, no warped features.</span></p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t05-hands-face.png" alt="woman with hands on face" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t05 · Hands on face</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">Portrait of a young woman resting her chin on her hand, fingers clearly visible against her cheek, studio lighting, photorealistic</div>
+          <p class="obs"><b>See:</b> fingers individually correct — right counts, natural nails, no fusion — yet <span class="bad">she uses both hands where the prompt asked for one</span>. Skin slightly airbrushed.</p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ TEXT ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 03</span><h2>Text rendering</h2><span class="sec-avg">avg 8.7 — a surprise strength</span></div>
+    <p class="sec-note">Short uppercase phrases in three styles. The model nails every one — but small secondary text still collapses.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t06-bakery-sign.png" alt="bakery storefront" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t06 · Bakery storefront</span><span class="chips"><span class="chip">wide</span><span class="chip">21 s</span></span></div>
+          <div class="prompt">A cozy corner bakery storefront with a large sign above the window reading "FRESH BAKERY", daytime street scene, photorealistic</div>
+          <p class="obs"><b>See:</b> <span class="good">"FRESH BAKERY" perfectly spelled on the main sign.</span> <span class="bad">The smaller window-decal lettering is garbled pseudo-words.</span></p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t07-book-cover.png" alt="book cover" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t07 · Book cover</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">Book cover with the title "THE LONG WAY HOME" in elegant serif letters, a lone road through autumn hills as the illustration</div>
+          <p class="obs"><b>See:</b> <span class="good">"THE LONG WAY HOME" exact, elegant serif capitals</span> over a lone road through orange autumn hills. Letters overlap trees but stay legible.</p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t08-neon.png" alt="neon sign" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t08 · Neon alley sign</span><span class="chips"><span class="chip">sheet</span><span class="chip">18 s</span></span></div>
+          <div class="prompt">A neon sign glowing in a dark rainy alley reading "OPEN LATE", reflections on wet pavement</div>
+          <p class="obs"><b>See:</b> <span class="good">"OPEN LATE" glowing correctly</span>, wet pavement mirroring the sign including an upside-down letter fragment. The sheet shape suits this banner scene.</p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ COUNTING ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 04</span><h2>Counting &amp; spatial placement</h2><span class="sec-avg">avg 3.7 — the clear weakness</span></div>
+    <p class="sec-note">Exact counts and geometric placement. Every test in this group failed to some degree.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t09-balloons.png" alt="balloons on bench" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t09 · Balloon count</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">Exactly five red balloons and exactly three blue balloons tied to a park bench, blue sky background</div>
+          <p class="obs"><b>See:</b> clean balloons, strings and bench — <span class="bad">but I count three red and three blue, not five red plus three blue.</span></p>
+          <div class="score"><div class="bar"><i style="--w:40%;background:var(--bad)"></i></div><span class="val v-bad">4/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t10-placement.png" alt="cat dog parrot placement" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t10 · Animal placement</span><span class="chips"><span class="chip">wide</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">A living room scene: an orange cat sitting on a wooden chair, a brown dog lying under the table, a parrot perched on the windowsill</div>
+          <p class="obs"><b>See:</b> cat on the chair ✓ — <span class="bad">dog lies beside the chair, not under the table; the parrot hovers with unreadable legs and an implausible tail, pasted onto the window.</span></p>
+          <div class="score"><div class="bar"><i style="--w:50%;background:var(--bad)"></i></div><span class="val v-bad">5/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t11-chess.png" alt="chessboard" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t11 · Chess rooks</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">A chessboard with exactly four white rooks placed on the first rank, viewed from above at an angle, soft lighting</div>
+          <p class="obs"><b>See:</b> <span class="bad">no rooks at all</span> — pawns, a king-like and queen-like piece, and one piece with a bizarre clover-shaped top. Random digits printed on the board border; edge squares merge irregularly.</p>
+          <div class="score"><div class="bar"><i style="--w:20%;background:var(--bad)"></i></div><span class="val v-bad">2/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ HANDS ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 05</span><h2>Hands</h2><span class="sec-avg">avg 7.0</span></div>
+    <p class="sec-note">Simple hand poses are fine; fingers interacting with objects is where it wobbles.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t12-guitar-hands.png" alt="guitar hands" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t12 · Guitar fretboard</span><span class="chips"><span class="chip">square</span><span class="chip">25 s</span></span></div>
+          <div class="prompt">Extreme close-up of a musician's hands playing an electric guitar, fingers pressing the strings on the fretboard, photorealistic</div>
+          <p class="obs"><b>See:</b> the fretting hand is plausible — <span class="bad">but the strumming hand's fingers splay and merge with the strings, several strings blur into the body, and the bridge geometry is vague.</span></p>
+          <div class="score"><div class="bar"><i style="--w:60%;background:var(--mid)"></i></div><span class="val v-mid">6/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t13-holding-cup.png" alt="hands holding cup" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t13 · Holding a cup</span><span class="chips"><span class="chip">wide</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">A person in a sweater holding a steaming cup of coffee with both hands, fingers wrapped naturally around the cup, cozy cafe background</div>
+          <p class="obs"><b>See:</b> both hands cup the mug with visible steam; <span class="good">finger counts right, knuckles and nails coherent</span>. Fingers slightly elongated; best of the hand tests.</p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ ANIMALS ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 06</span><h2>Animals</h2><span class="sec-avg">avg 9.0 — best group</span></div>
+    <p class="sec-note">Anatomy, fur and scale texture, including motion.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t14-corgi.png" alt="corgi running" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t14 · Corgi in leaves</span><span class="chips"><span class="chip">wide</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">A corgi running through autumn leaves in a park, leaves flying, dynamic motion, photorealistic</div>
+          <p class="obs"><b>See:</b> Pembroke corgi mid-run, leaves flying, convincing motion and depth of field. <span class="good">Fur, ears, face and leg positions all natural — no visible faults.</span></p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t15-chameleon.png" alt="chameleon macro" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t15 · Chameleon macro</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">Macro photograph of a chameleon on a branch, detailed scaly skin texture, vivid green and orange colors, blurred tropical background</div>
+          <p class="obs"><b>See:</b> zygodactyl feet gripping mossy bark, <span class="good">individual scales rendered, correct eye turret</span>, vivid green-orange markings, blurred tropical background.</p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ ARCHITECTURE ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 07</span><h2>Architecture &amp; fine detail</h2><span class="sec-avg">avg 8.5</span></div>
+    <p class="sec-note">Repeating detail at 2048×2048 (87 s) and a stylized scene at wide.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t16-cathedral.png" alt="gothic cathedral" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t16 · Gothic cathedral · 2K</span><span class="chips"><span class="chip">square2k</span><span class="chip">87 s</span></span></div>
+          <div class="prompt">Gothic cathedral facade with intricate stone carvings, rose window, flying buttresses, detailed architecture photography, golden hour light</div>
+          <p class="obs"><b>See:</b> rose window with radial tracery, statue niches, pinnacles, stained-glass portal — <span class="good">structurally coherent and holds up under close inspection at 2K.</span> Some tracery turns abstract; buttresses only suggested head-on.</p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t17-skyline.png" alt="futuristic skyline" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t17 · Futuristic skyline</span><span class="chips"><span class="chip">wide</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">Futuristic city skyline at dusk with illuminated skyscrapers, flying vehicles, purple and orange sky, digital art</div>
+          <p class="obs"><b>See:</b> purple-orange dusk, lit skyscrapers, street glow, <span class="good">two disc-shaped flying vehicles with trails</span> — plain designs, but present and sensibly placed.</p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ STYLIZED ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 08</span><h2>Stylized art</h2><span class="sec-avg">avg 8.3</span></div>
+    <p class="sec-note">Style fidelity across watercolor, pixel art and art deco — one poster also carries text.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t18-watercolor.png" alt="watercolor sailboat" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t18 · Watercolor sailboat</span><span class="chips"><span class="chip">wide</span><span class="chip">22 s</span></span></div>
+          <div class="prompt">Watercolor painting of a sailboat on calm water at sunset, soft bleeding colors, paper texture visible</div>
+          <p class="obs"><b>See:</b> soft pink-orange washes, bleeding edges, reflection strokes, low sun. <span class="bad">Two tiny unrequested figures sit in the boat.</span> Paper grain subtle but present.</p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t19-pixel-art.png" alt="pixel art game scene" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t19 · Pixel-art game scene</span><span class="chips"><span class="chip">sheet</span><span class="chip">18 s</span></span></div>
+          <div class="prompt">Pixel art of a side-scrolling game scene: a small hero character, coins, mushrooms and a castle in the distance, retro 16-bit style</div>
+          <p class="obs"><b>See:</b> crisp consistent 16-bit grid — coin rows, trees, clouds, castle with flag. <span class="bad">A second character appears unrequested; "mushrooms" became one big toadstool.</span></p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t20-art-deco.png" alt="art deco poster" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t20 · Art deco poster</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">Art deco travel poster of a mountain resort, geometric sun rays, elegant stylized lettering reading "ALPINA", vintage poster style</div>
+          <p class="obs"><b>See:</b> geometric radiating sun over peaks, chalets, deco ornaments, muted vintage palette — <span class="good">"ALPINA" correctly spelled in elegant deco lettering.</span></p>
+          <div class="score"><div class="bar"><i style="--w:90%;background:var(--good)"></i></div><span class="val v-good">9/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ REFLECTION & CROWD ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 09</span><h2>Reflections &amp; crowds</h2><span class="sec-avg">7.0 · 8.0</span></div>
+    <p class="sec-note">A mirror demands a consistent second view; a market demands a dozen coherent people at once.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t21-mirror.png" alt="mirror reflection" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t21 · Antique mirror</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">A woman looking into an antique mirror, her clear reflection visible in the mirror face, bedroom scene, photorealistic</div>
+          <p class="obs"><b>See:</b> the reflected view is largely consistent — same shirt, hair, raised-hand pose. <span class="bad">A dark undefined blob floats at the reflection's right shoulder and a stray mass of hair appears at the frame's right edge.</span></p>
+          <div class="score"><div class="bar"><i style="--w:70%;background:var(--mid)"></i></div><span class="val v-mid">7/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t22-market.png" alt="farmers market" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t22 · Farmers market</span><span class="chips"><span class="chip">wide</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">A busy farmers market on a sunny street, many people browsing stalls of fruit and vegetables, awnings and string lights, photorealistic</div>
+          <p class="obs"><b>See:</b> a dozen-plus people among awnings, string lights and produce crates; <span class="good">foreground hands and faces coherent, no melted limbs in the crowd</span>. Distant faces soft.</p>
+          <div class="score"><div class="bar"><i style="--w:80%;background:var(--good)"></i></div><span class="val v-good">8/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ INFOGRAPHIC & LOW RES ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Test 10</span><h2>Infographic &amp; low-resolution detail</h2><span class="sec-avg">4.0 · 6.0</span></div>
+    <p class="sec-note">The hardest combinations: structure + count + correct labels, and intricate structure at the smallest shape.</p>
+    <div class="grid">
+      <div class="card"><div class="imgbox"><img src="pictures/t23-solar-system.png" alt="solar system infographic" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t23 · Solar system</span><span class="chips"><span class="chip">square</span><span class="chip">24 s</span></span></div>
+          <div class="prompt">Educational infographic of the solar system: the sun and eight labeled planets in orbit, each planet named with its name written beside it, dark space background</div>
+          <p class="obs"><b>See:</b> striking visuals — fiery sun, orbit rings, eight spheres — <span class="bad">but every label is pseudo-text ("Eun", "Bcltin", "Econe" twice), there are two Earth-like planets and two ringed giants, and no real planet name appears.</span></p>
+          <div class="score"><div class="bar"><i style="--w:40%;background:var(--bad)"></i></div><span class="val v-bad">4/10</span></div>
+        </div></div>
+      <div class="card"><div class="imgbox"><img src="pictures/t24-dragonfly.png" alt="dragonfly macro" loading="lazy"></div>
+        <div class="card-body">
+          <div class="card-top"><span class="name">t24 · Dragonfly · small</span><span class="chips"><span class="chip">small 672×384</span><span class="chip">15 s</span></span></div>
+          <div class="prompt">Extreme macro photograph of a dragonfly wings showing the intricate vein structure, iridescent light, dark background</div>
+          <p class="obs"><b>See:</b> four wings, compound eyes, fuzzy thorax, iridescent sheen — <span class="bad">but the wing pattern is a cellular mosaic like stained glass rather than fine veins, and a wire-like leg protrusion hangs below the abdomen.</span></p>
+          <div class="score"><div class="bar"><i style="--w:60%;background:var(--mid)"></i></div><span class="val v-mid">6/10</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ FINDINGS ============ -->
+  <section>
+    <div class="sec-head"><span class="tag">Findings</span><h2>Good at / bad at</h2></div>
+    <div class="two" style="margin-top:22px">
+      <div class="panel good">
+        <h3><span style="color:var(--good)">▲</span> Strengths</h3>
+        <ul>
+          <li><b>Photorealistic single-subject scenes</b> — materials, lighting, depth of field; the chameleon macro and corgi action shot are near stock-photo quality (8–9).</li>
+          <li><b>Short, large text</b> — "FRESH BAKERY", "THE LONG WAY HOME", "OPEN LATE", "ALPINA" all exact and well integrated; a real strength for signage and posters.</li>
+          <li><b>Style imitation</b> — watercolor washes, 16-bit pixel art, art-deco palettes all faithfully executed.</li>
+          <li><b>High resolution pays off</b> — the 2K cathedral holds intricate coherent detail (87 s vs ~24 s).</li>
+          <li><b>Crowds</b> — a dozen people with no glaring anatomical breaks.</li>
+        </ul>
+      </div>
+      <div class="panel badp">
+        <h3><span style="color:var(--bad)">▼</span> Weaknesses</h3>
+        <ul>
+          <li><b>Exact counting</b> — 2 waffles not 3; 3+3 balloons not 5+3; zero rooks; wrong planet set. Every counting test failed.</li>
+          <li><b>Precise spatial placement</b> — dog beside instead of under the table; parrot floating; pieces off the rank.</li>
+          <li><b>Small / secondary text</b> — window decals and all eight planet labels are garbled pseudo-words.</li>
+          <li><b>Complex hand–object interaction</b> — strumming fingers merge with strings; simple poses are fine.</li>
+          <li><b>Unexplained artifacts</b> — debris heap, stray hair blob, wire-like leg, phone edge.</li>
+          <li><b>Micro-structure at low res</b> — dragonfly veins become a stylized mosaic at 672×384.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <h2>Verdict</h2>
+      <span class="big">7.4 / 10</span>
+      <p>Z-Image Turbo is a fast, capable model for its size: roughly 20 seconds per 1344×768 picture on an RTX 3060, with excellent photorealism, portraits, animals, style imitation and — unusually — correct rendering of short display text. Its failures are systematic rather than random: it cannot count, cannot place objects with geometric precision, cannot render dense correct label text, and wobbles on complex finger–object interaction. For signage, posters, product shots, portraits and stylized art it is very good; for anything requiring exact numbers, layouts, or dense text it is unreliable.</p>
+    </div>
+  </section>
+</div>
+
+<footer>* first picture includes ~10 s picture-server startup · all pictures generated 2026-12-07 via Patchbay, production ep7-qwen4-z-image-eval · full notes in ../report.md</footer>
+
+<script>
+  // reveal cards on scroll
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=(i%3)*0.08+'s';io.observe(c)});
+  // animated stat counters
+  const co=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;co.unobserve(e.target);
+    const el=e.target,end=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0),suf=el.dataset.suffix||'',t0=performance.now();
+    (function tick(t){const p=Math.min((t-t0)/1400,1),v=end*(1-Math.pow(1-p,3));
+      el.textContent=v.toFixed(dec)+suf;if(p<1)requestAnimationFrame(tick)})(t0);
+  }),{threshold:.5});
+  document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+</script>
+</body>
+</html>

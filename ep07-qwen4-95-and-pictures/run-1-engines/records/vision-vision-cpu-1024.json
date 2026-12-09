@@ -1,0 +1,82 @@
+[
+ {
+  "label": "vision-cpu-1024",
+  "picture": "chart.jpg",
+  "prompt_tokens": 960,
+  "read_s": 1.07,
+  "out_tokens": 54,
+  "decode_tps": 87.3,
+  "wall_s": 7.7,
+  "card_mem_mib_after": 11329.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the chart, here are the labels and numbers for each of the three bars:\n\n*   **Where we started**: 25\n*   **llama.cpp's best**: about 38\n*   **Strata**: 74"
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "comment.jpg",
+  "prompt_tokens": 973,
+  "read_s": 1.0,
+  "out_tokens": 219,
+  "decode_tps": 105.5,
+  "wall_s": 9.0,
+  "card_mem_mib_after": 11329.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image:\n\n- **Graphics Card:** The writer has an **RTX 3080 Ti** (specifically, the 12GB model is implied by the context of running large models, though the text just says \"3080ti\").\n- **Speed with 64k context:** They get **44 tok/s** (tokens per second) with 64k context.\n\nThe full quote from the image reads:\n> \"I run a 9950X3D, 3080ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to 44 tok/s with 64k and 31 tok/s with 120k of context.\"\n\nSo, to answer your question directly:\n*   **Speed at 64k context:** 44 tok/s\n*   **Graphics card:** RTX 3080 Ti"
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "golf.jpg",
+  "prompt_tokens": 978,
+  "read_s": 1.05,
+  "out_tokens": 47,
+  "decode_tps": 89.5,
+  "wall_s": 7.5,
+  "card_mem_mib_after": 11329.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the game interface:\n\n*   **Hole Name:** The Warm-Up\n*   **Par:** 2\n*   **Strokes:** 1\n*   **Flag Colour:** Red"
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 967,
+  "read_s": 1.03,
+  "out_tokens": 83,
+  "decode_tps": 101.0,
+  "wall_s": 7.8,
+  "card_mem_mib_after": 11329.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text:** The text on the picture says \"**135 GB**\" with a green arrow pointing to \"**12 GB**\".\n*   **What she is holding:** The woman is holding a **computer graphics card (GPU)**.\n*   **Number of fans:** The graphics card has **two** fans."
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 922,
+  "read_s": 0.98,
+  "out_tokens": 43,
+  "decode_tps": 107.2,
+  "wall_s": 6.9,
+  "card_mem_mib_after": 11329.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the details:\n\n*   **Calculation:** 78 \u00f7 6\n*   **Result:** 13\n*   **Equals button colour:** Green"
+ },
+ {
+  "label": "vision-cpu-1024",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 968,
+  "read_s": 1.05,
+  "out_tokens": 100,
+  "decode_tps": 91.3,
+  "wall_s": 8.1,
+  "card_mem_mib_after": 11329.0,
+  "pass": false,
+  "missing": [
+   "331"
+  ],
+  "answer": "Based on the image provided:\n\n1.  **Line calling `equals()`**: Looking at the code on the right side, specifically around line 330, the code reads `equals();;`. Therefore, line **330** calls `equals()`.\n2.  **Last line number shown**: Scrolling down to the bottom of the code editor pane, the last visible line number is **346**, which contains the closing HTML tag `</html>`."
+ }
+]

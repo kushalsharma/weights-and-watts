@@ -1,0 +1,72 @@
+"t01-mug": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_707bfgerzs/mxd584yc-t01-mug-take-1.png
+Waited 39 s.
+"t02-waffles": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70a4ytl1u5/mxd58ljn-t02-waffles-take-1.png
+Waited 21 s.
+"t03-forest": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70cxtwborj/mxd595k1-t03-forest-take-1.png
+Waited 27 s.
+"t04-fisherman": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70fo2akjnm/mxd59n4i-t04-fisherman-take-1.png
+Waited 24 s.
+"t05-hands-face": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70idg1qhu4/mxd5a5m0-t05-hands-face-take-1.png
+Waited 24 s.
+"t06-bakery-sign": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70l1o3rgyv/mxd5ao3g-t06-bakery-sign-take-1.png
+Waited 21 s.
+"t07-book-cover": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70nrudemvh/mxd5b4jp-t07-book-cover-take-1.png
+Waited 24 s.
+"t08-neon": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70qh8x6vtj/mxd5bjq7-t08-neon-take-1.png
+Waited 18 s.
+"t09-balloons": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70t68s94v2/mxd5c158-t09-balloons-take-1.png
+Waited 24 s.
+"t10-placement": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70vxog5l4t/mxd5cjrr-t10-placement-take-1.png
+Waited 24 s.
+"t11-chess": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_70yny4s9vr/mxd5d2ds-t11-chess-take-1.png
+Waited 24 s.
+"t12-guitar-hands": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_711dm7goxq/mxd5dkzf-t12-guitar-hands-take-1.png
+Waited 24 s.
+"t13-holding-cup": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_7142zumprv/mxd5e3lp-t13-holding-cup-take-1.png
+Waited 24 s.
+"t14-corgi": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_716trkwf7y/mxd5em88-t14-corgi-take-1.png
+Waited 24 s.
+"t15-chameleon": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_719mllsich/mxd5f4y2-t15-chameleon-take-1.png
+Waited 24 s.
+"t16-cathedral": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71cciagxin/mxd5h1za-t16-cathedral-take-1.png
+Waited 87 s.
+"t17-skyline": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71f6b6o11y/mxd5hixt-t17-skyline-take-1.png
+Waited 24 s.
+"t18-watercolor": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71hxs1w58g/mxd5i1e9-t18-watercolor-take-1.png
+Waited 21 s.
+"t19-pixel-art": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71kqa4u2l2/mxd5ieh1-t19-pixel-art-take-1.png
+Waited 18 s.
+"t20-art-deco": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71ng7wz3od/mxd5ivt1-t20-art-deco-take-1.png
+Waited 24 s.
+"t21-mirror": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71q6qq77sm/mxd5jefu-t21-mirror-take-1.png
+Waited 24 s.
+"t22-market": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71sv2ko7c8/mxd5jx1o-t22-market-take-1.png
+Waited 24 s.
+"t23-solar-system": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71vn2e3w7p/mxd5kfob-t23-solar-system-take-1.png
+Waited 24 s.
+"t24-dragonfly": 1 take asked for on the box (0 in line there now). They show on the step when they are ready.
+Take ready: <patchbay>/data/productions/ep7-qwen4-z-image-eval/files/n_71yd73jlgm/mxd5krgc-t24-dragonfly-take-1.png
+Waited 15 s.

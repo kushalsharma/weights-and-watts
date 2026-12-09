@@ -1,0 +1,83 @@
+[
+ {
+  "label": "vision-on",
+  "picture": "chart.jpg",
+  "prompt_tokens": 316,
+  "read_s": 0.7,
+  "out_tokens": 234,
+  "decode_tps": 97.2,
+  "wall_s": 4.4,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Here are the labels and numbers for each of the three bars in the chart:\n\n- **Top bar (red):**\n  - Label: *Where we started*\n  - Number: **25**\n\n- **Middle bar (yellow):**\n  - Label: *llama.cpp's best*\n  - Number: **about 38**\n\n- **Bottom bar (blue/purple):**\n  - Label: *Strata*\n  - Number: **74**\n\nThe chart also includes multipliers on the right side indicating performance relative to the starting point:\n- Strata is **3\u00d7** faster than \u201cWhere we started\u201d\n- llama.cpp\u2019s best is **2\u00d7** faster than \u201cWhere we started\u201d\n\n*(Note: The multipliers are approximate \u2014 74 \u00f7 25 \u2248 2.96, which rounds to 3\u00d7; 38 \u00f7 25 = 1.52, which is closer to 1.5\u00d7 than 2\u00d7 \u2014 so the \u201c2\u00d7\u201d label may be misleading or rounded up for simplicity.)*"
+ },
+ {
+  "label": "vision-on",
+  "picture": "comment.jpg",
+  "prompt_tokens": 329,
+  "read_s": 0.63,
+  "out_tokens": 59,
+  "decode_tps": 97.8,
+  "wall_s": 2.5,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image:\n\n*   **Speed with 64k context:** 44 tok/s (tokens per second)\n*   **Graphics card:** RTX 3080 Ti (written as \"3080ti\" in the comment)"
+ },
+ {
+  "label": "vision-on",
+  "picture": "golf.jpg",
+  "prompt_tokens": 334,
+  "read_s": 0.62,
+  "out_tokens": 48,
+  "decode_tps": 91.8,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the game interface:\n\n*   **Hole Name:** The Warm-Up\n*   **Par:** 2\n*   **Strokes Played:** 1\n*   **Flag Colour:** Red"
+ },
+ {
+  "label": "vision-on",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 323,
+  "read_s": 0.64,
+  "out_tokens": 82,
+  "decode_tps": 107.3,
+  "wall_s": 2.6,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text written on the picture:** \"135 GB\" and \"12 GB\" (with a green arrow pointing from the top number to the bottom one).\n*   **What the woman is holding:** A graphics card (GPU).\n*   **How many fans it has:** It has two fans."
+ },
+ {
+  "label": "vision-on",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 327,
+  "read_s": 0.64,
+  "out_tokens": 47,
+  "decode_tps": 96.2,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11328.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the details from the calculator:\n\n*   **Calculation:** 78 \u00f7 6 =\n*   **Result:** 13\n*   **Equals button colour:** Green"
+ },
+ {
+  "label": "vision-on",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 324,
+  "read_s": 0.6,
+  "out_tokens": 85,
+  "decode_tps": 86.6,
+  "wall_s": 2.8,
+  "card_mem_mib_after": 11328.0,
+  "pass": false,
+  "missing": [
+   "331",
+   "346"
+  ],
+  "answer": "Based on the image provided, here is the information you requested:\n\n*   **Line calling `equals()`**: Looking at the code block on the right, line **131** contains the statement `equals();`.\n*   **Last line number shown**: The line numbers on the far left of the code editor go down to **141**, which corresponds to the closing `</html>` tag."
+ }
+]

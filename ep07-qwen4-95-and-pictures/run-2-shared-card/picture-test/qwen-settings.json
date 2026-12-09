@@ -1,0 +1,10 @@
+{
+ "model": {
+  "generationConfig": {
+   "modalities": {
+    "image": true
+   },
+   "contextWindowSize": 131072
+  }
+ }
+}

@@ -1,0 +1,83 @@
+[
+ {
+  "label": "128k-mtp-on",
+  "picture": "chart.jpg",
+  "prompt_tokens": 316,
+  "read_s": 0.71,
+  "out_tokens": 51,
+  "decode_tps": 89.0,
+  "wall_s": 2.6,
+  "card_mem_mib_after": 11337.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the chart, here are the labels and numbers for each bar:\n\n*   **Where we started**: 25\n*   **llama.cpp's best**: about 38\n*   **Strata**: 74"
+ },
+ {
+  "label": "128k-mtp-on",
+  "picture": "comment.jpg",
+  "prompt_tokens": 329,
+  "read_s": 0.64,
+  "out_tokens": 141,
+  "decode_tps": 97.8,
+  "wall_s": 3.3,
+  "card_mem_mib_after": 11337.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the comment in the image:\n\n*   **Speed with 64k context:** 44 tok/s (tokens per second)\n*   **Graphics Card:** RTX 3080 Ti (written as \"3080ti\" in the comment)\n\nThe writer states: \"I run a 9950X3D, 3080ti, 64GB DDR5 6000MHz and get depending on context between 49 tok/s with 16k context, to **44 tok/s with 64k** and 31 tok/s with 120k of context.\""
+ },
+ {
+  "label": "128k-mtp-on",
+  "picture": "golf.jpg",
+  "prompt_tokens": 334,
+  "read_s": 0.65,
+  "out_tokens": 48,
+  "decode_tps": 92.0,
+  "wall_s": 2.4,
+  "card_mem_mib_after": 11337.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the information displayed in the game interface:\n\n*   **Hole Name:** The Warm-Up\n*   **Par:** 2\n*   **Strokes Played:** 1\n*   **Flag Colour:** Red"
+ },
+ {
+  "label": "128k-mtp-on",
+  "picture": "thumbnail.jpg",
+  "prompt_tokens": 323,
+  "read_s": 0.64,
+  "out_tokens": 80,
+  "decode_tps": 107.4,
+  "wall_s": 2.6,
+  "card_mem_mib_after": 11337.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Text written on the picture:** \"135 GB\" and \"12 GB\" (with a green arrow pointing from the first to the second).\n*   **What the woman is holding:** A graphics card (GPU).\n*   **How many fans it has:** It has two fans."
+ },
+ {
+  "label": "128k-mtp-on",
+  "picture": "calculator.jpg",
+  "prompt_tokens": 327,
+  "read_s": 0.62,
+  "out_tokens": 47,
+  "decode_tps": 109.6,
+  "wall_s": 2.3,
+  "card_mem_mib_after": 11337.0,
+  "pass": true,
+  "missing": [],
+  "answer": "Based on the image, here are the answers to your questions:\n\n*   **Calculation:** 78 \u00f7 6 =\n*   **Result:** 13\n*   **Equals button colour:** Green"
+ },
+ {
+  "label": "128k-mtp-on",
+  "picture": "terminal.jpg",
+  "prompt_tokens": 324,
+  "read_s": 0.61,
+  "out_tokens": 313,
+  "decode_tps": 99.0,
+  "wall_s": 5.0,
+  "card_mem_mib_after": 11337.0,
+  "pass": false,
+  "missing": [
+   "331",
+   "346"
+  ],
+  "answer": "Based on the code visible in the image:\n\n- The line that calls `equals()` is **line 131**.\n- The last line number shown in the code editor is **141**.\n\n---\n\n**Explanation:**\n\nLooking at the code snippet on the right side of the image:\n\n- Line 131 contains: `} else if (key === \"Enter\" || key === \"=\") {`\n  - Inside this block, on line 132, you can see `event.preventDefault();`\n  - Then on line 133, it says `equals();` \u2014 so **line 133** is where `equals()` is actually called.\n\nWait \u2014 let\u2019s double-check this carefully.\n\nActually, looking again:\n\nLine 131: `} else if (key === \"Enter\" || key === \"=\") {`\n\nLine 132: `event.preventDefault();`\n\nLine 133: `equals();` \u2190 This is the call to `equals()`.\n\nSo the correct answer for which line calls `equals()` is **line 133**.\n\nNow, scanning down to the bottom of the visible code:\n\nThe last visible line number is **141**, which reads:\n\n`141: </html>`\n\n---\n\n\u2705 Final Answer:\n\n- **Line number that calls `equals()`: 133**\n- **Last line number shown: 141**"
+ }
+]
