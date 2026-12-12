@@ -1,0 +1,9 @@
+Three turns of one chat, 12 Dec 2026, on our box, Strata's video build after the two fixes (video read on the card; earlier videos not read again).
+Thinking off, max 300 tokens. Clip A: our 15.1-second test clip (a man in a street at night). Clip B: our 10.1-second animated version of it.
+
+turn 1, clip A (new; reader starts): first token 4.9s, total 5.9s, prompt 3455, new encodings 1, vision on GPU: 1128 MiB | 'A man in a dark street is surrounded by police cars and helicopters with searchlights. As '
+turn 2, follow-up on clip A: first token 0.2s, total 0.7s, prompt 3543, new encodings 0, vision on GPU: 1128 MiB | 'The police lights are **blue and red**, flashing from the patrol cars in the background. T'
+turn 3, adds clip B (A should not be re-encoded): first token 3.9s, total 4.7s, prompt 6550, new encodings 1, vision on GPU: 1128 MiB | 'In this animated version, a man and a woman in a red dress are surrounded by police and he'
+
+Before the fixes (video read on the processor), the same clip A: turn 1 first token 16.3 s (total 16.9 s); turn 2 first token 0.2 s.
+Adding a second video then read both videos again: about 40 s.

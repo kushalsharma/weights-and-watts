@@ -1,0 +1,11 @@
+Cold open test, 12 Dec 2026, on our box (RTX 3060 12 GB), Strata's video build, video read on the card.
+Clip: a 14.4-second AI-generated anime fight clip, 1440x832 (not in this repository). Not read by the server before this request.
+Request: OpenAI-style chat, streamed, thinking off. Question: "What's going on in this clip?"
+
+first word 5.4 s, total 6.7 s, prompt 4446 tokens, answer 124 tokens
+
+In a traditional dojo with wooden floors and pillars, two anime-style girls are engaged in a martial arts sparring match. The girl with orange hair, wearing a red and white jacket, appears focused and determined. She faces off against the girl with pink hair, who is dressed in a light blue outfit and sunglasses. The scene captures dynamic movements as they exchange blows, showcasing their skills and agility. Petals seem to float around, adding a serene yet intense atmosphere to the confrontation. The sequence highlights the intensity of their battle, with close-ups on their expressions and actions, emphasizing the tension and energy of the fight.
+
+Repeated at 12:57 with a byte-different copy of the clip (never read by the server): first word 5.4 s, total 7.8 s, prompt 4446 tokens, answer 234 tokens.
+The same copy again straight after (now cached): first word 0.4 s.
+In the web chat the same clip, never read before, gave its first word in 3.9 s (the recording is on the results page).

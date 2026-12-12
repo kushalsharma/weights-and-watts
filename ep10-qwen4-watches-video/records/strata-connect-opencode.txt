@@ -1,0 +1,88 @@
+$ strata connect opencode --url http://<your-box>:8001 --model qwen4-35b-a3b-ud-q4_k_xl --context 128k
+
+OpenCode  (chat + tools; tested (opencode 2.2.3))
+
+File: ~/.config/opencode/opencode.json   (merged with the file if it exists)
+  {
+    "$schema": "https://opencode.ai/config.json",
+    "model": "strata/qwen4-35b-a3b-ud-q4_k_xl",
+    "compaction": {
+      "auto": true,
+      "buffer": 60548
+    },
+    "share": "disabled",
+    "providers": {
+      "strata": {
+        "package": "@opencode/ai/providers/openai-compatible",
+        "name": "Strata (local)",
+        "settings": {
+          "baseURL": "http://<your-box>:8001/v1",
+          "apiKey": "strata-local"
+        },
+        "models": {
+          "qwen4-35b-a3b-ud-q4_k_xl": {
+            "name": "Qwen4-35B-A3B (Strata, local)",
+            "type": "chat",
+            "capabilities": {
+              "tools": true,
+              "input": [
+                "text"
+              ],
+              "output": [
+                "text"
+              ],
+              "reasoning": {
+                "supported": true,
+                "effort": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "toggle": true
+              }
+            },
+            "compatibility": {
+              "reasoningField": "reasoning_content"
+            },
+            "variants": [
+              {
+                "id": "low",
+                "settings": {
+                  "reasoningEffort": "low"
+                },
+                "body": {
+                  "reasoning_budget_tokens": 2048
+                }
+              },
+              {
+                "id": "none",
+                "body": {
+                  "reasoning_effort": "none"
+                }
+              },
+              {
+                "id": "budget",
+                "body": {
+                  "reasoning_budget_tokens": 4096
+                }
+              }
+            ],
+            "limit": {
+              "context": 131072,
+              "input": 126976,
+              "output": 16384
+            }
+          }
+        }
+      }
+    }
+  }
+
+Good to know:
+  - The setup needs limit.input (strata connect sets it to 126976); without it OpenCode never compacts its conversation.
+  - Its first start downloads a plug-in from npm (internet needed once; the first run can take over a minute).
+  - In a script or over ssh, run it as: opencode run "..." < /dev/null (it waits for typing otherwise).
+  - Its system prompt and tools take about 7.4K tokens of the window.
+
+Install the app (if you have not): npm i -g opencode-ai
+Then try: opencode run "your task"

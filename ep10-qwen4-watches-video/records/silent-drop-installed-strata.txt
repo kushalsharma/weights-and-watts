@@ -1,0 +1,14 @@
+# The first video test, 11 Dec 2026, 22:35 on the Mac (17:05 UTC), against the installed Strata on the i9 (no video build).
+# A 4-second test clip, red then blue (160x120), sent as a video_url part in an OpenAI-style chat request.
+
+POST http://<your-box>:8001/v1/chat/completions
+  messages: user
+    text:      "This is a short video. What color is shown first and what color after? One sentence."
+    video_url: data:video/mp4;base64,...   (2,133-byte clip)
+
+HTTP 200 OK
+  answer:        "I don't see any video attached to your message — could you try uploading it again (or share the frames) so I can tell you the colors?"
+  prompt tokens: 41      (the question alone; the video never reached the model)
+
+# The same check, repeated the same evening with the test suite (records/installed-strata-before-2026-12-11.jsonl, video_redblue_path):
+#   a longer question, 49 prompt tokens with the video and 49 without it.

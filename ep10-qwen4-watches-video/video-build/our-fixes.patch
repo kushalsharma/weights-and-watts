@@ -1,0 +1,234 @@
+diff --git a/terminal/serve/server.py b/terminal/serve/server.py
+index b7511d436..1431e687b 100644
+--- a/terminal/serve/server.py
++++ b/terminal/serve/server.py
+@@ -3335,6 +3335,61 @@ class StrataEngine:
+ 
+ IMAGE_URL_MAX = 32 << 20        # an image URL is read up to this (the web app attaches pictures of up to 20 MB)
+ VIDEO_URL_MAX = 1 << 30         # a video URL is read up to this
++# local patch (i9, 2026-12-12): video uploads.  The web chat sends a video's bytes once (POST /v1/uploads/video) and then
++# refers to it as "strata-upload:<id>" on each turn, instead of a base64 data: URL in every request.  The files are kept
++# under $XDG_STATE_HOME/strata/video-uploads (STRATA_UPLOAD_DIR), so they outlast a restart; the oldest go past 4 GiB.
++UPLOAD_PREFIX = "strata-upload:"
++UPLOAD_KEEP_BYTES = 4 << 30
++
++
++def upload_dir() -> Path:
++    return Path(os.environ.get("STRATA_UPLOAD_DIR") or os.path.join(
++        os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "strata", "video-uploads"))
++
++
++def upload_path(uid: str) -> "Path | None":
++    """The stored upload of this id, or None (an id is 32 hex digits; anything else is never a path)."""
++    if not re.fullmatch(r"[0-9a-f]{32}", uid or ""):
++        return None
++    p = upload_dir() / f"{uid}.bin"
++    return p if p.is_file() else None
++
++
++def store_upload(data: bytes) -> str:
++    """Keep an uploaded video (the same bytes twice: one file) and drop the oldest others past UPLOAD_KEEP_BYTES."""
++    uid = hashlib.sha256(data).hexdigest()[:32]
++    d = upload_dir()
++    d.mkdir(parents=True, exist_ok=True)
++    p = d / f"{uid}.bin"
++    if p.is_file() and p.stat().st_size == len(data):
++        os.utime(p)
++    else:
++        tmp = d / f".{uid}.{os.getpid()}.{threading.get_ident()}.part"
++        tmp.write_bytes(data)
++        os.replace(tmp, p)
++    try:
++        others = sorted(((f.stat().st_mtime, f.stat().st_size, f) for f in d.glob("*.bin") if f != p),
++                        key=lambda t: t[0])
++        total = len(data) + sum(t[1] for t in others)
++        for _, size, f in others:
++            if total <= UPLOAD_KEEP_BYTES:
++                break
++            f.unlink(missing_ok=True)
++            total -= size
++    except OSError:
++        pass
++    return uid
++
++
++def read_upload(source: str) -> bytes:
++    p = upload_path(source[len(UPLOAD_PREFIX):])
++    if p is None:
++        raise ValueError("the uploaded video is no longer on this server; attach it again")
++    try:
++        os.utime(p)
++        return p.read_bytes()
++    except OSError as e:
++        raise ValueError(f"the uploaded video could not be read ({e})") from None
+ 
+ 
+ def card_free_mib(index: int | None, amd: bool = False) -> int | None:
+@@ -3686,6 +3741,8 @@ class Vision:
+                 return base64.b64decode(source.split(",", 1)[1])
+             except (IndexError, ValueError) as e:                # no comma, or not base64
+                 raise ValueError(f"the image's data: URL could not be read ({e})") from None
++        if source.startswith(UPLOAD_PREFIX):                     # local patch: a video uploaded to /v1/uploads/video
++            return read_upload(source)
+         if source.startswith(("http://", "https://")):
+             return Vision.download(source)
+         path = source[7:] if source.startswith("file://") else source
+@@ -3898,15 +3955,29 @@ class Vision:
+         video's bytes (an http(s) URL is downloaded before, outside the FIFO).  `keep` as for encode()."""
+         data = source if isinstance(source, bytes) else self.load(source)
+         o = self.video_options(opts or {})
+-        key = hashlib.sha256(data + json.dumps(o, sort_keys=True).encode()).hexdigest()[:32]
++        # local patch (i9, 2026-12-12): the token budget is not part of the video's identity.  The budget is split by the
++        # number of videos in the conversation, so with it in the key every earlier video was encoded again when a later
++        # turn added one.  An encoding of the same video and settings is reused when it fits this budget and was not cut
++        # down by its own (made under a larger budget, or well under its own).
++        budget = int(o["budget"])
++        base = hashlib.sha256(data + json.dumps({k: v for k, v in o.items() if k != "budget"}, sort_keys=True).encode()).hexdigest()[:32]
++        key = f"{base}-{budget}"
+         with self.lock:
+             self._ensure_dir()
+             if key in self.cache:
+                 self.cache[key] = self.cache.pop(key)                  # most recently used last
+                 return self.cache[key]
++            for k in reversed(list(self.cache)):
++                if not isinstance(k, str) or not k.startswith(base + "-"):
++                    continue
++                tokens, old_budget = int(self.cache[k][1]), int(k.rsplit("-", 1)[1])
++                if tokens <= budget and (old_budget >= budget or tokens < 0.9 * old_budget):
++                    self.cache[k] = self.cache.pop(k)
++                    return self.cache[k]
+             if self.proc is None or self.proc.stdin is None:           # an elastic encoder not started yet, or one that was unloaded
+                 raise ValueError("the picture reader is not running")
+-            vid, out = self.dir / f"{key}.vid", self.dir / f"{key}.sve"
++            fname = hashlib.sha256(key.encode()).hexdigest()[:32]       # local patch: file names stay 32 hex digits
++            vid, out = self.dir / f"{fname}.vid", self.dir / f"{fname}.sve"
+             vid.write_bytes(data)
+             try:
+                 self.proc.stdin.write(f"ENCV {o['fps']:g} {int(o['max_frames'])} {int(o['max_side'])} "
+@@ -8457,6 +8528,13 @@ def make_handler(svc: Service):
+                 if svc.key_limits is not None:      # #5004: what each api_keys entry holds right now (names, never keys)
+                     s["api_keys"] = svc.key_limits.snapshot()
+                 self._json(200, s)
++            elif path.startswith("/v1/uploads/video/"):    # local patch: is this upload still here?
++                if self._authorized():
++                    p = upload_path(path[len("/v1/uploads/video/"):])
++                    if p is None:
++                        self._json(404, {"error": {"message": "no such upload"}})
++                    else:
++                        self._json(200, {"id": p.stem, "bytes": p.stat().st_size})
+             elif path in ("/v1/models", "/models") or path.startswith(("/v1/models/", "/models/")):
+                 if self._authorized():
+                     loaded = svc.loaded()
+@@ -8538,6 +8616,10 @@ def make_handler(svc: Service):
+                 return
+             path = self.path.split("?")[0].rstrip("/")   # issue #55: Claude Code posts /v1/messages?beta=true
+             path = V1_V1_ALIASES.get(path, path)         # an Anthropic client given ".../v1" as its base posts /v1/v1/messages
++            if path == "/v1/uploads/video":                 # local patch: raw bytes, so no JSON check; the Origin check stays
++                if not self._foreign_page(body=False):
++                    self._video_upload()
++                return
+             if (path.startswith("/v1/") or path == "/completion") and self._foreign_page():
+                 return
+             if path == "/settings":
+@@ -8844,6 +8926,23 @@ def make_handler(svc: Service):
+                 self._json(400, {"error": {"message": "incomplete control request body"}})
+             return complete
+ 
++        def _video_upload(self):
++            """local patch: POST /v1/uploads/video with the video's bytes as the body -> {"id", "url", "bytes"}; the
++            url ("strata-upload:<id>") goes in a video_url part in place of a data: URL."""
++            if not svc.has_videos():
++                self._json(400, {"error": {"type": "invalid_request_error", "message": "this server cannot read videos"}})
++                return
++            data = self._body()
++            if not data:
++                self._json(400, {"error": {"type": "invalid_request_error", "message": "the upload is empty"}})
++                return
++            try:
++                uid = store_upload(data)
++            except OSError as e:
++                self._json(500, {"error": {"type": "server_error", "message": f"the upload could not be stored: {e}"}})
++                return
++            self._json(200, {"id": uid, "url": UPLOAD_PREFIX + uid, "bytes": len(data)})
++
+         def _own_page(self, what) -> bool:
+             """Only JSON (a form or a "simple" cross-site request can't send it without a CORS preflight, which this
+             server never grants) and no foreign Origin: a web page elsewhere must not change settings or run tools."""
+diff --git a/terminal/serve/web/app.js b/terminal/serve/web/app.js
+index d20324235..611df6779 100644
+--- a/terminal/serve/web/app.js
++++ b/terminal/serve/web/app.js
+@@ -1312,7 +1312,7 @@ function apiMessages() {
+       const text = userText(m);
+       out.push({role: "user", content: imgs.length || vids.length ? [{type: "text", text},
+         ...imgs.map((i) => ({type: "image_url", image_url: {url: i.url}})),
+-        ...vids.map((v) => ({type: "video_url", video_url: {url: v.url}}))] : text});
++        ...vids.map((v) => ({type: "video_url", video_url: {url: v.ref || v.url}}))] : text});
+     } else if (!(busy && busy.msg === m)) {            // the answer being asked for now is not history yet
+       out.push(...assistantMessages(m));
+     }
+@@ -1487,6 +1487,7 @@ async function generateReply(opts = {}) {
+   setBusy(true);
+   paintLive();
+ 
++  await ensureVideoRefs();
+   const body = {model: health.model, messages: finishing ? finishMessages(m) : apiMessages(), stream: true,
+                 reasoning_effort: finishing ? "none" : settings.thinking};
+   if (!finishing) body.reasoning_effort = thinkingForFamily(settings.thinking);
+@@ -1647,6 +1648,41 @@ const MAX_TEXT_FILE = 512 * 1024;
+ // videos go to the server as a data: URL in a video_url part; ffmpeg reads them (strata-video)
+ const VIDEO_EXT = /\.(mp4|m4v|webm|mov|mkv|avi|wmv|flv|mpe?g|3gp|ogv|ts)$/i;
+ const MAX_VIDEO = 200e6;
++// local patch (i9, 2026-12-12): a video is uploaded once (POST v1/uploads/video) and each turn sends its reference
++// ("strata-upload:<id>"). The data: URL stays for the preview, and is sent as before if the upload cannot be made.
++const videoFiles = new WeakMap(), videoUploads = new WeakMap();
++async function uploadVideo(blob) {
++  const r = await fetch("v1/uploads/video", {method: "POST", headers: {...headers(), "Content-Type": blob.type || "application/octet-stream"}, body: blob});
++  if (!r.ok) throw new Error("upload: HTTP " + r.status);
++  return (await r.json()).url;
++}
++function dataUrlBlob(u) {
++  const i = u.indexOf(","), bin = atob(u.slice(i + 1)), a = new Uint8Array(bin.length);
++  for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
++  return new Blob([a], {type: u.slice(5, i).split(";")[0] || "application/octet-stream"});
++}
++// before a request: every video of the conversation has a reference the server still holds (else it is uploaded again)
++async function ensureVideoRefs() {
++  const held = new Map();
++  for (const m of messages) {
++    if (m.role !== "user") continue;
++    for (const v of m.videos || []) {
++      if (!v.url) continue;
++      try {
++        if (videoUploads.has(v)) await videoUploads.get(v);
++        if (v.ref) {
++          const id = v.ref.slice("strata-upload:".length);
++          if (!held.has(id)) held.set(id, (await fetch("v1/uploads/video/" + id, {headers: headers()})).ok);
++          if (held.get(id)) continue;
++        }
++        v.ref = await uploadVideo(videoFiles.get(v) || dataUrlBlob(v.url));
++        held.set(v.ref.slice("strata-upload:".length), true);
++      } catch (e) {
++        v.ref = null;                                  // the data: URL goes instead
++      }
++    }
++  }
++}
+ function isTextFile(f) {
+   return f.type.startsWith("text/") || /json|xml|javascript|yaml|toml|x-sh|x-python/.test(f.type) ||
+          TEXT_EXT.test(f.name) || /(^|[\\/])(makefile|dockerfile|readme|license)$/i.test(f.name);
+@@ -1677,7 +1713,13 @@ function addFiles(files) {
+                                                                          : tr("file.videosOffText", "This model can't read videos or pictures. You can still attach text files.")); continue; }
+       if (f.size > MAX_VIDEO) { toast("warn", tr("file.videoBig", "Video too large"), tr("file.videoBigText", "{name} is over 200 MB.", {name: f.name})); continue; }
+       const r = new FileReader();
+-      r.onload = () => { attachments.push({kind: "video", name: f.name || "video", url: r.result}); renderAttachments(); };
++      r.onload = () => {
++        const entry = {kind: "video", name: f.name || "video", url: r.result};
++        attachments.push(entry);
++        renderAttachments();
++        videoFiles.set(entry, f);
++        videoUploads.set(entry, uploadVideo(f).then((ref) => { entry.ref = ref; }, () => {}));   // while the question is typed
++      };
+       r.readAsDataURL(f);
+       continue;
+     }
