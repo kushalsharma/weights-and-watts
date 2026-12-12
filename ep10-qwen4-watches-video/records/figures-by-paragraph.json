@@ -156,7 +156,7 @@
    "unit": "tokens",
    "date": "2026-12-11",
    "hardware": "RTX 3060 12 GB, Core i9-9900X box, 53 GB RAM; Strata (Control 0.1.78, engine 0.1.77, CUDA 13); Qwen4-35B-A3B, Unsloth UD-Q4_K_XL, 128K context, MTP on",
-   "how": "Our 15-second test clip: 30 frames, 15 pairs; 3,464 prompt tokens with the question"
+   "how": "A 15.1-second clip (not part of the episode): 30 frames, 15 pairs; 3,464 prompt tokens with the question"
   },
   {
    "paragraph": 19,

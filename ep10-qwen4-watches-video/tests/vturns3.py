@@ -27,7 +27,8 @@ def run(messages, label):
 a_url, b_url = durl(sys.argv[1]), durl(sys.argv[2])
 m = [{"role": "user", "content": [{"type": "video_url", "video_url": {"url": a_url}}, {"type": "text", "text": "Describe this clip in two sentences."}]}]
 m += [{"role": "assistant", "content": run(m, "turn 1, clip A (new; reader starts)")}]
-m += [{"role": "user", "content": "What colour are the police lights?"}]
+# The recorded run asked about a detail of its own clip here; any short follow-up works.
+m += [{"role": "user", "content": "What is the main colour in this clip?"}]
 m += [{"role": "assistant", "content": run(m, "turn 2, follow-up on clip A")}]
 m += [{"role": "user", "content": [{"type": "video_url", "video_url": {"url": b_url}}, {"type": "text", "text": "Here is a second clip. Describe it in two sentences."}]}]
 run(m, "turn 3, adds clip B (A should not be re-encoded)")
