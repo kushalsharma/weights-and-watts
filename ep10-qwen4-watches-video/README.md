@@ -1,6 +1,6 @@
 # Episode 10: Qwen4 watches video on a 12 GB card
 
-Watch the episode: `<video link>`
+Watch the episode: https://youtu.be/8gBB0k8ZMZU
 
 [Episode 7](../ep07-qwen4-95-and-pictures/) left Qwen4-35B-A3B on an RTX 3060 with 12 GB at about 95 tokens a second,
 reading pictures, on Strata. This episode goes back to the same box and the same 4-bit files. It takes Qwen's update to
