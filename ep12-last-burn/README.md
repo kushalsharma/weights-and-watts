@@ -1,5 +1,7 @@
 # Episode 12: DeepSeek and Qwen4 build the same lunar landing game
 
+Watch the episode: https://youtu.be/QCUEqaY8uJs. Play both games in your browser: https://testedlocally.com/projects/last-burn
+
 DeepSeek V4.1 Flash and Qwen4-35B-A3B got the same prompt on the same RTX 3060 with 12 GB: build LAST BURN, a lunar
 landing game in one HTML file. The player makes one decision, the height at which the engine fires. Then each model
 got one try at repairing the flight code in its own game.
