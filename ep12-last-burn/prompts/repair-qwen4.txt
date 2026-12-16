@@ -1,0 +1,71 @@
+Repair the flight physics in your existing LAST BURN lunar landing game. You have one attempt. The original game is already built. Only the JavaScript physics step function may change.
+
+Playtest report across the builds: 34.0 m can crash inconsistently, and 35.0 m can leave the lander suspended above the pad. Investigate your own code. Both settings should end in a safe touchdown. The fix must work for every ignition setting from 0 to 100 m, including fractional values. Results must be independent of frame timing.
+
+Rules from the original brief:
+Start 100 m above the pad moving down at 8 m/s. Gravity accelerates downward at 1.6 m/s². When descending through the selected altitude, ignite once. During thrust the NET acceleration is 4 m/s² upward, already including gravity. Thrust ends at ground contact or when downward speed reaches zero, whichever happens first. If the ship stops above ground, the engine is permanently spent for this flight and gravity takes over immediately. No hovering or second burn. Exactly 2.0 m/s or slower at contact is safe. Use actual unrounded impact speed for the verdict.
+
+Use exact constant-acceleration equations, including events inside a time step. Account for elapsed time through touchdown. Handle immediate ignition, contact coincident with ignition or cutoff, and retry. Preserve state conventions, audio, ghost sampling and effects where present. Existing controls, caller, reset and rendering code must work unchanged. No lookup tables, hardcoded outcomes, artificial assistance or speed clamps to force a result.
+
+Return only a single complete JavaScript function declaration with the same name and parameter as the original physics step. Put any helpers inside that function. No HTML, Markdown fences, tests or explanation. The surrounding code below is read-only context.
+
+Read-only excerpts, separated by omitted code:
+const S={state:'menu',alt:100,v:8,ign:20,engine:false,t:0,touchV:0,padLit:false};
+let T=0,last=0,acc=0;
+let camY=100,viewH=182,scale=1,shakeX=0,shakeY=0,shakeA=0,flashA=0;
+let curGhost=[],prevGhost=null,lastGT=0,resultShown=false,resultT=0;
+const dust=[],sparks=[],debris=[],exh=[];
+
+
+// ...
+function update(dt){
+  if(S.state==='descent'){
+    acc+=dt;const hs=1/240;
+    while(acc>=hs){acc-=hs;physStep(hs);if(S.state!=='descent'){acc=0;break;}}
+  }
+
+// ...
+function resetSim(){
+  S.alt=100;S.v=8;S.t=0;S.engine=false;S.touchV=0;S.padLit=false;S.scorch=false;
+  dust.length=sparks.length=debris.length=exh.length=0;
+  curGhost=[];lastGT=0;prevGhost=curGhost.length?prevGhost:prevGhost;
+  prevGhost=window.__g||null;window.__g=[];curGhost=window.__g;
+  acc=0;resultShown=false;resultT=0;flashA=0;shakeA=0;
+  engineSndOff();
+}
+function launch(){
+  initAudio();if(AC&&AC.state==='suspended')AC.resume();
+  clickSnd();
+  window.__g=curGhost; // previous becomes ghost
+  resetSim();
+  curGhost=window.__g;prevGhost=window.__g.length>1?window.__g:null;
+  window.__g=curGhost;
+  // fresh record list
+  curGhost=[];window.__g=curGhost;prevGhost=window.__g.length?prevGhost:null;
+  menuEl.classList.remove('open');resEl.classList.remove('open');
+  S.state='descent';humStart();
+}
+
+Original physics step to replace:
+function physStep(h){
+  S.t+=h;
+  let a=1.6; // lunar gravity, downward
+  if(!S.engine&&S.alt<=S.ign){
+    S.engine=true;engineSndOn();shakeA=Math.max(shakeA,3);
+  }
+  if(S.engine)a=-4; // net upward (gravity accounted)
+  S.v+=a*h;
+  S.alt-=S.v*h;
+  if(S.engine&&S.v<=0&&S.alt>0){S.engine=false;S.v=0;engineSndOff();}
+  if(S.alt<=0){
+    S.alt=0;
+    const spd=Math.max(0,S.v);
+    S.engine=false;engineSndOff();humStop();
+    S.touchV=spd;
+    if(S.engine===false){} // noop
+    if(spd<=2.0){S.state='landed';S.padLit=true;successFX();}
+    else{S.state='crashed';crashFX(spd);}
+    resultT=0;resultShown=false;
+  }
+  if(S.t-lastGT>=.033){lastGT=S.t;curGhost.push({t:S.t,alt:S.alt});}
+}

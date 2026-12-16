@@ -1,0 +1,10 @@
+30 fps                       pass 1014/1014  never ended 0  wrong verdict 0  fired again 0  worst speed error 0.000000 (at 91.4 m)  worst time error 0.000000
+60 fps                       pass 1014/1014  never ended 0  wrong verdict 0  fired again 0  worst speed error 0.000000 (at 91.4 m)  worst time error 0.000000
+144 fps                      pass 1013/1014  never ended 0  wrong verdict 0  fired again 0  worst speed error 0.010205 (at 0 m)  worst time error 0.002551  failing: 0
+24 fps                       pass 1014/1014  never ended 0  wrong verdict 0  fired again 0  worst speed error 0.000000 (at 91.4 m)  worst time error 0.000000
+uneven                       pass 1014/1014  never ended 0  wrong verdict 0  fired again 0  worst speed error 0.000000 (at 91.4 m)  worst time error 0.000000
+60 fps late start 0.011 s    pass 1014/1014  never ended 0  wrong verdict 0  fired again 0  worst speed error 0.000000 (at 91.4 m)  worst time error 0.000000
+60 fps late start 0.003 s    pass 1014/1014  never ended 0  wrong verdict 0  fired again 0  worst speed error 0.000000 (at 91.4 m)  worst time error 0.000000
+34 success 1.7889 m/s 9.0683 s, sounds 1, end 1/0/1 | success 1.7889 m/s 9.0683 s, sounds 1, end 1/0/1 | success 1.7889 m/s 9.0683 s, sounds 1, end 1/0/1 | success 1.7889 m/s 9.0683 s, sounds 1, end 1/0/1 | success 1.7889 m/s 9.0683 s, sounds 1, end 1/0/1 | success 1.7889 m/s 9.0683 s, sounds 1, end 1/0/1 | success 1.7889 m/s 9.0683 s, sounds 1, end 1/0/1
+35 success 1.7889 m/s 10.5489 s, sounds 1, end 1/0/1 | success 1.7889 m/s 10.5489 s, sounds 1, end 1/0/1 | success 1.7889 m/s 10.5489 s, sounds 1, end 1/0/1 | success 1.7889 m/s 10.5489 s, sounds 1, end 1/0/1 | success 1.7889 m/s 10.5489 s, sounds 1, end 1/0/1 | success 1.7889 m/s 10.5489 s, sounds 1, end 1/0/1 | success 1.7889 m/s 10.5489 s, sounds 1, end 1/0/1
+expected 34, 35: {"v":1.788854,"t":9.068295,"o":"success"} {"v":1.788854,"t":10.548904,"o":"success"}  names it used that the game does not have: none

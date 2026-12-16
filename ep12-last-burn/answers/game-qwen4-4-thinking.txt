@@ -1,0 +1,965 @@
+Main design: single HTML file, canvas 2D, physics simulation with analytical/semi-analytic stepping (frame-rate independent — use fixed timestep or analytic integration). Physics: start altitude 100m, v = 8 m/s downward, g = 1.6 downward. Ignite at selected altitude: net +4 m/s² upward. Engine fires until touchdown or v reaches 0 (downward velocity zero). If it stops above the ground, engine cuts off, falls under gravity. Touchdown ≤2 m/s is success.
+
+Use fixed-timestep substeps (e.g., dt/240) with semi-implicit Euler, or better: analytic piecewise solution. Frame-rate independent: use accumulator with fixed physics step 1/240s. That's accurate enough.
+
+Game states: MENU (ignition altitude select, slider + number input), DESCENT (engine off), FIRING (engine on), STOPPED (engine off after v=0), LANDED, CRASHED, plus result overlay.
+
+Rendering: side view. World coordinates: x horizontal, altitude y. Lander descends almost vertically; camera follows lander altitude, zooms in as it approaches ground. Terrain: procedural heightmap via noise, landing pad flat. Parallax mountain layers. Earth in sky with glow, continents, clouds. Star field.
+
+Dust particles when engine firing near ground. Explosion on crash with debris. Camera shake.
+
+Ghost of previous attempt: store previous trajectory points, draw faint.
+
+Audio: WebAudio synth — engine rumble (noise + lowpass), ignition, impact (noise burst + low sine), landing tone, UI click. Mute toggle.
+
+UI: HTML overlay panels: left panel with telemetry (altitude, vertical speed, engine status, mission time, ignition altitude), altitude indicator (vertical bar), launch button. Result overlay with MISSION SUCCESS / FAILED, ignition altitude, touchdown speed, retry.
+
+Physics details: y = altitude above pad, v = downward velocity (positive down). Phase FREE: a = +1.6 (down). When y <= igniteAlt and phase FREE/DESCENT: engine on, a = -4 (net up). While engine on: v decreases. If v <= 0 → engine cutoff, phase FREE again (falls). Ground contact: y <= 0 → touchdown speed = v (downward). If v <= 2 success.
+
+Note: engine fires only if ignition altitude ≤ current altitude, i.e., during descent when y crosses igniteAlt.
+
+Physics integration: use exact kinematics per substep: v += a*dt; y -= v*dt. With dt=1/240 it's fine.
+
+Camera: worldToScreen. Lander at world x=0 (pad center). Camera y follows lander altitude with zoom: scale = lerp based on altitude — high altitude (100m) shows wide view, zooms in near ground. E.g., viewHeight = 30 + alt*1.2 clamped... let's do: targetScale = canvas based. Define camera view height in meters: vh = 20 + alt*1.5 (at 100m → 170m view; at 0 → 20m). Smooth lerp.
+
+Rendering layers:
+- Stars: generated in screen space with slight parallax based on camera.
+- Earth: fixed screen position (upper right), drawn procedurally: radial gradient blue, continents blobs, clouds, atmosphere glow. Subtle drift.
+- Mountain layers: 2-3 parallax silhouettes generated with noise, drawn relative to camera with parallax factors 0.2, 0.4.
+- Terrain: heightmap around pad, flat pad area, craters, rocks.
+- Lander: gold-foil body (octagonal), legs, windows, antenna, blinking nav lights, engine nozzle.
+- Pad: platform with guidance lights (green/amber), illuminate on success.
+- Exhaust: particles from nozzle while firing.
+- Dust: kicked up near ground while firing below some altitude.
+
+Result overlay: after landing/crash, wait ~1.5s then show overlay.
+
+Ghost trajectory: array of {x,y} sampled during descent; draw faint line on next attempt.
+
+Lander drawing details: body ~ gold rectangle with facet lines, dark windows, 2 legs angled, nozzle, small antenna dish, blinking red/green nav lights, engine flame while firing.
+
+Lander scale: ~4m tall in world meters. At high altitude view 170m, lander tiny — that's fine, cinematic.
+
+Canvas resolution: fit window, devicePixelRatio.
+
+Menu: overlay panel with title "LAST BURN", subtitle, slider 0–100 step 0.1, number input, LAUNCH button. Shown initially; on retry, show compact pre-launch? Spec: RETRY resets simulation keeping previous ignition altitude for adjustment. So retry returns to menu (or shows a small overlay with slider + LAUNCH). Let's have retry show the menu overlay again (with the value retained), and LAUNCH starts.
+
+Audio implementation:
+- ctx created on first user interaction.
+- click(): short blip.
+- Engine: buffer noise looped through lowpass + gain, ramp gain on ignition, cutoff on stop.
+- Impact: noise burst + sine descend.
+- Success tone: two-note chime.
+- Mute toggle button.
+
+Mission time: from launch until touchdown.
+
+Altitude indicator: vertical bar showing 0–100, marker for lander, marker for ignition altitude.
+
+Code structure:
+
+```
+const S = { state:'menu', alt:100, v:8, ign:20, engine:false, t:0, ... }
+```
+
+Fixed timestep: acc += dt; while acc>=h step(h).
+
+Step:
+```
+function physStep(h){
+  if(S.state==='descent'){
+    S.t += h;
+    let a = 1.6;
+    if(!S.engine && S.alt <= S.ign){ S.engine=true; igniteFX(); }
+    if(S.engine) a = -4;
+    S.v += a*h;
+    S.alt -= S.v*h;
+    if(S.engine && S.v <= 0){ S.engine=false; S.v=0; cutoffFX(); }
+    if(S.alt <= 0){ S.alt=0; touchdown(S.v); }
+  }
+}
+```
+Careful: when engine on and v crosses 0 within step, v could go slightly negative; set v=0. Ground contact check after.
+
+Edge case: engine fires exactly when alt <= ign. If ign=100, fires immediately. If ign=0, fires at ground → touchdown speed at ign 0: v at y=0: v²=64+2*1.6*100=384, v=19.6 → crash. At ign=20: v at 20: v²=64+2*1.6*80=320, v=17.89. Then decel 4: distance to stop = v²/(2*4)=320/8=40m > 20m → hits ground while firing with v²=320-4*20=240, v=15.49 → crash. Correct answer: need v²/8 ≤ ign... v² at ign = 64+3.2(100-ign). Stop distance = v²/8 ≤ ign → 64+320-3.2ign ≤ 8ign → 384 ≤ 11.2 ign → ign ≥ 34.28... So answer ~34.3m. Good, hidden.
+
+Touchdown speed at ign=34.2857: v²=384-11.2*34.2857=0 → v=0.
+
+Camera shake on crash: shake amplitude decays.
+
+Crash particles: sparks (lines), debris (chunks with rotation and gravity 1.6), dust puffs.
+
+Dust settling on success: dust particles with gravity, fade.
+
+Terrain generation: heightmap array over world x range e.g., -400..400, pad flat in [-12,12]. Heights: sum of sines + noise, plus crater dips. Draw as filled path. Foreground rocks.
+
+Mountain layers: 3 layers with parallax, each a path generated from noise, drawn at screen positions based on camera (parallax factor small so they stay near horizon).
+
+Horizon handling: since camera zooms, terrain ground level y=0 maps to screen. Mountains drawn behind terrain with their base near ground line but parallax.
+
+Simplify: worldToScreenY(alt) = horizonY + (camY - alt)*scale... define: screenY = H*0.5 + (camY - alt)*scale? Camera centered on lander. camY = follow altitude. Ground (alt=0) at screenY = H/2 + camY*scale. At camY=100, scale small... Let's compute scale = H / viewH, viewH = 22 + alt*1.6 (clamped). At alt=100: viewH=182, scale=H/182. Ground screenY = H/2 + 100*scale = H/2 + H*100/182 ≈ H*1.05 — just below screen bottom. Good. At alt=0: viewH=22, ground at H/2. Lander centered. Good.
+
+Stars parallax: shift by camY*scale*0.05.
+
+Earth: fixed screen position (0.78W, 0.22H), radius ~ 0.09*min(W,H). Drifts slightly with camera.
+
+Ghost: store points every few steps; render as faint polyline in world coords.
+
+Nav lights blink: use time.
+
+Exhaust particles: spawn at nozzle while engine on, downward velocity, short life, additive glow. Dust: spawn near ground when engine on and alt < 8, kick outward.
+
+Engine flame: draw flickering triangle/cone with gradient.
+
+UI HTML:
+- #hud left panel: telemetry readouts.
+- #altbar right side: vertical indicator.
+- #topbar: title small, mute button.
+- #menu overlay: center card.
+- #result overlay.
+
+Fonts: system stack with letter-spacing; "Segoe UI"/Helvetica; monospace for numbers.
+
+Mobile: media queries, touch works via inputs.
+
+Lander drawing function drawLander(ctx, x, y, scale, t, engineOn, landed): draw in world units then transform. Body: gold octagon-ish with panels; legs; nozzle; windows; antenna; lights.
+
+Lander dimensions: body width 3m, height 2.6m, legs spread 5m. Ground contact: legs touch at y=0, so lander origin at leg base.
+
+Write code carefully.
+
+Audio engine loop: create noise buffer once. Engine node: source loop → lowpass(120Hz) → gain. Plus a sub oscillator 45Hz. Gain ramps 0→0.5 on ignition, →0 on cutoff.
+
+Impact: noise burst through lowpass sweep + sine 80→30Hz.
+
+Success: sine 523 then 784 with envelope.
+
+Click: square blip.
+
+Mute: master gain.
+
+Result overlay content: big text, stats grid (ignition altitude, touchdown speed), retry button.
+
+Ghost trajectory: save array of {alt} and x drift? Lander is vertical only; ghost is a vertical line? That's boring. Add slight horizontal drift for visual interest? Physics is vertical only. Ghost could be plotted as altitude vs time curve... Spec says "faint ghost of previous attempt during next descent" — draw a faint ghost lander silhouette descending alongside at slight x offset? Simplest: record points (t, alt), draw ghost lander at x offset -8m with same alt timeline, faint. Draw a ghost lander shape at x=-10m with previous alt(t) sampled by current mission time, alpha 0.15. That's nice.
+
+Camera shake: on crash, shakeT=1; offset = sin/rand * amp * shakeT.
+
+Result sequence: on touchdown, state='landed'/'crashed', keep physics for particles, after delay show overlay (CSS fade).
+
+Success: pad lights illuminate (green pulse), dust settles, lander stays.
+
+Crash: explosion flash, sparks, debris, dust, shake, lander hidden (replaced by wreck? just debris + scorch mark). Add scorch mark on terrain.
+
+Write terrain: function terrainH(x): base rolling. Pad flat between -14..14 with height 0. Blend. Craters: a few dips.
+
+```
+function terrainH(x){
+  let h = 0;
+  h += Math.sin(x*0.02)*3 + Math.sin(x*0.053+2)*1.8 + Math.sin(x*0.011+5)*5;
+  // craters
+  for(const c of craters){ const d=Math.abs(x-c.x); if(d<c.r){ const t=d/c.r; h += c.depth*(Math.cos(t*Math.PI)*-0.5+0.5)... } }
+  // flatten pad
+  const f = smoothstep(14, 30, Math.abs(x));
+  return h*f;
+}
+```
+Craters: rim + dip: h += depth*( ... ). Keep simple: dip inside, slight rim.
+
+Terrain draw: sample x from camLeft to camRight step 2m, path down to bottom.
+
+Rocks: pre-generated positions with sizes, drawn as small polygons.
+
+Mountain layers: for each layer, sample x with parallax px = worldX*par + camX... camera x is fixed (lander x=0), so parallax only from zoom? Since camera doesn't move horizontally, layers can be static with slight offset based on scale. Draw mountains anchored to ground line: screenY of ground, mountain peaks above. With zoom, mountains scale too. Use parallax: mountain base at screenY = groundY - (1-p)*camY*scale*0.3? Simpler: draw each layer as function of screen x with height scaled by scale*p. Fine.
+
+Mountain layer generation: array of heights via noise, drawn as path across full width, fill with dark grey-blue gradient, base at ground line.
+
+Stars: 300 stars with x,y in [0,1], brightness; draw at (x*W, y*H + camOffset*0.03 % H).
+
+Earth drawing: offscreen canvas once (radius R), draw: base radial gradient (deep blue), continents: a few bezier blobs greenish-tan, clouds: white semi-transparent blobs, terminator shading, then atmosphere glow via shadow. Draw each frame with slight rotation? Pre-render Earth to offscreen canvas, draw with glow. Add subtle cloud drift: second offscreen cloud layer rotating slowly — keep simple: pre-render whole thing, draw with glow.
+
+OK, write file. Aim for complete, polished but manageable (~900-1100 lines).
+
+Key code pieces:
+
+HTML skeleton:
+
+```
+<!DOCTYPE html><html><head><meta charset><meta viewport><title>LAST BURN</title><style>...</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="topbar">
+  <div id="brand">LAST BURN <span>LUNAR DESCENT · 2087</span></div>
+  <button id="muteBtn">...</button>
+</div>
+<div id="hud">
+  readouts: ALTITUDE, V-SPEED, IGNITION ALT, ENGINE, T+
+</div>
+<div id="altbar"><div id="altfill"></div><div id="altmark"></div><div id="ignmark"></div></div>
+<div id="menu" class="overlay">... slider, number, launch ...</div>
+<div id="result" class="overlay">...</div>
+<script>...</script>
+</body></html>
+```
+
+CSS: dark, glassy panels, letter-spacing, thin borders, cyan/amber accents. Palette: background black, accent #7fd4ff (cyan) and #ffb347 (amber/gold), success #6fe3a1, fail #ff5d5d.
+
+JS outline:
+
+```
+const cv, ctx, W,H, DPR; resize().
+Noise: seeded rand.
+Terrain setup.
+Stars.
+Earth offscreen.
+Ghost points, ghostData.
+Particles arrays: sparks, debris, dust, exhaust.
+State machine.
+Physics step.
+Render.
+UI wiring.
+Audio.
+```
+
+Lander draw details (world units, origin at foot level, y up):
+
+```
+function drawLander(g, t, engine, landed){
+  // g already transformed: origin at base center, y up, scale applied
+  legs: from body bottom (y=1.2) to feet (y=0) at x=±2.2
+  body: gold box x -1.3..1.3, y 1.2..3.4, with facet lines
+  top section: smaller box with antenna dish
+  window: dark rounded rect on front
+  nozzle: trapezoid below body center y 0.7..1.2
+  nav lights: red left, green right blinking
+}
+```
+
+Flame: when engine, draw from nozzle downward, length flicker 2-3.5m, gradient white→cyan→transparent, plus glow.
+
+Exhaust particles spawn in world coords.
+
+Camera: camY smoothed toward S.alt (or 2 on ground). viewH target = 22 + max(alt,0)*1.6; smooth.
+
+World→screen: sy = H/2 + (camY - wy)*scale; sx = W/2 + wx*scale.
+
+Ground screenY = H/2 + camY*scale.
+
+Draw order: stars, earth, mountains (far→near), ghost, terrain, pad, rocks, scorch, dust behind?, lander, exhaust, particles, flash.
+
+Dust particles in world coords, gravity 1.6, bounce? just settle: when y<=terrain, vy=0, vx damped, fade.
+
+Explosion: flash (screen radial), sparks (fast, gravity, bounce), debris (chunks with rotation), dust cloud.
+
+Touchdown handling:
+
+```
+function touchdown(v){
+  S.touchV = v;
+  if(v<=2){ state='landed'; successFX(); } else { state='crashed'; crashFX(); }
+  S.resultT=0;
+}
+```
+In update: if landed/crashed, resultT+=dt; when >1.6 show overlay (add class).
+
+HUD updates each frame via textContent (cheap).
+
+Altitude bar: fill height = alt/100, marker for lander, marker for ignition.
+
+Ignition slider: range input + number input synced, step 0.1, display value.
+
+Launch: read value, commit, state='descent', alt=100, v=8, t=0, engine=false, clear particles, record ghost.
+
+Ghost: on launch, if ghostTraj exists → save as prevGhost. Record current: push {t, alt} each physics step (throttle every 0.05s). During descent render: ghostAlt = sample(prevGhost, S.t); draw faint lander at wx=-9.
+
+Audio code:
+
+```
+let AC, master, engineGain, engineSrc, engineFilter, engOsc;
+function initAudio(){ if(AC) return; AC=new AudioContext(); master=AC.createGain(); master.connect(AC.destination); noiseBuf=...; }
+function click(){...}
+function engineStart(){ ramp gain }
+function engineStop(){...}
+function impactSound(big){...}
+function successTone(){...}
+```
+
+Mute: master.gain.
+
+Engine start also on ignition trigger; engine stop on cutoff; on touchdown either stop.
+
+Write it all. Also handle visibility/dt clamp (dt max 0.05).
+
+Physics substep: h = 1/240.
+
+Crash FX details:
+- flash: alpha 1 decays.
+- 40 sparks: random angle upward-biased, speed 5-25, gravity 1.6, life 1-2s, draw as short line along velocity, additive.
+- 25 debris: chunks, speed 3-15, rotation, gravity, bounce on ground with damping, settle.
+- 60 dust: slow outward, low gravity, fade long.
+- shake: amp 1.5m decaying over 1.2s (screen px: amp*scale).
+
+Success FX:
+- dust puff ring at feet, gentle.
+- pad lights on (green pulse).
+- tone.
+
+Pad: platform at y=0, width 24? Terrain flat ±14. Pad slab drawn x -11..11, y 0..0.3, with lights at ends and center markers. Guidance lights: 4 lights, amber blinking during descent, green on success.
+
+Scorch: dark ellipse on crash.
+
+Lander also visible in menu state? In menu, show lander hovering at alt 100 with camera wide? Nice: idle state with lander at alt 100, gentle bob, engine off. Camera shows wide. Yes — state 'menu': alt=100, draw lander. Actually show lander descending slowly? Just hover with slight bob. Good.
+
+After crash, lander hidden (replaced by debris). After landing, lander visible on pad.
+
+Retry: state='menu', reset alt=100, v=8, clear particles, keep ign value, show menu overlay.
+
+Now write code.
+
+Terrain sampling range: from sx=0 to W: worldX from -W/2/scale to +. At max scale (viewH 22), scale = H/22 ≈ 49 px/m for H=1080; range ±11m — but mountains behind cover. Terrain path sample step: max(1, 2/scale*...). Use step in world = 1.5m, fine even at wide view (±90m).
+
+Craters: place at x: [-70,-40,-25, 30, 55, 90, -110, 130], r 6-18, depth 1-3.
+
+Terrain color: grey gradient, slightly lit. Add subtle highlight edge.
+
+Mountain layers: 3, parallax p = 0.25, 0.5, 0.75? Since camera y changes, mountains should shift less: baseY = groundY - (1-p)*(camY)*scale*0.15? Hmm. Simpler approach: mountains positioned relative to ground line with parallax on vertical: baseScreenY = H/2 + camY*scale*p. At camY=100, scale=H/182: far layer p=0.3 → base at H/2+100*0.3*5.9=H/2+177 → below screen? groundY = H/2+590. Far base at H/2+177, peaks above. Near layer p=0.85 → base near ground. This gives parallax as camera descends. Good.
+
+Mountain height: array of peaks generated per layer, drawn as silhouette: sample screen x 0..W step 8, h = noise(x)*amp*scale*p... amp in meters: far 40m, mid 25m, near 14m. Colors: #0d1016, #12161e, #181d27 with subtle top edge.
+
+Mountain noise: use sum of sines with random phase per layer, function mh(x) deterministic.
+
+Stars twinkle: alpha varies with sin(t*speed+phase).
+
+Earth: offscreen 512px. Draw:
+- glow: radial gradient circle radius 1.35R, rgba(90,150,255,...).
+- sphere: radial gradient offset highlight.
+- continents: clip to circle, draw blobs (random bezier paths) in green/tan with low alpha.
+- clouds: white blobs alpha 0.5.
+- terminator: dark gradient on right side.
+Then draw each frame at screen position with slight parallax: ex = W*0.76 - camX..., ey = H*0.24 + camY*scale*0.02 (drifts down slightly as camera... keep tiny).
+
+Write final code. Be careful with template sizes. Let's write.
+
+HUD engine status: "STANDBY" / "BURNING" / "CUTOFF" / "—".
+
+Time display: T+ 12.34s.
+
+Vertical speed display: |v| m/s downward, or signed. Show "8.00 m/s ↓".
+
+Ignition altitude display: set value.
+
+Altitude indicator: vertical track on right, fill from bottom = current alt, marker line for ignition altitude, small label.
+
+Menu overlay design: center card, title "LAST BURN", tagline "2087 · MARE TRANQUILLITATIS · AUTO-LAND COMPUTER FAILURE", "SELECT IGNITION ALTITUDE" with big number, slider, LAUNCH button. Hint text: "Touchdown at ≤ 2.0 m/s for a certified landing."
+
+Result overlay: banner + stats + retry.
+
+Mobile: menu card scales, hud smaller.
+
+Now code. Write carefully.
+
+```js
+// ---------- setup
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
+addEventListener('resize',resize);resize();
+```
+
+Render with ctx.setTransform(DPR,0,0,DPR,0,0) each frame.
+
+Seeded rand: mulberry32.
+
+Terrain:
+
+```js
+const craters=[...];
+function terrainH(x){
+  let h=Math.sin(x*0.017)*3.2+Math.sin(x*0.043+1.7)*1.6+Math.sin(x*0.007+4)*5.5+Math.sin(x*0.11+2)*0.4;
+  for(const c of craters){
+    const d=Math.abs(x-c.x)/c.r;
+    if(d<1.25){
+      if(d<1) h+= -c.d*(Math.cos(d*Math.PI)*0.5+0.5)*1.0 + ... 
+    }
+  }
+}
+```
+Simpler crater: bowl: h += c.d * (d<1 ? (d*d-1) : 0) *? Bowl: inside depth negative, rim positive near d≈1. Use: h += c.d * (d<1 ? (d*d - 1) : 0) * 0.8 + rim: c.d*0.35*Math.exp(-((d-1)*4)^2). Good enough.
+
+Pad flatten: f = smoothstep(13, 34, |x|); h*=f.
+
+Rocks: pre-gen 60 rocks {x, s, seed} with |x|>16.
+
+Draw terrain: path from left edge to right edge, step = 1.2m world.
+
+Ghost rendering: sample prevGhost by time:
+
+```js
+function ghostAlt(t){ const g=prevGhost; if(!g||!g.length)return null; ... find point with time>=t; return alt; }
+```
+Ghost stops when its alt reaches 0 → draw lander at 0 with low alpha, or fade out after landing. Fade after ghost's end time.
+
+Recording: every 1/30s push {t:S.t, alt:S.alt} during descent phases (state descent includes engine states).
+
+Lander draw function (in world transform):
+
+```js
+function drawLander(g, opt){ // g: ctx, opt {engine, t, alpha, landed}
+  // origin at ground contact center, y up, units meters
+  g.save(); if(opt.alpha!=null) g.globalAlpha=opt.alpha;
+  // legs
+  g.strokeStyle='#c8ccd4'; g.lineWidth=0.14;
+  leg(-1), leg(1): line from (±0.9, 1.35) to (±2.3, 0.12); foot pad small rect; cross strut.
+  // nozzle
+  trapezoid fill '#5a5f6a' from (-0.5,1.35) to (0.5,1.35) to (0.75,0.85)... 
+```
+Nozzle below body: body bottom y=1.5, nozzle 1.5 to 1.0.
+
+Body: x -1.4..1.4, y 1.5..3.6: gold gradient (#d9a441 → #8a5f1e), facet lines, crinkle texture (few random short lines). Top deck: x -1.0..1.0, y 3.6..4.1 grey. Antenna mast up to 4.9 with dish. Window: circle at (0.45, 2.9) dark with cyan glint. Nav lights: red (-1.45, 2.5), green (1.45, 2.5) blinking with t.
+
+Flame: from (0,1.0) downward: length L=2.2+sin flicker; gradient.
+
+Ghost lander: same draw with alpha 0.14, maybe cyan tint.
+
+Exhaust spawn: while engine && state descent: per frame spawn 3-5 particles at (0 + rand*0.3, 1.0), vy -(6..10) relative... world coords: exhaust moves downward: vy = -(8+rand*6) m/s, vx small, life 0.3-0.6, size. Draw additive circles, color white→orange? Lunar engine flame is bright blue/white. Use white-cyan.
+
+Dust when engine && alt<10: intensity ∝ (1 - alt/10): spawn dust at ground near x ±(2..8), vx outward ±(3..10), vy up 1..4, gravity 1.6, life 2-4s, tan-grey, fade.
+
+Dust draw: soft circles alpha*life.
+
+Sparks: gravity 1.6, bounce on ground (y<0 → vy*=-0.4, vx*=0.7).
+
+Debris: rects with rotation.
+
+Camera shake: sh = shakeAmp; offset dx,dy random each frame * sh px; shakeAmp decays exp.
+
+Flash: after crash, draw radial white at impact point, alpha decays.
+
+Result overlay show: add .show class; hide on retry/launch.
+
+Update HUD each frame.
+
+Audio details:
+
+```js
+function initAudio(){
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  master=AC.createGain(); master.gain.value= muted?0:1; master.connect(AC.destination);
+  // noise buffer
+  const len=AC.sampleRate*2; noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+  fill with rand.
+}
+function blip(f=880,d=0.06,vol=0.15,type='square'){...}
+function engineOn(){
+  if(!AC)return;
+  src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=180;
+  g=AC.createGain(); g.gain.setValueAtTime(0,AC.currentTime); ramp to 0.5 over 0.15;
+  osc=AC.createOscillator(); osc.type='sawtooth'; freq 40; og gain 0.12;
+  connect; start; store engNodes.
+}
+function engineOff(){ ramp to 0 over 0.3, stop after 0.5 }
+function boom(){ noise burst through lowpass 400→60, gain 0.9 decay 1.2; sine 90→28 }
+function chime(){ two sines 523.25, 783.99 staggered, decay }
+```
+
+Cockpit hum during descent: subtle low sine 60Hz gain 0.02? Optional — add faint hum when state descent. Keep simple: skip or add. Add faint hum: oscillator start on launch, stop on touchdown. Nice touch, cheap.
+
+Mute button toggle: muted flag, master.gain.
+
+Init audio on first pointerdown anywhere + on launch.
+
+Now write full file. Also number input: on change clamp 0-100, step 0.1.
+
+Slider and input sync.
+
+Write.
+
+Altitude bar HTML:
+
+```html
+<div id="altbar">
+  <div class="tick" style="bottom:25%">25</div>... maybe just fill + markers
+  <div id="abTrack">
+    <div id="abFill"></div>
+    <div id="abIgn"></div>
+    <div id="abShip"></div>
+  </div>
+  <div id="abLabel">ALT</div>
+</div>
+```
+Position via bottom %.
+
+Result overlay:
+
+```html
+<div id="result" class="overlay">
+ <div class="card">
+  <div id="resBanner">MISSION SUCCESS</div>
+  <div id="resSub">Certified soft landing</div>
+  <div class="stats">
+    <div><span>IGNITION ALT</span><b id="resIgn"></b></div>
+    <div><span>TOUCHDOWN SPEED</span><b id="resSpd"></b></div>
+    <div><span>MISSION TIME</span><b id="resTime"></b></div>
+  </div>
+  <button id="retryBtn">RETRY</button>
+ </div>
+</div>
+```
+
+Menu overlay similar.
+
+OK, write final. Also ensure engine trigger works even when ign above 100? Clamp 0-100. If ign=100 fire at start.
+
+Engine cutoff condition: engine on and v<=0 → cutoff. But if it touches ground same step with v<=2, success. Check order: update v, alt; if alt<=0 → touchdown with v (if v slightly negative? if v<=0 while firing and alt>0 → cutoff, v=0; but if alt<=0 and v<=0 → touchdown speed |v|... use max(0,v)? If v is exactly 0 at ground, speed 0. Use Math.abs? v positive down; if it went negative (rising) at ground... can't rise to ground while firing unless it stopped above. Use vDown = Math.max(0, S.v). Fine.
+
+Edge: cutoff sets v=0, then falls from that altitude: fall distance = alt at stop; impact v = sqrt(2*1.6*alt). For success need alt ≤ 2²/(2*1.6)=1.25m. So stopping altitude must be ≤1.25m. Ignition ~34.29-34.5 window: ign where stop altitude between 0 and 1.25: stop alt = v²/8 - ign... v²=64+3.2(100-ign); stopDist=v²/8; stopAlt = stopDist - ign = 8 - 0.4ign - ign = 8 - 1.4ign. stopAlt ≤1.25 → ign ≥ 4.82?? wait: 8-1.4ign ≤1.25 → ign ≥ 4.82. And stopAlt ≥0 → ign ≤ 5.71. Hmm, but that's when engine cuts off. Recheck: stopDist = v²/(2*4) = v²/8. v² at ign = 64 + 2*1.6*(100-ign) = 64+320-3.2ign = 384-3.2ign. stopDist = 48 - 0.4ign. stopAlt = stopDist - ign = 48 - 1.45ign. Set ≤0: ign ≥ 33.1. Set ≤1.25: ign ≥ 32.24. So success window: ign ∈ [32.24, 33.1] stops near ground (soft), or ign ≥33.1 stops above with drop alt = 1.45ign-48, impact v=sqrt(3.2*stopAlt) ≤2 → stopAlt ≤1.25 → ign ≤33.1. So success window ≈ [32.24, 33.10]. Width ~0.86m. Interesting — 0.1 increments, window contains 32.3..33.1 (9 values). Good difficulty but fair.
+
+Now write code.
+
+Draw order in render():
+
+1. clear black gradient.
+2. stars.
+3. earth.
+4. mountains far, mid, near.
+5. compute scale, camY, shake offset.
+6. ghost trajectory (world).
+7. terrain fill + rocks + pad + scorch.
+8. dust particles (world).
+9. lander + flame.
+10. exhaust particles (additive).
+11. sparks/debris.
+12. flash.
+13. vignette.
+
+Vignette: radial gradient overlay each frame (pre-render? fine per frame).
+
+Camera smoothing: camY += (target-camY)*min(1,dt*3); viewH similar.
+
+Target camY: in menu = 100? Lander at 100, ground off screen bottom; viewH=182, ground just below. OK.
+
+Actually in menu, maybe show lander with slight bob: alt=100+sin*0.5 visual only.
+
+Menu state physics: none; lander drawn at 100.
+
+On launch: state='descent'.
+
+Ghost sampling: only during descent states.
+
+Write HUD update:
+
+```js
+hudAlt.textContent = S.alt.toFixed(2)+' m';
+hudV.textContent = (S.v>=0?'▼ ':'') ... 
+```
+Show "12.34 m/s" with arrow ↓ while descending.
+
+Engine status text and color.
+
+Time: S.t.toFixed(2).
+
+Ignition display: S.ign.toFixed(1).
+
+Alt bar: fill bottom = alt%, ship marker, ign marker.
+
+OK final write. Also add subtle "guidance lights" on pad: 4 posts, amber pulse during descent, green on success.
+
+Crash: hide lander (draw wreck? just debris + scorch). Add scorch mark.
+
+Also add slight camera zoom punch on ignition? Skip.
+
+Compose everything.
+
+Debris draw: rotated rect fill '#b98a2e'/'#6b7280'.
+
+Sparks draw: line from pos to pos - vel*0.03, additive, color #ffd27f.
+
+Flash: world position (0,0), radius grows.
+
+Success pad lights: green glow circles.
+
+Dust color: 'rgba(180,175,165,a)'.
+
+Terrain fill gradient: top #2a2d34 → bottom #14161b. Add highlight line along surface (#3a3e47).
+
+Rocks: grey polygons.
+
+Mountains: generate ridge arrays: for each layer L with seed, function:
+
+```js
+function ridge(x, seed){ return Math.sin(x*0.9+seed)*0.5+Math.sin(x*2.3+seed*2)*0.3+Math.sin(x*5.1+seed*3)*0.2; } // 0..1-ish
+```
+Layer draw: for sx 0..W step 6: wx = sx/scale (screen meters), h = base + amp*(0.5+0.5*ridge(wx*freq+seed)) * scale * p... peaks above base line. base = H/2 + camY*scale*p.
+
+Colors near-black blue.
+
+OK. Write final answer code. Keep organized. Estimate ~700 lines. Let's go.
+
+One more: "engine continues firing until lander touches ground OR downward velocity reaches zero" — handled.
+
+"No artificial clamping" — fine.
+
+Touchdown speed display: S.touchV.toFixed(2).
+
+Result: success if ≤2.0.
+
+Write.
+
+Also handle: launch while result overlay showing → hide.
+
+Menu shows on load. Mute button in topbar.
+
+Mobile CSS: hud compact top-left; altbar right.
+
+Final code:
+
+Write in one pass, careful with syntax.
+
+Ghost draw: if prevGhost && (state descent/landed/crashed): t=S.t; find alt: iterate (points sorted). If t beyond last point, alt=0 and fade out over 2s. Draw lander at wx=-9 with alpha 0.13.
+
+prevGhost points recorded during descent including engine phases.
+
+Record: in physStep, if(S.t - lastGhostT > 0.033) push.
+
+Also record ghost landing point.
+
+OK writing.
+
+Engine flame draw:
+
+```js
+if(engine){
+  const L=2.4+Math.sin(now*47)*0.3+Math.random()*0.3;
+  grad from (0,1.0) to (0,1.0-L): create linear gradient in world.
+  draw outer cone: path (-0.55,1.05)→(0.55,1.05)→(0, 1.0-L)
+  inner brighter smaller.
+  glow: radial at (0,1.0).
+}
+```
+
+Lander transform: ctx.translate(W/2 + shakeX, H/2 + (camY)*scale + shakeY)?? Screen y of world y=0: sy0 = H/2 + camY*scale. Then lander at (wx, alt): translate(W/2 + wx*scale + shakeX, H/2 + (camY - alt)*scale + shakeY), scale ctx by scale, flip y (scale(s, -s)). Then draw in meters with y up. Line widths in meters.
+
+Text none inside. Good.
+
+Particles: keep in world coords, draw each with transform or compute screen manually. Compute screen manually: sx = W/2 + p.x*scale + shakeX; sy = H/2 + (camY - p.y)*scale + shakeY; radius p.r*scale.
+
+Terrain path: same manual transform.
+
+Implement worldX→screen inline.
+
+Write it all now.
+
+const state: 'menu','descent','landed','crashed'.
+
+physStep only during 'descent'.
+
+update(dt):
+- if descent: substep.
+- particles update.
+- camera.
+- ghost record.
+- spawn exhaust/dust.
+- result timer → show overlay.
+- HUD.
+
+Render always.
+
+Menu: lander drawn at alt 100 (S.alt=100) with bob: altDraw = 100 + sin(t*0.8)*0.4.
+
+camTarget = S.alt (use altDraw in menu). viewH target = 22 + Math.max(alt,0)*1.6; clamp min 20.
+
+camY smoothing: on launch, snap? camY starts at 100 (from menu). Fine.
+
+Shake: on crash shakeAmp=1.6; each frame shakeX=(rand-0.5)*2*shakeAmp*scale... shakeAmp in px: 14px * decay. Use px directly.
+
+Flash: flashA decays.
+
+Success dust: gentle ring.
+
+OK, code:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>LAST BURN — Lunar Descent 2087</title>
+<style>
+:root{
+ --cy:#8fd8ff; --am:#ffb454; --gr:#69e8a5; --rd:#ff5f6b;
+ --panel:rgba(10,14,20,.72); --line:rgba(143,216,255,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',system-ui,Helvetica,Arial,sans-serif;color:#dfe8f2;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block}
+...
+</style>
+```
+
+HUD panel: left middle.
+
+Write CSS fully in final.
+
+Number formatting: pad.
+
+Now produce final answer. Write JS thoroughly and double-check logic as I go.
+
+Potential pitfalls:
+- ctx transform for lander with negative scale: fine.
+- Terrain path when scale large: step world 1.2m → many points at wide view (180m/1.2=150 points) fine.
+- Mountain ridge function freq in screen meters.
+
+Engine audio: also add slight highpass crackle? Keep with lowpass noise + sub osc.
+
+Cockpit hum: osc 55Hz sine gain 0.015, start on launch, stop on touchdown. Add.
+
+Mute button text: "SOUND ON/OFF" with icon ▮. Use "◼ AUDIO" toggle. Use simple text "AUDIO ◉ / ◌".
+
+Write result sub texts: success: "Certified soft landing — the pad lights answer." fail: "Hull breach at impact. Signal lost."
+
+Include mission time in stats.
+
+Retry retains ign value; menu overlay reappears with same value.
+
+Edge: user sets ign=100 → ignites immediately at launch. Fine.
+
+Write final code now.
+
+For stars: generate 320 with x,y [0,1], r, phase, speed. Draw: sy = (y*H + camY*scale*0.04) % H — wrap. Actually as camY decreases (descent), stars shift slightly down? Parallax: offset = camY*scale*0.03; sy=(y*H - offset) mod H... use ((y*H + off) % H + H)%H.
+
+Twinkle alpha = base*(0.7+0.3*sin(t*speed+phase)).
+
+Earth position: ex=W*0.77, ey=H*0.22 + camY*scale*0.015. R = min(W,H)*0.085.
+
+Pre-render Earth at 512 with R=256.
+
+Earth render:
+```
+g=off ctx 512.
+// atmosphere glow
+radial 200..256+? draw glow circle radius 250: gradient from center: transparent until 0.92, blue at 0.95, fade.
+Simpler: draw glow first: radial gradient (256,256, 240)→(256,256, 300)? canvas 512 so radius max 256. Make offscreen 560. Use size 600, R=230.
+glow: rg(300,300,225, 300,300,295): stops: 0:'rgba(120,170,255,0.35)'... need inner transparent: stops: 0 rgba(...,0.28), 0.78 rgba(...,0.22), 1 transparent. Draw circle r295.
+sphere: rg offset highlight (240,230) r 20 → (300,300) r 230: '#bfe3ff'? base ocean: '#1b4f9c' to deeper '#0a2a5e'. Stops: 0:'#4d8fd6',0.55:'#1d5aa8',1:'#082450'.
+clip circle; continents: seeded blobs: for i in 12: random position within circle, blob path of 6-8 points around radius 20-70, fill 'rgba(96,140,90,0.85)' some tan.
+polar cap: white ellipse top.
+clouds: 14 white blobs alpha 0.35-0.6, elongated.
+terminator: linear gradient left→right? light from left: rg or linear: rgba(2,6,18,0)→(2,6,18,0.75) at right.
+```
+Good.
+
+Continent blob: random walk angles.
+
+Write:
+
+```js
+function blob(g,cx,cy,r,n,irregular){ g.beginPath(); for(i=0..n){a=i/n*2π; rr=r*(0.6+rand()*irregular); x=cx+cos(a)*rr; y=cy+sin(a)*rr*0.8; i?lineTo:moveTo} closePath }
+```
+
+OK.
+
+Time to write the final. Discipline.
+
+HUD ids: hAlt, hVel, hIgn, hEng, hTime.
+
+Alt bar: #abFill (height %), #abShip (bottom %), #abIgn (bottom %).
+
+Menu: #ignRange, #ignNum, #ignVal display, #launchBtn.
+
+Result: #resCard, #resTitle, #resSub, #rIgn, #rSpd, #rTime, #retryBtn.
+
+Overlay show/hide: class 'open' with opacity/pointer-events transition.
+
+Launch flow:
+```
+function launch(){ initAudio(); resume; click(); hide menu; reset sim; state='descent'; engine hum start; }
+```
+resetSim: alt=100, v=8, t=0, engine=false, touchV=0, particles cleared, scorch=null, ghost: prevGhost=curGhost; curGhost=[]; resultShown=false; engineOff audio.
+
+Ignition trigger in step: S.engine=true; engineAudioOn(); small camera shake? Add tiny shake 0.3.
+
+Cutoff: engineAudioOff().
+
+Touchdown: engineAudioOff(); hum stop; if success: chime + dust + padLit=true; else boom + fx + scorch.
+
+resultT accumulates in update when landed/crashed; at 1.8 show overlay (fill values).
+
+Retry: click; state='menu'; alt=100; v=8; t=0; clear particles; hide result; open menu.
+
+Ghost fade: after ghost end time, keep drawing at alt 0 fading over 1.5s.
+
+Ghost draw only if prevGhost exists and state != 'menu'.
+
+Also draw faint ghost path line? Just lander ghost.
+
+Particles arrays: dust[], sparks[], debris[], exhaust[].
+
+Update loop for each with type-specific physics; remove dead.
+
+Dust: p.vy -= 1.6*dt*0.35 (dust falls slower? actually same gravity; but fine dust settles slowly — use 0.9). When p.y<=groundH(p.x)≈0 near pad: settle: y=0, vy=0, vx*=0.9, life decays faster.
+
+Use terrainH for dust beyond ±14; near pad 0. Just use terrainH(p.x).
+
+Sparks bounce at terrainH.
+
+Debris bounce too.
+
+Exhaust: no gravity, just move, shrink, fade.
+
+Render particles: dust soft circle with radial gradient? Use plain circle with globalAlpha, color 'rgb(170,165,155)'. Exhaust additive: 'lighter' with white→transparent gradient circles; cheaper: fillStyle rgba and shadow? Use gradient per particle is heavy but count < 200. Use pre-rendered sprite: small offscreen radial gradient sprite, drawImage scaled with globalAlpha and composite 'lighter'. Make 2 sprites: glow (white-cyan), dust puff (grey).
+
+Sprite creation:
+
+```js
+function makeSprite(size, stops){ off canvas; rg; }
+const glowSpr = makeSprite(64, [[0,'rgba(255,255,255,1)'],[0.3,'rgba(160,220,255,0.6)'],[1,'rgba(120,190,255,0)']]);
+const dustSpr = makeSprite(64, [[0,'rgba(190,185,175,0.8)'],[1,'rgba(190,185,175,0)']]);
+const fireSpr = makeSprite(64, [[0,'rgba(255,240,200,1)'],[0.4,'rgba(255,170,80,0.7)'],[1,'rgba(255,120,40,0)']]);
+```
+
+Sparks: line draw.
+
+Flash: big fireSpr drawImage or radial gradient at impact.
+
+OK writing final answer. Also vignette pre-rendered on resize.
+
+Vignette: offscreen canvas W×H with radial gradient transparent→rgba(0,0,0,0.5). Redraw on resize.
+
+Now write everything.
+
+Mountain draw function:
+
+```js
+function drawMountains(){
+  const layers=[
+    {p:0.22, amp:46, col:'#0c0f15', freq:0.021, seed:3.1},
+    {p:0.45, amp:30, col:'#11151d', freq:0.035, seed:7.7},
+    {p:0.7, amp:17, col:'#161b25', freq:0.06, seed:12.2},
+  ];
+  for(const L of layers){
+    const baseY = H/2 + camY*scale*L.p + shakeY*L.p;
+    ctx.fillStyle=L.col; ctx.beginPath(); ctx.moveTo(-10,H+10);
+    for(let sx=-10;sx<=W+10;sx+=7){
+      const wx=sx/scale;
+      const n=Math.sin(wx*L.freq+L.seed)+0.55*Math.sin(wx*L.freq*2.7+L.seed*2)+0.3*Math.sin(wx*L.freq*6.1+L.seed*3);
+      const hgt=(0.55+0.45*(n/1.85))*L.amp*scale*L.p + 4;
+      ctx.lineTo(sx, baseY - hgt);
+    }
+    ctx.lineTo(W+10,H+10); ctx.closePath(); ctx.fill();
+  }
+}
+```
+baseY at camY=100, scale=H/182≈5.9 (H=1080): far: 540+100*5.9*0.22=540+130=670. Peaks up to amp 46*5.9*0.22≈60px. OK visible. Near: 540+413=953, ground at 1130 (off screen). As camera descends ground approaches, mountains sink relative. Fine.
+
+Subtle edge highlight: stroke top with lighter color? Skip or add thin stroke.
+
+Terrain draw:
+
+```js
+function drawTerrain(){
+  const gy = H/2 + camY*scale + shakeY;
+  const x0 = -W/2/scale - 5, x1 = W/2/scale + 5;
+  gradient from gy-... create linear gradient (0, gy-30*scale?) simpler: fill '#23262d' with path down to H+50; then surface stroke.
+  ctx.beginPath(); ctx.moveTo(sx(x0), gy + (0 - terrainH(x0))*scale ... 
+```
+World y of terrain = terrainH(x) (can be negative in craters). sy = H/2 + (camY - th)*scale + shakeY.
+
+```js
+ctx.beginPath();
+let first=true;
+for(let wx=x0; wx<=x1; wx+=Math.max(0.6, 2/scale)){
+  const th=terrainH(wx);
+  const X=W/2+wx*scale+shakeX, Y=H/2+(camY-th)*scale+shakeY;
+  first?moveTo:lineTo; first=false;
+}
+lineTo(W+20,H+20); lineTo(-20,H+20); close; fill gradient.
+```
+Gradient: create per frame linear (0, gy-2*scale, 0, H): '#2b2f38'→'#101218'. Add stroke on top edge: second path stroke 'rgba(120,130,150,0.25)' lw 1.5.
+
+Pad: slab from x -11..11: rect with top y=0.05? Draw after terrain: quad with world coords: (-11,0.25) to (11,0.25), (11,-0.2), (-11,-0.2)? Pad sits on flat ground y=0. Slab: y from 0 to 0.35. Fill '#3a3f4a', top edge highlight, hazard stripes? Add small edge lights: posts at x=±10.5: light dots.
+
+Guidance lights: 4 at x=-10,-3.5,3.5,10, y=0.4: circles r=0.25m, color amber pulse (descent) or green (landed) with glow sprite.
+
+Scorch: dark ellipse at (0,0.05), rx 4, ry 0.5, alpha.
+
+Rocks: pre-gen {x,s}: draw polygon: 5 points around.
+
+OK. Lander ghost at wx=-9.
+
+Now finalize numbers: lander size ~4.9m tall total. At scale 49 (near ground), 240px tall. Good.
+
+viewH min: at alt 0, viewH=22 → lander 4.9/22 ≈ 22% of screen height. Good.
+
+Write HUD CSS: left panel with rows.
+
+Final: write out. Also add keydown Enter to launch when menu open.
+
+Compose final HTML.
+
+Engine status values: menu: 'STANDBY'; descent engine off: 'COASTING'; engine on: 'BURN'; landed: 'CUTOFF'/'SECURED'; crashed: 'LOST'.
+
+Write code for update:
+
+```js
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt=Math.min(0.05,(now-last)/1000||0); last=now;
+  T+=dt; // global time for visuals
+  if(S.state==='descent'){
+    acc+=dt;
+    const hstep=1/240;
+    while(acc>=hstep){ acc-=hstep; physStep(hstep); if(S.state!=='descent'){acc=0;break;} }
+  }
+  ...
+}
+```
+
+physStep as above with ghost recording.
+
+Spawn particles in update (frame-based):
+
+```js
+if(S.state==='descent' && S.engine){ spawn exhaust n=4; if(S.alt<10) dust intensity }
+```
+
+Particle update function.
+
+Result timer.
+
+HUD.
+
+Render.
+
+Write it. Also camera:
+
+```js
+const altDraw = S.state==='menu' ? 100+Math.sin(T*0.7)*0.5 : S.alt;
+const tvh = 22 + Math.max(altDraw,0)*1.6;
+viewH += (tvh-viewH)*Math.min(1,dt*2.5);
+camY += (altDraw-camY)*Math.min(1,dt*4);
+scale = H/viewH;
+```
+Initialize camY=100, viewH=182.
+
+Shake: shakeA decays: shakeA*=Math.pow(0.05,dt)... use shakeA*=Math.exp(-dt*3.2); shakeX=(Math.random()-0.5)*2*shakeA; shakeY=... shakeA in px, set to 16 on crash, 2 on ignition.
+
+Flash: flashA -= dt*1.6.
+
+Render flash: radial gradient at impact screen pos, radius 30*scale? Use fireSpr drawImage scaled big with alpha flashA.
+
+Success: also small dust and padLit.
+
+OK — write the final file now. Also mobile: touch-action none? Inputs need touch; keep default.
+
+Final check on audio engine nodes cleanup: store eng={src,g,osc,og}; on off: ramp g to 0, osc gain to 0, stop at +0.6.
+
+Hum: hum={osc,g}.
+
+Write.
+
+Also add subtle scanline/grain? Skip.
+
+Title font: letter-spacing wide, weight 200/600 mix.
+
+Produce answer.

@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAST BURN — Lunar Landing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #000; font-family: 'Helvetica Neue', 'Arial', sans-serif; color: #e8eef5; }
+  #wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .ui { position: absolute; pointer-events: none; }
+  .ui.interact { pointer-events: auto; }
+
+  /* TOP BAR */
+  #topbar {
+    top: 0; left: 0; right: 0; height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.78), rgba(0,0,0,0));
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: 0.14em;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  #topbar .brand { font-size: 15px; letter-spacing: 0.28em; font-weight: 300; color: #dfe8f2; }
+  #topbar .brand b { font-weight: 700; color: #ffd36b; }
+  #topbar .meta { display: flex; gap: 18px; align-items: center; color: #9fb4c8; }
+  #topbar .meta .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ad66d; box-shadow: 0 0 8px #4ad66d; display: inline-block; margin-right: 6px; }
+  #muteBtn { pointer-events: auto; cursor: pointer; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #c8d6e2; padding: 6px 12px; border-radius: 4px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+  #muteBtn:hover { background: rgba(255,255,255,0.14); }
+
+  /* INSTRUMENT PANEL */
+  #panel {
+    left: 20px; top: 78px; width: 230px;
+    background: rgba(10, 14, 22, 0.55);
+    border: 1px solid rgba(120, 160, 200, 0.22);
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+  #panel h3 { font-size: 9px; letter-spacing: 0.28em; color: #7d96ad; font-weight: 400; margin-bottom: 12px; text-transform: uppercase; }
+  .readout { margin-bottom: 10px; }
+  .readout .label { font-size: 9px; letter-spacing: 0.18em; color: #7d96ad; text-transform: uppercase; margin-bottom: 2px; }
+  .readout .val { font-size: 18px; font-weight: 300; color: #e8f0f8; font-family: 'Courier New', monospace; letter-spacing: 0.04em; }
+  .readout .val small { font-size: 10px; color: #9fb4c8; }
+  .readout .val.warn { color: #ffb347; }
+  .readout .val.ok { color: #4ad66d; }
+  .readout .val.bad { color: #ff6b6b; }
+
+  /* ALTITUDE INDICATOR */
+  #altInd { margin-top: 8px; height: 120px; position: relative; border-left: 1px solid rgba(120,160,200,0.25); margin-left: 6px; }
+  #altInd .tick { position: absolute; left: 0; width: 10px; height: 1px; background: rgba(120,160,200,0.4); }
+  #altInd .tick.major { width: 16px; background: rgba(120,160,200,0.7); }
+  #altInd .ticklabel { position: absolute; left: 20px; font-size: 8px; color: #7d96ad; transform: translateY(-50%); font-family: 'Courier New', monospace; }
+  #altInd .marker { position: absolute; left: -4px; width: 22px; height: 3px; background: #ffd36b; box-shadow: 0 0 10px #ffd36b; transform: translateY(-50%); border-radius: 2px; }
+  #altInd .ignline { position: absolute; left: 0; width: 18px; height: 1px; background: #ff9d3c; box-shadow: 0 0 6px #ff9d3c; transform: translateY(-50%); }
+  #altInd .ignlabel { position: absolute; left: 22px; font-size: 8px; color: #ff9d3c; transform: translateY(-50%); font-family: 'Courier New', monospace; }
+
+  /* STATUS */
+  #status { margin-top: 14px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+  #status .row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  #status .k { color: #7d96ad; }
+  #status .v { color: #e8f0f8; font-family: 'Courier New', monospace; }
+  #status .v.eng { color: #ff9d3c; }
+  #status .v.cut { color: #7d96ad; }
+
+  /* LAUNCH BUTTON */
+  #launchBtn {
+    margin-top: 16px; width: 100%; padding: 14px 0;
+    background: linear-gradient(180deg, #ffb347, #e08a1e);
+    color: #1a1206; border: none; border-radius: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+    cursor: pointer; pointer-events: auto;
+    box-shadow: 0 4px 18px rgba(255, 160, 60, 0.35);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  #launchBtn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(255, 160, 60, 0.55); }
+  #launchBtn:active { transform: translateY(1px); }
+  #launchBtn:disabled { background: #3a3f48; color: #6b7a88; box-shadow: none; cursor: default; }
+
+  /* IGNITION INPUT */
+  #ignCtrl { margin-top: 16px; }
+  #ignCtrl .label { font-size: 9px; letter-spacing: 0.2em; color: #7d96ad; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  #ignCtrl .label span { color: #ffd36b; }
+  #ignSlider { width: 100%; -webkit-appearance: none; appearance: none; height: 4px; background: rgba(120,160,200,0.35); border-radius: 2px; outline: none; pointer-events: auto; }
+  #ignSlider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 8px #ffd36b; cursor: pointer; }
+  #ignSlider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #ffd36b; border: none; cursor: pointer; }
+  #ignNum { pointer-events: auto; width: 80px; background: rgba(0,0,0,0.4); border: 1px solid rgba(120,160,200,0.3); color: #e8f0f8; font-family: 'Courier New', monospace; font-size: 13px; padding: 5px 8px; border-radius: 4px; text-align: right; }
+  #ignNum:focus { outline: none; border-color: #ffd36b; }
+  #ignCtrl .numrow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  #ignCtrl .numrow small { font-size: 10px; color: #7d96ad; letter-spacing: 0.08em; }
+
+  /* OVERLAY */
+  #overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(0,0,0,0.55), rgba(0,0,0,0.85));
+    opacity: 0; transition: opacity 0.6s ease; pointer-events: none;
+  }
+  #overlay.show { opacity: 1; pointer-events: auto; }
+  #overlay .card {
+    text-align: center; padding: 36px 44px;
+    background: rgba(8, 12, 20, 0.85);
+    border: 1px solid rgba(120, 160, 200, 0.3);
+    border-radius: 14px;
+    box-shadow: 0 16px 60px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    max-width: 480px;
+  }
+  #overlay .title { font-size: 32px; font-weight: 200; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 8px; }
+  #overlay .title.success { color: #4ad66d; text-shadow: 0 0 24px rgba(74, 214, 109, 0.4); }
+  #overlay .title.fail { color: #ff6b6b; text-shadow: 0 0 24px rgba(255, 107, 107, 0.4); }
+  #overlay .sub { font-size: 11px; letter-spacing: 0.22em; color: #9fb4c8; text-transform: uppercase; margin-bottom: 22px; }
+  #overlay .stats { display: flex; gap: 26px; justify-content: center; margin-bottom: 24px; }
+  #overlay .stat .k { font-size: 9px; letter-spacing: 0.2em; color: #7d96ad; text-transform: uppercase; margin-bottom: 4px; }
+  #overlay .stat .v { font-size: 20px; font-family: 'Courier New', monospace; color: #e8f0f8; }
+  #overlay .stat .v small { font-size: 11px; color: #9fb4c8; }
+  #retryBtn {
+    padding: 12px 38px; background: linear-gradient(180deg, #2a3a52, #1a2738);
+    color: #e8f0f8; border: 1px solid rgba(120,160,200,0.4); border-radius: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; cursor: pointer;
+    transition: background 0.15s;
+  }
+  #retryBtn:hover { background: linear-gradient(180deg, #3a4d68, #24344a); }
+
+  /* BOTTOM HINT */
+  #hint { bottom: 16px; left: 0; right: 0; text-align: center; font-size: 10px; letter-spacing: 0.2em; color: rgba(160, 180, 200, 0.55); text-transform: uppercase; }
+
+  @media (max-width: 760px) {
+    #panel { width: 190px; padding: 12px; }
+    #topbar { padding: 0 14px; font-size: 9px; }
+    #topbar .brand { font-size: 13px; }
+    #topbar .meta { gap: 10px; }
+    #overlay .card { padding: 24px 20px; }
+    #overlay .title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+
+  <div id="topbar" class="ui">
+    <div class="brand">LAST <b>BURN</b> · 2087</div>
+    <div class="meta">
+      <span><span class="dot"></span>LUNAR DESCENT</span>
+      <span id="muteBtn">SOUND: ON</span>
+    </div>
+  </div>
+
+  <div id="panel" class="ui">
+    <h3>FLIGHT TELEMETRY</h3>
+    <div class="readout">
+      <div class="label">ALTITUDE</div>
+      <div class="val" id="altVal">100.00 <small>m</small></div>
+    </div>
+    <div class="readout">
+      <div class="label">VERTICAL SPEED</div>
+      <div class="val" id="vsVal">-8.00 <small>m/s</small></div>
+    </div>
+    <div class="readout">
+      <div class="label">IGNITION ALTITUDE</div>
+      <div class="val" id="ignVal">20.0 <small>m</small></div>
+    </div>
+    <div class="readout">
+      <div class="label">ENGINE</div>
+      <div class="val" id="engVal">STANDBY</div>
+    </div>
+    <div class="readout">
+      <div class="label">MISSION TIME</div>
+      <div class="val" id="timeVal">0.00 <small>s</small></div>
+    </div>
+
+    <div id="altInd">
+      <div class="tick" style="top:0%"></div>
+      <div class="tick major" style="top:0%"></div>
+      <div class="ticklabel" style="top:0%">100</div>
+      <div class="tick" style="top:25%"></div>
+      <div class="ticklabel" style="top:25%">75</div>
+      <div class="tick major" style="top:50%"></div>
+      <div class="ticklabel" style="top:50%">50</div>
+      <div class="tick" style="top:75%"></div>
+      <div class="ticklabel" style="top:75%">25</div>
+      <div class="tick major" style="top:100%"></div>
+      <div class="ticklabel" style="top:100%">0</div>
+      <div class="ignline" id="ignLine"></div>
+      <div class="ignlabel" id="ignLabel"></div>
+      <div class="marker" id="altMarker" style="top:0%"></div>
+    </div>
+
+    <div id="status">
+      <div class="row"><span class="k">STATUS</span><span class="v" id="statusVal">READY</span></div>
+    </div>
+
+    <div id="ignCtrl">
+      <div class="label">IGNITION ALTITUDE <span id="ignDisplay">20.0 m</span></div>
+      <input type="range" id="ignSlider" min="0" max="100" step="0.1" value="20.0">
+      <div class="numrow">
+        <input type="number" id="ignNum" min="0" max="100" step="0.1" value="20.0">
+        <small>metres</small>
+      </div>
+    </div>
+
+    <button id="launchBtn">LAUNCH</button>
+  </div>
+
+  <div id="overlay">
+    <div class="card">
+      <div class="title" id="ovTitle">MISSION SUCCESS</div>
+      <div class="sub" id="ovSub">TOUCHDOWN CONFIRMED</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="k">IGNITION ALTITUDE</div>
+          <div class="v" id="ovIgn">20.00 <small>m</small></div>
+        </div>
+        <div class="stat">
+          <div class="k">TOUCHDOWN SPEED</div>
+          <div class="v" id="ovTouch">0.00 <small>m/s</small></div>
+        </div>
+      </div>
+      <button id="retryBtn">RETRY</button>
+    </div>
+  </div>
+
+  <div id="hint" class="ui">ONE DECISION · ONE BURN · LUNAR SURFACE</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     CONSTANTS
+  ============================================================ */
+  const START_ALT = 100.0;        // metres
+  const START_VEL = -8.0;         // m/s downward
+  const GRAV = 1.6;               // m/s^2 downward
+  const NET_ACC = 4.0;            // m/s^2 upward net when engine firing
+  const SUCCESS_SPEED = 2.0;      // m/s touchdown threshold
+  const PIX_PER_M = 4.0;          // base scale (will be adjusted by camera)
+
+  /* ============================================================
+     CANVAS SETUP
+  ============================================================ */
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* ============================================================
+     AUDIO ENGINE
+  ============================================================ */
+  let audioCtx = null;
+  let audioReady = false;
+  let muted = false;
+  let masterGain = null;
+  let engineGain = null;
+  let engineOsc = null;
+  let engineNoise = null;
+  let engineNoiseGain = null;
+
+  function initAudio(){
+    if(audioReady) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.85;
+      masterGain.connect(audioCtx.destination);
+      audioReady = true;
+    } catch(e){ audioReady = false; }
+  }
+
+  function ensureAudio(){
+    if(!audioReady) initAudio();
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type, vol, when){
+    if(!audioReady || muted) return;
+    const t = audioCtx.currentTime + (when || 0);
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol || 0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  function playClick(){
+    ensureAudio();
+    if(!audioReady || muted) return;
+    playTone(880, 0.06, 'square', 0.04);
+    playTone(1320, 0.04, 'sine', 0.03, 0.02);
+  }
+
+  function playIgnition(){
+    ensureAudio();
+    if(!audioReady || muted) return;
+    // Rumble
+    const t = audioCtx.currentTime;
+    const noise = audioCtx.createBufferSource();
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.8, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+    noise.buffer = buf;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+    const filt = audioCtx.createBiquadFilter();
+    filt.type = 'lowpass'; filt.frequency.value = 400;
+    noise.connect(filt); filt.connect(g); g.connect(masterGain);
+    noise.start(t); noise.stop(t + 0.8);
+    playTone(120, 0.4, 'sine', 0.12);
+  }
+
+  function playImpact(){
+    ensureAudio();
+    if(!audioReady || muted) return;
+    const t = audioCtx.currentTime;
+    const noise = audioCtx.createBufferSource();
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.6, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+    noise.buffer = buf;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.4, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    const filt = audioCtx.createBiquadFilter();
+    filt.type = 'lowpass'; filt.frequency.value = 250;
+    noise.connect(filt); filt.connect(g); g.connect(masterGain);
+    noise.start(t); noise.stop(t + 0.6);
+    playTone(60, 0.5, 'sine', 0.2);
+  }
+
+  function playSuccessTone(){
+    ensureAudio();
+    if(!audioReady || muted) return;
+    playTone(523.25, 0.18, 'sine', 0.12);
+    playTone(659.25, 0.18, 'sine', 0.1, 0.14);
+    playTone(783.99, 0.35, 'sine', 0.12, 0.28);
+  }
+
+  function playFailTone(){
+    ensureAudio();
+    if(!audioReady || muted) return;
+    playTone(220, 0.25, 'sine', 0.12);
+    playTone(165, 0.25, 'sine', 0.1, 0.18);
+    playTone(110, 0.5, 'sine', 0.12, 0.36);
+  }
+
+  function startEngineLoop(){
+    ensureAudio();
+    if(!audioReady || muted || engineOsc) return;
+    engineOsc = audioCtx.createOscillator();
+    engineGain = audioCtx.createGain();
+    engineOsc.type = 'sine';
+    engineOsc.frequency.value = 55;
+    engineGain.gain.setValueAtTime(0.0, audioCtx.currentTime);
+    engineGain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.3);
+    engineOsc.connect(engineGain); engineGain.connect(masterGain);
+    engineOsc.start();
+  }
+
+  function stopEngineLoop(){
+    if(engineOsc && audioCtx){
+      try {
+        engineGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2);
+        engineOsc.stop(audioCtx.currentTime + 0.25);
+      } catch(e){}
+      engineOsc = null; engineGain = null;
+    }
+  }
+
+  /* ============================================================
+     SIM STATE
+  ============================================================ */
+  const sim = {
+    alt: START_ALT,
+    vel: START_VEL,
+    time: 0,
+    ignitionAlt: 20.0,
+    engineFiring: false,
+    engineCut: false,
+    landed: false,
+    crashed: false,
+    outcome: null,       // 'success' | 'fail'
+    touchdownSpeed: 0,
+    running: false,
+    finished: false,
+    ignitionTime: 0,
+    phase: 'ready',      // ready | descend | engine | post
+    prevAttempt: null,   // ghost
+    ghostPath: [],
+    shake: 0,
+    shakeDecay: 0,
+    dust: [],
+    debris: [],
+    sparks: [],
+    explosion: [],
+    padGlow: 0,
+    engineFlame: 0,
+    flameSeed: 0,
+    lastImpactX: 0,
+    lastImpactY: 0,
+    impactTime: 0,
+    settleTimer: 0,
+    successTonePlayed: false,
+    failTonePlayed: false,
+  };
+
+  /* ============================================================
+     CAMERA
+  ============================================================ */
+  const cam = {
+    x: 0, y: 0,          // world offset (metres) -> screen
+    zoom: 1,
+    targetZoom: 1,
+    baseScale: 1,
+    shakeX: 0, shakeY: 0,
+    zoomLerp: 0.0,
+  };
+
+  /* ============================================================
+     WORLD / TERRAIN GENERATION
+  ============================================================ */
+  // We generate a deterministic terrain profile across a wide band.
+  // The landing pad sits at world x = 0, altitude 0 (ground level).
+  // The lander descends vertically at world x = 0.
+
+  const WORLD_W = 2200; // metres wide
+  const GROUND_Y = 0;   // metres (altitude 0 = pad surface)
+  const PAD_HALF = 18;  // metres half-width of pad
+
+  // Deterministic pseudo-random
+  function hash(n){ let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function rand(n){ return hash(n); }
+  function smoothNoise(x, seed){
+    const i = Math.floor(x), f = x - i;
+    const u = f*f*(3-2*f);
+    return rand(i + seed*13.7)*(1-u) + rand(i+1 + seed*13.7)*u;
+  }
+  function fbm(x, seed, oct){
+    let v = 0, amp = 0.5, freq = 1, tot = 0;
+    for(let i=0;i<oct;i++){ v += amp * smoothNoise(x*freq, seed+i*7.3); tot += amp; amp*=0.5; freq*=2.1; }
+    return v / tot;
+  }
+
+  // Terrain height (metres) at world x. Returns altitude above ground.
+  function terrainHeight(x){
+    // Flat pad region around x in [-PAD_HALF, PAD_HALF] plus a small margin
+    const padEdge = PAD_HALF + 6;
+    if(Math.abs(x) < padEdge){
+      // Flat pad, slight lip
+      return 0;
+    }
+    const d = Math.abs(x) - padEdge;
+    // Rolling lunar hills
+    const hills = fbm(x * 0.012, 3.1, 4) * 26 + 8;
+    // Craters / bumps
+    const bumps = (fbm(x * 0.045, 9.7, 3) - 0.5) * 12;
+    // Rise away from pad
+    const rise = Math.min(d * 0.12, 22);
+    return Math.max(0, hills + bumps + rise);
+  }
+
+  // Precompute terrain sample points for rendering
+  let terrainPts = null;
+  function buildTerrain(){
+    terrainPts = [];
+    const step = 3.0; // metres
+    for(let x = -WORLD_W/2; x <= WORLD_W/2; x += step){
+      terrainPts.push({ x: x, h: terrainHeight(x) });
+    }
+  }
+  buildTerrain();
+
+  /* ============================================================
+     STAR FIELD
+  ============================================================ */
+  const stars = [];
+  (function buildStars(){
+    for(let i=0;i<420;i++){
+      const x = Math.random();
+      const y = Math.random();
+      const r = Math.random();
+      const size = 0.4 + r * 1.4;
+      const bright = 0.25 + Math.random() * 0.75;
+      const twinkle = Math.random() * Math.PI * 2;
+      stars.push({ x, y, size, bright, twinkle, speed: 0.4 + Math.random()*0.8 });
+    }
+  })();
+
+  /* ============================================================
+     EARTH RENDERING (procedural)
+  ============================================================ */
+  // Earth drawn as a large disc in the sky with oceans, continents, clouds, glow.
+  // We'll draw it with layered radial gradients + noise patches.
+
+  function drawEarth(ctx, cx, cy, radius, time){
+    // Atmosphere glow
+    ctx.save();
+    const glow = ctx.createRadialGradient(cx, cy, radius*0.85, cx, cy, radius*1.55);
+    glow.addColorStop(0, 'rgba(120, 180, 255, 0.45)');
+    glow.addColorStop(0.4, 'rgba(60, 130, 220, 0.25)');
+    glow.addColorStop(1, 'rgba(20, 60, 140, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, radius*1.55, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // Base ocean sphere
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI*2); ctx.clip();
+
+    // Ocean gradient (deep blue to lighter blue)
+    const ocean = ctx.createRadialGradient(cx - radius*0.3, cy - radius*0.3, radius*0.1, cx, cy, radius*1.2);
+    ocean.addColorStop(0, '#3b82d6');
+    ocean.addColorStop(0.35, '#1e5bb8');
+    ocean.addColorStop(0.7, '#0d3d8a');
+    ocean.addColorStop(1, '#052a60');
+    ctx.fillStyle = ocean;
+    ctx.fillRect(cx-radius, cy-radius, radius*2, radius*2);
+
+    // Continents: procedural blotches using noise
+    // We'll draw several soft elliptical patches with green/brown tones.
+    const continents = [
+      { x: -0.42, y: -0.18, rx: 0.34, ry: 0.22, rot: 0.4, hue: 'rgba(90, 130, 60, 0.85)' },
+      { x: -0.30, y: 0.10, rx: 0.22, ry: 0.16, rot: -0.2, hue: 'rgba(110, 150, 70, 0.8)' },
+      { x: 0.22, y: -0.30, rx: 0.26, ry: 0.18, rot: 0.6, hue: 'rgba(80, 120, 55, 0.85)' },
+      { x: 0.45, y: 0.22, rx: 0.20, ry: 0.14, rot: -0.4, hue: 'rgba(120, 160, 80, 0.75)' },
+      { x: -0.10, y: 0.42, rx: 0.16, ry: 0.12, rot: 0.3, hue: 'rgba(95, 135, 65, 0.8)' },
+      { x: 0.55, y: -0.05, rx: 0.14, ry: 0.10, rot: 0.2, hue: 'rgba(100, 140, 70, 0.7)' },
+    ];
+    continents.forEach((c, idx) => {
+      ctx.save();
+      ctx.translate(cx + c.x*radius, cy + c.y*radius);
+      ctx.rotate(c.rot + Math.sin(time*0.02 + idx)*0.05);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c.rx*radius, c.ry*radius, 0, 0, Math.PI*2);
+      ctx.fillStyle = c.hue;
+      ctx.fill();
+      // Add texture: small islands
+      for(let k=0;k<6;k++){
+        const ox = (Math.random()-0.5)*c.rx*radius*1.4;
+        const oy = (Math.random()-0.5)*c.ry*radius*1.4;
+        ctx.beginPath();
+        ctx.ellipse(ox, oy, radius*0.025, radius*0.018, Math.random()*Math.PI, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(70, 100, 45, 0.6)';
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Clouds: soft white swirls (animated slowly)
+    ctx.save();
+    for(let i=0;i<7;i++){
+      const ang = time*0.08 + i*1.7;
+      const cx2 = cx + Math.sin(ang*0.7 + i*1.3)*radius*0.55;
+      const cy2 = cy + Math.cos(ang*0.5 + i*2.1)*radius*0.45;
+      const cr = radius * (0.12 + 0.06*Math.sin(ang*2.0 + i));
+      const cloud = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, cr);
+      cloud.addColorStop(0, 'rgba(255,255,255,0.55)');
+      cloud.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+      cloud.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = cloud;
+      ctx.beginPath(); ctx.arc(cx2, cy2, cr, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Terminator shadow (night side)
+    ctx.save();
+    const term = ctx.createLinearGradient(cx - radius, cy - radius*0.4, cx + radius*0.4, cy + radius);
+    term.addColorStop(0, 'rgba(0,0,20,0.0)');
+    term.addColorStop(0.65, 'rgba(0,0,20,0.0)');
+    term.addColorStop(0.85, 'rgba(0,0,20,0.55)');
+    term.addColorStop(1, 'rgba(0,0,20,0.85)');
+    ctx.fillStyle = term;
+    ctx.fillRect(cx-radius, cy-radius, radius*2, radius*2);
+    ctx.restore();
+
+    // Specular highlight
+    ctx.save();
+    const spec = ctx.createRadialGradient(cx - radius*0.35, cy - radius*0.35, 0, cx - radius*0.35, cy - radius*0.35, radius*0.6);
+    spec.addColorStop(0, 'rgba(255,255,255,0.18)');
+    spec.addColorStop(0.4, 'rgba(255,255,255,0.06)');
+    spec.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = spec;
+    ctx.fillRect(cx-radius, cy-radius, radius*2, radius*2);
+    ctx.restore();
+
+    // Rim light
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(160, 200, 255, 0.35)';
+    ctx.lineWidth = radius*0.02;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  /* ============================================================
+     MOON SURFACE / MOUNTAINS / CRATERS
+  ============================================================ */
+  // We draw layered mountains behind the pad and foreground rocks.
+  // Since the camera is side view, we draw terrain as a silhouette profile.
+
+  function drawTerrain(ctx, camX, camY, scale, time){
+    // Draw distant mountain layer (far background)
+    // We draw a silhouette using terrainPts but with a vertical offset for depth.
+    ctx.save();
+
+    // FAR MOUNTAINS (parallax, darker, hazy)
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    const farOffsetY = 0; // world metres
+    ctx.beginPath();
+    ctx.moveTo(-WORLD_W/2, 0);
+    for(let i=0;i<terrainPts.length;i++){
+      const p = terrainPts[i];
+      // far mountains are slightly taller and shifted
+      const h = p.h * 1.8 + 20 + fbm(p.x*0.02, 21.3, 3)*18;
+      ctx.lineTo(p.x, -h);
+    }
+    ctx.lineTo(WORLD_W/2, 0);
+    ctx.closePath();
+    const farGrad = ctx.createLinearGradient(0, -80, 0, 0);
+    farGrad.addColorStop(0, 'rgba(45, 55, 80, 0.85)');
+    farGrad.addColorStop(0.6, 'rgba(28, 34, 55, 0.9)');
+    farGrad.addColorStop(1, 'rgba(14, 18, 32, 0.95)');
+    ctx.fillStyle = farGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // MID MOUNTAINS
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-WORLD_W/2, 0);
+    for(let i=0;i<terrainPts.length;i++){
+      const p = terrainPts[i];
+      const h = p.h * 1.25 + 10 + fbm(p.x*0.03, 17.1, 3)*10;
+      ctx.lineTo(p.x, -h);
+    }
+    ctx.lineTo(WORLD_W/2, 0);
+    ctx.closePath();
+    const midGrad = ctx.createLinearGradient(0, -60, 0, 0);
+    midGrad.addColorStop(0, 'rgba(60, 70, 95, 0.85)');
+    midGrad.addColorStop(0.5, 'rgba(38, 44, 65, 0.95)');
+    midGrad.addColorStop(1, 'rgba(20, 24, 38, 1)');
+    ctx.fillStyle = midGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // NEAR TERRAIN (actual ground)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-WORLD_W/2, 0);
+    for(let i=0;i<terrainPts.length;i++){
+      const p = terrainPts[i];
+      ctx.lineTo(p.x, -p.h);
+    }
+    ctx.lineTo(WORLD_W/2, 0);
+    ctx.closePath();
+    const nearGrad = ctx.createLinearGradient(0, -40, 0, 0);
+    nearGrad.addColorStop(0, 'rgba(95, 100, 115, 1)');
+    nearGrad.addColorStop(0.3, 'rgba(60, 65, 80, 1)');
+    nearGrad.addColorStop(1, 'rgba(25, 28, 38, 1)');
+    ctx.fillStyle = nearGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // CRATERS on terrain (decorative)
+    ctx.save();
+    const craterPositions = [-380, -260, -140, 140, 280, 420, -520, 520];
+    craterPositions.forEach((cx, idx) => {
+      const h = terrainHeight(cx);
+      // Only draw if near visible area
+      const r = 8 + (idx%3)*4;
+      ctx.beginPath();
+      ctx.ellipse(cx, -h + 1.2, r, r*0.35, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(30, 34, 48, 0.7)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, -h + 1.2, r*0.85, r*0.28, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(80, 85, 100, 0.55)';
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // LANDING PAD
+    drawLandingPad(ctx, time);
+
+    ctx.restore();
+  }
+
+  function drawLandingPad(ctx, time){
+    // Pad is a flat circular/rectangular platform at world x=0, altitude 0.
+    // In side view, we see it as a horizontal strip with illuminated guidance lights.
+    const padW = PAD_HALF * 2;
+    const padThickness = 2.2;
+
+    // Base plate
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-padW/2, -padThickness, padW, padThickness, 1.2);
+    ctx.fillStyle = '#2a2f3d';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(140, 170, 200, 0.35)';
+    ctx.lineWidth = 0.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Top surface highlight
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-padW/2, -padThickness - 0.4, padW, 0.8, 0.4);
+    ctx.fillStyle = 'rgba(180, 200, 220, 0.25)';
+    ctx.fill();
+    ctx.restore();
+
+    // Guidance lights along the pad (blinking)
+    const blink = 0.55 + 0.45 * Math.sin(time * 3.2);
+    const lightPositions = [-padW/2 + 2, -padW/2 + 6, -padW/2 + 10, padW/2 - 10, padW/2 - 6, padW/2 - 2];
+    lightPositions.forEach((lx, i) => {
+      const on = (Math.sin(time*3.2 + i*0.9) > -0.2) ? 1 : 0.25;
+      ctx.save();
+      ctx.globalAlpha = on;
+      ctx.beginPath();
+      ctx.arc(lx, -padThickness - 0.4, 0.9, 0, Math.PI*2);
+      ctx.fillStyle = i%2 === 0 ? '#ffd36b' : '#ff9d3c';
+      ctx.shadowColor = i%2 === 0 ? '#ffd36b' : '#ff9d3c';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Center beacon
+    ctx.save();
+    ctx.globalAlpha = 0.7 + 0.3*Math.sin(time*2.1);
+    ctx.beginPath();
+    ctx.arc(0, -padThickness - 0.6, 0.8, 0, Math.PI*2);
+    ctx.fillStyle = '#7bdfff';
+    ctx.shadowColor = '#7bdfff';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.restore();
+
+    // Pad glow (illuminated when landed)
+    if(sim.padGlow > 0.001){
+      ctx.save();
+      ctx.globalAlpha = sim.padGlow * 0.6;
+      const glow = ctx.createRadialGradient(0, -padThickness, 0, 0, -padThickness, padW*0.8);
+      glow.addColorStop(0, 'rgba(120, 200, 255, 0.55)');
+      glow.addColorStop(0.5, 'rgba(80, 160, 220, 0.2)');
+      glow.addColorStop(1, 'rgba(60, 120, 180, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.ellipse(0, -padThickness, padW*0.8, 4, 0, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Pad markings (stripes)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 211, 107, 0.35)';
+    ctx.lineWidth = 0.35;
+    for(let x = -padW/2 + 3; x < padW/2 - 3; x += 4){
+      ctx.beginPath();
+      ctx.moveTo(x, -padThickness + 0.3);
+      ctx.lineTo(x + 1.2, -padThickness - 0.9);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================
+     LANDER DRAWING
+  ============================================================ */
+  // Lander drawn in world coordinates at (0, -alt) with a detailed gold-foil body.
+  // We'll draw it centered at (0,0) in local space, scaled to metres.
+
+  function drawLander(ctx, alt, vel, time, firing, cut, landed){
+    // Lander dimensions in metres
+    const bodyW = 4.2;
+    const bodyH = 3.4;
+    const legSpan = 2.4;
+    const legLen = 2.6;
+
+    const y = -alt; // world y (negative altitude above ground)
+
+    ctx.save();
+    ctx.translate(0, y);
+
+    // Subtle floating bob when landed
+    if(landed){
+      ctx.translate(0, 0.0);
+    }
+
+    // --- LEGS ---
+    // Four legs (drawn as two pairs, slight perspective)
+    const legBaseY = bodyH * 0.5;
+    const legAngle = 0.55;
+    const legX = legSpan;
+
+    // Back legs (darker)
+    ctx.save();
+    ctx.globalAlpha = 0.65;
+    drawLeg(ctx, -legX*0.85, legBaseY, legX*0.85 - legX*0.1, legBaseY + legLen*0.85, legAngle*0.8, '#3a3f4a');
+    drawLeg(ctx, legX*0.85, legBaseY, legX*0.85 + legX*0.1, legBaseY + legLen*0.85, -legAngle*0.8, '#3a3f4a');
+    ctx.restore();
+
+    // Front legs
+    drawLeg(ctx, -legX, legBaseY, -legX - 0.9, legBaseY + legLen, legAngle, '#c8a24a');
+    drawLeg(ctx, legX, legBaseY, legX + 0.9, legBaseY + legLen, -legAngle, '#c8a24a');
+
+    // Foot pads
+    ctx.save();
+    ctx.fillStyle = '#8b7a3a';
+    ctx.beginPath(); ctx.ellipse(-legX - 0.9, legBaseY + legLen, 0.55, 0.18, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(legX + 0.9, legBaseY + legLen, 0.55, 0.18, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#5a4a20';
+    ctx.beginPath(); ctx.ellipse(-legX*0.85 - legX*0.1, legBaseY + legLen*0.85, 0.4, 0.12, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(legX*0.85 + legX*0.1, legBaseY + legLen*0.85, 0.4, 0.12, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // --- ENGINE BELL (bottom) ---
+    ctx.save();
+    // Engine nozzle
+    ctx.beginPath();
+    ctx.moveTo(-1.1, bodyH*0.5);
+    ctx.lineTo(-0.85, bodyH*0.5 + 1.3);
+    ctx.lineTo(0.85, bodyH*0.5 + 1.3);
+    ctx.lineTo(1.1, bodyH*0.5);
+    ctx.closePath();
+    ctx.fillStyle = '#2a2d36';
+    ctx.fill();
+    ctx.strokeStyle = '#6a6f7a';
+    ctx.lineWidth = 0.12;
+    ctx.stroke();
+
+    // Nozzle rim
+    ctx.beginPath();
+    ctx.ellipse(0, bodyH*0.5 + 1.3, 0.85, 0.18, 0, 0, Math.PI*2);
+    ctx.fillStyle = '#1a1d24';
+    ctx.fill();
+    ctx.strokeStyle = '#555a65';
+    ctx.lineWidth = 0.08;
+    ctx.stroke();
+    ctx.restore();
+
+    // --- ENGINE FLAME (animated) ---
+    if(firing){
+      drawEngineFlame(ctx, bodyH*0.5 + 1.3, time);
+    }
+
+    // --- MAIN BODY (gold foil) ---
+    ctx.save();
+    // Octagonal-ish body with gold foil texture
+    const bw = bodyW * 0.5;
+    const bh = bodyH * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(-bw, -bh + 0.4);
+    ctx.lineTo(-bw + 0.4, -bh);
+    ctx.lineTo(bw - 0.4, -bh);
+    ctx.lineTo(bw, -bh + 0.4);
+    ctx.lineTo(bw, bh - 0.3);
+    ctx.lineTo(bw - 0.4, bh);
+    ctx.lineTo(-bw + 0.4, bh);
+    ctx.lineTo(-bw, bh - 0.3);
+    ctx.closePath();
+
+    // Gold foil gradient
+    const gold = ctx.createLinearGradient(-bw, -bh, bw, bh);
+    gold.addColorStop(0, '#f5d76e');
+    gold.addColorStop(0.25, '#e8c24a');
+    gold.addColorStop(0.5, '#c99b2e');
+    gold.addColorStop(0.75, '#a67c1a');
+    gold.addColorStop(1, '#6b4f0e');
+    ctx.fillStyle = gold;
+    ctx.fill();
+
+    // Foil wrinkle lines (subtle)
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = '#fff3c0';
+    ctx.lineWidth = 0.04;
+    for(let i=0;i<7;i++){
+      const fx = -bw + 0.2 + (i/6)*(bw*2 - 0.4);
+      ctx.beginPath();
+      ctx.moveTo(fx, -bh + 0.5);
+      ctx.lineTo(fx + (i%2? 0.4 : -0.3), bh - 0.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Panel seams
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80, 60, 10, 0.55)';
+    ctx.lineWidth = 0.08;
+    ctx.beginPath();
+    ctx.moveTo(-bw, -bh*0.2);
+    ctx.lineTo(bw, -bh*0.2);
+    ctx.moveTo(-bw*0.4, -bh);
+    ctx.lineTo(-bw*0.4, bh);
+    ctx.moveTo(bw*0.4, -bh);
+    ctx.lineTo(bw*0.4, bh);
+    ctx.stroke();
+    ctx.restore();
+
+    // Body outline
+    ctx.strokeStyle = 'rgba(60, 45, 10, 0.7)';
+    ctx.lineWidth = 0.12;
+    ctx.stroke();
+    ctx.restore();
+
+    // --- WINDOWS / COCKPIT ---
+    ctx.save();
+    // Two small round windows near top
+    const winY = -bh + 0.95;
+    [-0.85, 0.85].forEach((wx, i) => {
+      ctx.beginPath();
+      ctx.arc(wx, winY, 0.42, 0, Math.PI*2);
+      ctx.fillStyle = '#0a1a2a';
+      ctx.fill();
+      ctx.strokeStyle = '#d4b24a';
+      ctx.lineWidth = 0.16;
+      ctx.stroke();
+      // window reflection
+      ctx.beginPath();
+      ctx.arc(wx - 0.12, winY - 0.12, 0.14, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(150, 220, 255, 0.65)';
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // --- ANTENNAE ---
+    ctx.save();
+    ctx.strokeStyle = '#c8d6e2';
+    ctx.lineWidth = 0.08;
+    // top antenna
+    ctx.beginPath();
+    ctx.moveTo(0.2, -bh);
+    ctx.lineTo(0.2, -bh - 1.6);
+    ctx.stroke();
+    // dish
+    ctx.beginPath();
+    ctx.ellipse(0.2, -bh - 1.6, 0.45, 0.18, 0, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(200, 220, 240, 0.8)';
+    ctx.fill();
+    // side antenna
+    ctx.beginPath();
+    ctx.moveTo(-bw, -bh*0.6);
+    ctx.lineTo(-bw - 0.9, -bh*0.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bw, -bh*0.6);
+    ctx.lineTo(bw + 0.9, -bh*0.6);
+    ctx.stroke();
+    ctx.restore();
+
+    // --- NAVIGATION LIGHTS ---
+    ctx.save();
+    const navBlink = 0.5 + 0.5*Math.sin(time*4.0);
+    // red port
+    ctx.beginPath(); ctx.arc(-bw - 0.25, -bh*0.15, 0.16, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255, 80, 80, ${0.4 + navBlink*0.6})`;
+    ctx.shadowColor = '#ff5050'; ctx.shadowBlur = 6;
+    ctx.fill();
+    // green starboard
+    ctx.beginPath(); ctx.arc(bw + 0.25, -bh*0.15, 0.16, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(80, 255, 120, ${0.4 + navBlink*0.6})`;
+    ctx.shadowColor = '#50ff70'; ctx.shadowBlur = 6;
+    ctx.fill();
+    ctx.restore();
+
+    // --- MECHANICAL DETAILS (small struts, bolts) ---
+    ctx.save();
+    ctx.fillStyle = '#3a3f4a';
+    // struts from body to legs
+    ctx.beginPath(); ctx.moveTo(-bw*0.85, bh*0.6); ctx.lineTo(-legX + 0.2, legBaseY); ctx.lineTo(-legX + 0.2, legBaseY + 0.25); ctx.lineTo(-bw*0.85, bh*0.6 + 0.25); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bw*0.85, bh*0.6); ctx.lineTo(legX - 0.2, legBaseY); ctx.lineTo(legX - 0.2, legBaseY + 0.25); ctx.lineTo(bw*0.85, bh*0.6 + 0.25); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // --- TOP HATCH ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-0.9, -bh - 0.4, 1.8, 0.55, 0.2);
+    ctx.fillStyle = '#4a4f5a';
+    ctx.fill();
+    ctx.strokeStyle = '#8a8f9a';
+    ctx.lineWidth = 0.08;
+    ctx.stroke();
+    ctx.restore();
+
+    // --- ENGINE BELL (again, in front) ---
+    // already drawn above
+
+    ctx.restore();
+
+    // --- ENGINE FLAME helper ---
+    function drawEngineFlame(ctx, nozzleY, t){
+      const flick = 0.85 + 0.15*Math.sin(t*22) + 0.08*Math.sin(t*37);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      // Outer flame
+      const flameH = 3.6 * flick;
+      const flameW = 1.15 * flick;
+      const grad = ctx.createLinearGradient(0, nozzleY, 0, nozzleY + flameH);
+      grad.addColorStop(0, 'rgba(255, 245, 220, 0.95)');
+      grad.addColorStop(0.18, 'rgba(255, 180, 60, 0.85)');
+      grad.addColorStop(0.4, 'rgba(255, 120, 20, 0.6)');
+      grad.addColorStop(0.7, 'rgba(255, 60, 10, 0.25)');
+      grad.addColorStop(1, 'rgba(255, 40, 0, 0)');
+      ctx.beginPath();
+      ctx.moveTo(-flameW, nozzleY);
+      ctx.quadraticCurveTo(-flameW*0.4, nozzleY + flameH*0.55, 0, nozzleY + flameH);
+      ctx.quadraticCurveTo(flameW*0.4, nozzleY + flameH*0.55, flameW, nozzleY);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Inner core
+      const coreH = flameH * 0.65;
+      const coreW = flameW * 0.45;
+      const coreGrad = ctx.createLinearGradient(0, nozzleY, 0, nozzleY + coreH);
+      coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+      coreGrad.addColorStop(0.5, 'rgba(255, 220, 120, 0.7)');
+      coreGrad.addColorStop(1, 'rgba(255, 180, 60, 0)');
+      ctx.beginPath();
+      ctx.moveTo(-coreW, nozzleY);
+      ctx.quadraticCurveTo(-coreW*0.3, nozzleY + coreH*0.5, 0, nozzleY + coreH);
+      ctx.quadraticCurveTo(coreW*0.3, nozzleY + coreH*0.5, coreW, nozzleY);
+      ctx.closePath();
+      ctx.fillStyle = coreGrad;
+      ctx.fill();
+
+      // Glow halo
+      const halo = ctx.createRadialGradient(0, nozzleY + flameH*0.4, 0, 0, nozzleY + flameH*0.4, flameH*0.9);
+      halo.addColorStop(0, 'rgba(255, 160, 60, 0.35)');
+      halo.addColorStop(0.5, 'rgba(255, 100, 20, 0.12)');
+      halo.addColorStop(1, 'rgba(255, 60, 0, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(0, nozzleY + flameH*0.4, flameH*0.9, 0, Math.PI*2); ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  function drawLeg(ctx, x1, y1, x2, y2, angle, color){
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.28;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    // joint
+    ctx.beginPath();
+    ctx.arc(x1, y1, 0.2, 0, Math.PI*2);
+    ctx.fillStyle = '#d4b24a';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ============================================================
+     PARTICLE SYSTEMS
+  ============================================================ */
+  function spawnDust(x, y, count, spread, upward){
+    for(let i=0;i<count;i++){
+      const ang = (upward ? -Math.PI/2 : Math.PI/2) + (Math.random()-0.5)*spread;
+      const spd = 0.4 + Math.random()*2.2;
+      sim.dust.push({
+        x: x + (Math.random()-0.5)*3,
+        y: y + (Math.random()-0.5)*1.2,
+        vx: Math.cos(ang)*spd*0.8,
+        vy: Math.sin(ang)*spd,
+        life: 0.8 + Math.random()*1.4,
+        age: 0,
+        size: 0.3 + Math.random()*0.8,
+        alpha: 0.3 + Math.random()*0.5,
+        color: 'rgba(180, 175, 160, '
+      });
+    }
+  }
+
+  function spawnExplosion(x, y){
+    // Fireball particles
+    for(let i=0;i<38;i++){
+      const ang = Math.random()*Math.PI*2;
+      const spd = 1.5 + Math.random()*7;
+      sim.explosion.push({
+        x: x + (Math.random()-0.5)*2,
+        y: y + (Math.random()-0.5)*2,
+        vx: Math.cos(ang)*spd,
+        vy: Math.sin(ang)*spd - 1.2,
+        life: 0.4 + Math.random()*0.9,
+        age: 0,
+        size: 0.6 + Math.random()*1.4,
+        hue: 20 + Math.random()*35,
+        alpha: 0.8 + Math.random()*0.2
+      });
+    }
+    // Sparks (bright streaks)
+    for(let i=0;i<28;i++){
+      const ang = Math.random()*Math.PI*2;
+      const spd = 3 + Math.random()*12;
+      sim.sparks.push({
+        x: x + (Math.random()-0.5)*2,
+        y: y + (Math.random()-0.5)*2,
+        vx: Math.cos(ang)*spd,
+        vy: Math.sin(ang)*spd - 2,
+        life: 0.25 + Math.random()*0.55,
+        age: 0,
+        len: 0.6 + Math.random()*1.8,
+        alpha: 0.9
+      });
+    }
+    // Debris chunks
+    for(let i=0;i<18;i++){
+      const ang = -Math.PI/2 + (Math.random()-0.5)*Math.PI*0.9;
+      const spd = 2 + Math.random()*9;
+      sim.debris.push({
+        x: x + (Math.random()-0.5)*3,
+        y: y + (Math.random()-0.5)*2,
+        vx: Math.cos(ang)*spd,
+        vy: Math.sin(ang)*spd,
+        rot: Math.random()*Math.PI*2,
+        rotV: (Math.random()-0.5)*8,
+        life: 1.8 + Math.random()*1.6,
+        age: 0,
+        size: 0.25 + Math.random()*0.65,
+        color: Math.random() > 0.5 ? '#c99b2e' : '#5a4a20'
+      });
+    }
+    // Dust cloud
+    spawnDust(x, y, 24, Math.PI*1.1, false);
+  }
+
+  function updateParticles(dt){
+    // Dust
+    for(let i=sim.dust.length-1;i>=0;i--){
+      const p = sim.dust[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 0.4 * dt; // slight gravity
+      p.vx *= (1 - 1.2*dt);
+      p.vy *= (1 - 0.8*dt);
+      if(p.age > p.life){ sim.dust.splice(i,1); }
+    }
+    // Explosion
+    for(let i=sim.explosion.length-1;i>=0;i--){
+      const p = sim.explosion[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 1.4 * dt;
+      p.vx *= (1 - 2.2*dt);
+      p.vy *= (1 - 1.2*dt);
+      if(p.age > p.life){ sim.explosion.splice(i,1); }
+    }
+    // Sparks
+    for(let i=sim.sparks.length-1;i>=0;i--){
+      const p = sim.sparks[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 2.0 * dt;
+      p.vx *= (1 - 1.8*dt);
+      p.vy *= (1 - 1.2*dt);
+      if(p.age > p.life){ sim.sparks.splice(i,1); }
+    }
+    // Debris
+    for(let i=sim.debris.length-1;i>=0;i--){
+      const p = sim.debris[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 2.4 * dt; // lunar-ish gravity for debris
+      p.vx *= (1 - 0.7*dt);
+      p.vy *= (1 - 0.4*dt);
+      p.rot += p.rotV * dt;
+      // bounce off ground
+      if(p.y > 0 && p.vy > 0){
+        p.y = 0;
+        p.vy *= -0.35;
+        p.vx *= 0.7;
+        p.rotV *= 0.8;
+      }
+      if(p.age > p.life){ sim.debris.splice(i,1); }
+    }
+  }
+
+  function drawParticles(ctx){
+    // Dust
+    ctx.save();
+    sim.dust.forEach(p => {
+      const a = p.alpha * (1 - p.age/p.life);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fillStyle = p.color + a + ')';
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Explosion
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    sim.explosion.forEach(p => {
+      const a = p.alpha * (1 - p.age/p.life);
+      const r = p.size * (1 + p.age*2.2);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue}, 95%, 60%, ${a})`;
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Sparks
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    sim.sparks.forEach(p => {
+      const a = p.alpha * (1 - p.age/p.life);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx*p.len*0.05, p.y - p.vy*p.len*0.05);
+      ctx.strokeStyle = `rgba(255, 220, 140, ${a})`;
+      ctx.lineWidth = 0.25;
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Debris
+    ctx.save();
+    sim.debris.forEach(p => {
+      const a = 1 - p.age/p.life;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size, -p.size*0.6, p.size*2, p.size*1.2);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  /* ============================================================
+     GHOST PREVIOUS ATTEMPT
+  ============================================================ */
+  function drawGhost(ctx){
+    if(!sim.prevAttempt) return;
+    const g = sim.prevAttempt;
+    // Draw faint ghost lander at previous trajectory position
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    ctx.translate(0, -g.alt);
+    // simple silhouette
+    ctx.fillStyle = '#c8d6e2';
+    ctx.beginPath();
+    ctx.roundRect(-2.2, -1.8, 4.4, 3.6, 0.5);
+    ctx.fill();
+    // legs
+    ctx.strokeStyle = '#c8d6e2';
+    ctx.lineWidth = 0.3;
+    ctx.beginPath();
+    ctx.moveTo(-2, 1.8); ctx.lineTo(-3.2, 4.2);
+    ctx.moveTo(2, 1.8); ctx.lineTo(3.2, 4.2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Ghost trail
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.strokeStyle = '#ffd36b';
+    ctx.lineWidth = 0.12;
+    ctx.beginPath();
+    ctx.moveTo(0, -START_ALT);
+    ctx.lineTo(0, -g.alt);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ============================================================
+     SIMULATION STEP (frame-rate independent)
+  ============================================================ */
+function stepSim(dt){
+  if(!sim.running || sim.finished) return;
+
+  // Handle immediate ignition / already at or below ignition altitude
+  // (including dt=0 and events coincident with ignition)
+  const ignitionNeeded = !sim.engineCut && !sim.engineFiring &&
+    sim.alt <= sim.ignitionAlt;
+
+  // We must process events in chronological order within the step:
+  // 1) ignition event (if pending)
+  // 2) cutoff event (velocity reaches zero while firing)
+  // 3) touchdown event
+  // Because ignition can occur at the start of the step, and cutoff can occur
+  // mid-step, we advance in segments using exact constant-acceleration math.
+
+  let remaining = dt;
+  let localTime = 0; // accumulated time within this step
+  let guard = 0;
+
+  // Ensure we always advance sim.time by full dt even if events occur,
+  // but track touchdown elapsed time accurately.
+
+  // Helper to integrate a segment with constant accel a, duration segDt,
+  // starting from current sim.alt and sim.vel. Returns event info.
+  // We'll inline logic for clarity.
+
+  // First, if ignition is pending and alt <= ignitionAlt, ignite immediately
+  // at the start of this step (time 0 within step).
+  if(ignitionNeeded){
+    sim.engineFiring = true;
+    sim.ignitionTime = sim.time;
+    sim.phase = 'engine';
+    playIgnition();
+    startEngineLoop();
+  }
+
+  // Now loop segments. We need to handle:
+  // - If engine firing, cutoff when vel reaches 0 (upward) -> engineCut
+  // - Touchdown when alt reaches 0
+  // - Otherwise integrate to end of dt.
+  // Because vel is negative downward initially, "reaches zero" means vel >= 0
+  // (moving upward or stopped). Actually thrust ends when downward speed
+  // reaches zero, i.e., vel becomes >= 0 (vel is negative downward, so
+  // downward speed = -vel; reaching zero means vel >= 0). We'll treat
+  // cutoff when vel >= 0 while firing.
+  // Note: after cutoff, gravity resumes immediately.
+
+  // We'll use a while loop with remaining time.
+  // Need to be careful: if ignition occurs mid-step (alt crosses ignitionAlt
+  // during descent), we must split the step at the crossing time.
+  // The original code ignited at the start of the step if alt <= ignitionAlt.
+  // But the spec says "When descending through the selected altitude, ignite once."
+  // That means ignition should happen exactly when alt crosses ignitionAlt.
+  // If alt is already <= ignitionAlt at step start (e.g., dt=0 or first step
+  // after crossing in a previous step), ignite immediately.
+  // We'll handle crossing detection.
+
+  // However, the original stepSim already ignited at the start of the step if
+  // alt <= ignitionAlt. But for fractional ignition settings, the crossing
+  // might happen mid-step. We must detect crossing exactly.
+
+  // Let's restructure: We'll process the step in segments, detecting:
+  // - ignition crossing (if not yet fired and not cut)
+  // - cutoff (vel >= 0 while firing)
+  // - touchdown (alt <= 0)
+
+  // We'll start from current sim.alt, sim.vel, sim.time.
+  // We'll advance by segments.
+
+  // To avoid infinite loops, limit iterations.
+  let iterations = 0;
+  const maxIter = 10;
+
+  // We'll track whether we already ignited in this step.
+  let ignitedThisStep = false;
+
+  // If ignitionNeeded was true above, we already ignited at step start.
+  // But we also need to handle crossing mid-step if alt > ignitionAlt at start
+  // and descending through it.
+
+  // Determine current acceleration based on engine state.
+  // We'll recompute each segment.
+
+  // We need to handle the case where ignition happens mid-step:
+  // We split the step at the crossing time.
+
+  // Also handle immediate ignition: if alt <= ignitionAlt at start and not cut,
+  // ignite immediately (already done above if ignitionNeeded).
+
+  // Now, if we already ignited at start, we don't need to detect crossing again
+  // unless engineCut becomes true later (but then ignition is spent).
+  // Actually engineCut means engine permanently spent; no re-ignition.
+
+  // Let's implement segment loop.
+
+  // We'll use a helper to compute exact time to reach a target altitude
+  // under constant acceleration, or time to reach zero velocity.
+
+  // We'll track if we've already handled ignition at start.
+  let ignitionHandled = ignitionNeeded;
+
+  // If ignitionNeeded was true, we ignited above. But we must also consider
+  // that ignition could happen at time 0 within step if alt == ignitionAlt
+  // exactly? The spec: "When descending through the selected altitude, ignite once."
+  // If alt == ignitionAlt exactly at step start, that's "descending through"
+  // (already at it). So ignition at start is correct.
+
+  // However, if alt > ignitionAlt at start and we descend through it mid-step,
+  // we need to split.
+
+  // We'll loop until remaining <= 0 or finished.
+
+  // We'll also need to handle the case where dt is 0 or negative.
+  if(dt <= 0){
+    // Still need to process immediate events? The original returned if dt<=0?
+    // Actually original didn't check dt<=0. We'll handle dt=0 by processing
+    // immediate ignition/contact if conditions met.
+    // But we must not advance time.
+    // We'll just handle immediate ignition if alt <= ignitionAlt and not cut.
+    // and touchdown if alt <= 0.
+    // But original code would have dt=0 and still check ignition and contact.
+    // Let's handle dt=0 separately at end? We'll let the loop handle with
+    // remaining=0 and check events.
+  }
+
+  // We'll use a while loop with remaining > 0, but also handle dt=0 case
+  // by checking immediate events.
+
+  // Let's define a function to integrate a segment of duration segDt with
+  // constant acceleration a, starting from current sim.alt, sim.vel.
+  // Returns new alt, vel, and event flags.
+
+  // We'll inline.
+
+  // We need to be careful about the order of events:
+  // 1) Ignition crossing (if not fired and not cut)
+  // 2) Cutoff (if firing and vel reaches >= 0)
+  // 3) Touchdown (alt <= 0)
+
+  // We'll process in chronological order within the step.
+
+  // Let's start.
+
+  let segStartTime = sim.time;
+  let segStartAlt = sim.alt;
+  let segStartVel = sim.vel;
+
+  // We'll accumulate time within step.
+  let elapsedInStep = 0;
+
+  // We'll use a loop that advances by the smallest event time.
+
+  // To avoid infinite loops, we'll limit iterations.
+  let loopCount = 0;
+  const maxLoops = 20;
+
+  // We'll track if we've already ignited at start.
+  let ignitedAtStart = ignitionNeeded;
+
+  // If ignitionNeeded was true, we already set engineFiring etc above.
+  // But we also need to set ignitedThisStep? We'll use a flag.
+
+  // We'll handle dt=0 case: just check immediate events.
+  if(dt <= 0){
+    // Check touchdown if alt <= 0
+    if(sim.alt <= 0){
+      // Handle touchdown at current state
+      sim.alt = 0;
+      sim.touchdownSpeed = Math.abs(sim.vel);
+      sim.landed = true;
+      if(sim.touchdownSpeed <= SUCCESS_SPEED){
+        sim.outcome = 'success';
+        sim.crashed = false;
+        sim.padGlow = 1.0;
+        sim.settleTimer = 0;
+        playSuccessTone();
+        sim.successTonePlayed = true;
+        spawnDust(0, 0, 18, Math.PI*0.9, true);
+      } else {
+        sim.outcome = 'fail';
+        sim.crashed = true;
+        sim.shake = 1.0;
+        sim.lastImpactX = 0;
+        sim.lastImpactY = 0;
+        sim.impactTime = sim.time;
+        playImpact();
+        playFailTone();
+        sim.failTonePlayed = true;
+        spawnExplosion(0, 0);
+      }
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+      sim.finished = true;
+      sim.running = false;
+      sim.phase = 'post';
+      showOverlay();
+      return;
+    }
+    // Check ignition if alt <= ignitionAlt and not cut
+    if(!sim.engineCut && !sim.engineFiring && sim.alt <= sim.ignitionAlt){
+      sim.engineFiring = true;
+      sim.ignitionTime = sim.time;
+      sim.phase = 'engine';
+      playIgnition();
+      startEngineLoop();
+    }
+    return;
+  }
+
+  // Main loop for dt > 0
+  while(remaining > 1e-12 && !sim.finished && loopCount < maxLoops){
+    loopCount++;
+
+    // Determine current acceleration
+    let a;
+    if(sim.engineFiring && !sim.engineCut){
+      a = NET_ACC; // upward
+    } else {
+      a = -GRAV; // downward
+    }
+
+    // Current state
+    const alt0 = sim.alt;
+    const vel0 = sim.vel;
+
+    // We need to find the earliest event time within remaining:
+    // - ignition crossing (if not fired and not cut, and alt0 > ignitionAlt
+    //   and vel0 < 0, descending through ignitionAlt)
+    // - cutoff (if firing and vel0 < 0 and a > 0, vel reaches 0)
+    // - touchdown (alt reaches 0)
+    // We'll compute candidate times.
+
+    let eventTime = remaining; // default: advance full remaining
+    let eventType = 'none';
+
+    // Candidate 1: ignition crossing
+    // Only if not fired and not cut, and alt0 > ignitionAlt, and vel0 < 0
+    // (descending). Also if alt0 == ignitionAlt? Already handled at start.
+    // If alt0 > ignitionAlt and we will cross it.
+    if(!sim.engineFiring && !sim.engineCut && alt0 > sim.ignitionAlt && vel0 < 0){
+      // Solve alt(t) = ignitionAlt: alt0 + vel0*t + 0.5*a*t^2 = ignitionAlt
+      // with a = -GRAV (since not firing)
+      const aIgn = -GRAV;
+      const c = alt0 - sim.ignitionAlt;
+      // 0.5*a*t^2 + vel0*t + c = 0
+      // discriminant
+      const disc = vel0*vel0 - 2*aIgn*c;
+      if(disc >= 0){
+        const sqrtDisc = Math.sqrt(disc);
+        // roots: (-vel0 ± sqrtDisc) / aIgn
+        // We need smallest positive root.
+        // Since aIgn < 0, denominator negative.
+        // We'll compute both and pick smallest positive.
+        const t1 = (-vel0 - sqrtDisc) / aIgn;
+        const t2 = (-vel0 + sqrtDisc) / aIgn;
+        let tCross = Infinity;
+        if(t1 > 0 && t1 < tCross) tCross = t1;
+        if(t2 > 0 && t2 < tCross) tCross = t2;
+        if(tCross > 0 && tCross <= remaining + 1e-12){
+          eventTime = Math.min(eventTime, tCross);
+          eventType = 'ignition';
+        }
+      }
+    }
+
+    // Candidate 2: cutoff (vel reaches 0 while firing)
+    // Only if firing and not cut, and vel0 < 0 and a > 0
+    if(sim.engineFiring && !sim.engineCut && vel0 < 0 && a > 0){
+      // vel(t) = vel0 + a*t = 0 => t = -vel0 / a
+      const tCut = -vel0 / a;
+      if(tCut > 0 && tCut <= remaining + 1e-12){
+        if(tCut < eventTime){
+          eventTime = tCut;
+          eventType = 'cutoff';
+        } else if(Math.abs(tCut - eventTime) < 1e-12 && eventType === 'none'){
+          // tie, handle cutoff
+          eventType = 'cutoff';
+        }
+      }
+    }
+
+    // Candidate 3: touchdown (alt reaches 0)
+    // Solve alt(t) = 0: alt0 + vel0*t + 0.5*a*t^2 = 0
+    // We need smallest positive root.
+    // Use quadratic formula.
+    // discriminant
+    const discGround = vel0*vel0 - 2*a*alt0;
+    if(discGround >= 0){
+      const sqrtDisc = Math.sqrt(discGround);
+      // roots: (-vel0 ± sqrtDisc) / a
+      // We need smallest positive root.
+      let tHit = Infinity;
+      if(Math.abs(a) < 1e-12){
+        // linear: vel0*t + alt0 = 0 => t = -alt0/vel0
+        if(Math.abs(vel0) > 1e-12){
+          const tLin = -alt0 / vel0;
+          if(tLin > 0) tHit = tLin;
+        }
+      } else {
+        const t1 = (-vel0 - sqrtDisc) / a;
+        const t2 = (-vel0 + sqrtDisc) / a;
+        if(t1 > 0 && t1 < tHit) tHit = t1;
+        if(t2 > 0 && t2 < tHit) tHit = t2;
+      }
+      if(tHit > 0 && tHit <= remaining + 1e-12){
+        if(tHit < eventTime){
+          eventTime = tHit;
+          eventType = 'touchdown';
+        } else if(Math.abs(tHit - eventTime) < 1e-12 && eventType === 'none'){
+          eventType = 'touchdown';
+        }
+      }
+    }
+
+    // Clamp eventTime to remaining
+    if(eventTime > remaining) eventTime = remaining;
+
+    // Advance by eventTime
+    const segDt = eventTime;
+
+    // Integrate
+    const newVel = vel0 + a * segDt;
+    const newAlt = alt0 + vel0 * segDt + 0.5 * a * segDt * segDt;
+
+    // Update sim
+    sim.vel = newVel;
+    sim.alt = newAlt;
+    sim.time += segDt;
+    remaining -= segDt;
+
+    // Handle event
+    if(eventType === 'ignition'){
+      // Ignite
+      sim.engineFiring = true;
+      sim.ignitionTime = sim.time;
+      sim.phase = 'engine';
+      playIgnition();
+      startEngineLoop();
+      // Note: after ignition, acceleration changes for next segment.
+      // We'll continue loop.
+      // Also, we must check if alt <= 0 at ignition? (contact coincident)
+      // We'll handle touchdown in next iteration if alt <= 0.
+      // But if alt <= 0 exactly at ignition, we should handle touchdown.
+      // We'll check alt <= 0 at end of segment.
+      // Also, if ignition happens exactly at alt=0? That's contact coincident.
+      // We'll handle in touchdown check below.
+    } else if(eventType === 'cutoff'){
+      // Cutoff
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+      // Gravity resumes immediately.
+    } else if(eventType === 'touchdown'){
+      // Touchdown
+      // Clamp alt to 0
+      sim.alt = 0;
+      sim.touchdownSpeed = Math.abs(sim.vel);
+      sim.landed = true;
+      if(sim.touchdownSpeed <= SUCCESS_SPEED){
+        sim.outcome = 'success';
+        sim.crashed = false;
+        sim.padGlow = 1.0;
+        sim.settleTimer = 0;
+        playSuccessTone();
+        sim.successTonePlayed = true;
+        spawnDust(0, 0, 18, Math.PI*0.9, true);
+      } else {
+        sim.outcome = 'fail';
+        sim.crashed = true;
+        sim.shake = 1.0;
+        sim.lastImpactX = 0;
+        sim.lastImpactY = 0;
+        sim.impactTime = sim.time;
+        playImpact();
+        playFailTone();
+        sim.failTonePlayed = true;
+        spawnExplosion(0, 0);
+      }
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+      sim.finished = true;
+      sim.running = false;
+      sim.phase = 'post';
+      showOverlay();
+      return;
+    }
+
+    // Check if alt <= 0 after segment (touchdown might have occurred
+    // without being detected as event due to numeric precision)
+    if(sim.alt <= 0 && !sim.finished){
+      // Handle touchdown
+      sim.alt = 0;
+      sim.touchdownSpeed = Math.abs(sim.vel);
+      sim.landed = true;
+      if(sim.touchdownSpeed <= SUCCESS_SPEED){
+        sim.outcome = 'success';
+        sim.crashed = false;
+        sim.padGlow = 1.0;
+        sim.settleTimer = 0;
+        playSuccessTone();
+        sim.successTonePlayed = true;
+        spawnDust(0, 0, 18, Math.PI*0.9, true);
+      } else {
+        sim.outcome = 'fail';
+        sim.crashed = true;
+        sim.shake = 1.0;
+        sim.lastImpactX = 0;
+        sim.lastImpactY = 0;
+        sim.impactTime = sim.time;
+        playImpact();
+        playFailTone();
+        sim.failTonePlayed = true;
+        spawnExplosion(0, 0);
+      }
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+      sim.finished = true;
+      sim.running = false;
+      sim.phase = 'post';
+      showOverlay();
+      return;
+    }
+
+    // Check cutoff condition if firing and vel >= 0
+    if(sim.engineFiring && !sim.engineCut && sim.vel >= 0){
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+    }
+
+    // Check ignition condition if not fired and not cut and alt <= ignitionAlt
+    // (for cases where ignition crossing was missed due to numeric precision)
+    if(!sim.engineFiring && !sim.engineCut && sim.alt <= sim.ignitionAlt){
+      sim.engineFiring = true;
+      sim.ignitionTime = sim.time;
+      sim.phase = 'engine';
+      playIgnition();
+      startEngineLoop();
+    }
+
+    // Break if finished
+    if(sim.finished) break;
+
+    // If remaining is very small, break to avoid infinite loop
+    if(remaining < 1e-12) break;
+  }
+
+  // Ensure we consumed full dt if not finished (numeric drift)
+  if(!sim.finished && remaining > 1e-12){
+    // Advance remaining with current acceleration
+    let a;
+    if(sim.engineFiring && !sim.engineCut){
+      a = NET_ACC;
+    } else {
+      a = -GRAV;
+    }
+    const vel0 = sim.vel;
+    const alt0 = sim.alt;
+    sim.vel = vel0 + a * remaining;
+    sim.alt = alt0 + vel0 * remaining + 0.5 * a * remaining * remaining;
+    sim.time += remaining;
+
+    // Check touchdown
+    if(sim.alt <= 0){
+      sim.alt = 0;
+      sim.touchdownSpeed = Math.abs(sim.vel);
+      sim.landed = true;
+      if(sim.touchdownSpeed <= SUCCESS_SPEED){
+        sim.outcome = 'success';
+        sim.crashed = false;
+        sim.padGlow = 1.0;
+        sim.settleTimer = 0;
+        playSuccessTone();
+        sim.successTonePlayed = true;
+        spawnDust(0, 0, 18, Math.PI*0.9, true);
+      } else {
+        sim.outcome = 'fail';
+        sim.crashed = true;
+        sim.shake = 1.0;
+        sim.lastImpactX = 0;
+        sim.lastImpactY = 0;
+        sim.impactTime = sim.time;
+        playImpact();
+        playFailTone();
+        sim.failTonePlayed = true;
+        spawnExplosion(0, 0);
+      }
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+      sim.finished = true;
+      sim.running = false;
+      sim.phase = 'post';
+      showOverlay();
+      return;
+    }
+
+    // Check cutoff
+    if(sim.engineFiring && !sim.engineCut && sim.vel >= 0){
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+    }
+
+    // Check ignition
+    if(!sim.engineFiring && !sim.engineCut && sim.alt <= sim.ignitionAlt){
+      sim.engineFiring = true;
+      sim.ignitionTime = sim.time;
+      sim.phase = 'engine';
+      playIgnition();
+      startEngineLoop();
+    }
+  }
+
+  // Final check for immediate ignition if not fired and not cut
+  // (e.g., if dt was very small and alt <= ignitionAlt at start)
+  if(!sim.finished && !sim.engineFiring && !sim.engineCut && sim.alt <= sim.ignitionAlt){
+    sim.engineFiring = true;
+    sim.ignitionTime = sim.time;
+    sim.phase = 'engine';
+    playIgnition();
+    startEngineLoop();
+  }
+
+  // Final check for touchdown if alt <= 0
+  if(!sim.finished && sim.alt <= 0){
+    sim.alt = 0;
+    sim.touchdownSpeed = Math.abs(sim.vel);
+    sim.landed = true;
+    if(sim.touchdownSpeed <= SUCCESS_SPEED){
+      sim.outcome = 'success';
+      sim.crashed = false;
+      sim.padGlow = 1.0;
+      sim.settleTimer = 0;
+      playSuccessTone();
+      sim.successTonePlayed = true;
+      spawnDust(0, 0, 18, Math.PI*0.9, true);
+    } else {
+      sim.outcome = 'fail';
+      sim.crashed = true;
+      sim.shake = 1.0;
+      sim.lastImpactX = 0;
+      sim.lastImpactY = 0;
+      sim.impactTime = sim.time;
+      playImpact();
+      playFailTone();
+      sim.failTonePlayed = true;
+      spawnExplosion(0, 0);
+    }
+    sim.engineFiring = false;
+    sim.engineCut = true;
+    stopEngineLoop();
+    sim.finished = true;
+    sim.running = false;
+    sim.phase = 'post';
+    showOverlay();
+    return;
+  }
+
+  // Final cutoff check
+  if(!sim.finished && sim.engineFiring && !sim.engineCut && sim.vel >= 0){
+    sim.engineFiring = false;
+    sim.engineCut = true;
+    stopEngineLoop();
+  }
+}
+
+  /* ============================================================
+     CAMERA UPDATE
+  ============================================================ */
+  function updateCamera(dt){
+    // Camera follows lander altitude, zooms in as we approach surface.
+    // World-to-screen mapping:
+    // We want altitude 0 (ground) near bottom of screen, and altitude 100 near top.
+    // We'll use a vertical scale that adapts with zoom.
+
+    const alt = Math.max(0, sim.alt);
+    // Zoom in as altitude decreases: from 1.0 at 100m to ~2.6 at 0m
+    const zoomProgress = 1 - Math.min(1, alt / START_ALT);
+    // smooth curve
+    const targetZoom = 1.0 + 1.8 * (zoomProgress * zoomProgress * (3 - 2*zoomProgress));
+    cam.targetZoom = targetZoom;
+
+    // Lerp zoom
+    cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 2.2);
+
+    // Camera vertical center: follow lander with some lead
+    // We'll compute screen mapping in drawWorld
+    cam.y += (sim.alt - cam.y) * Math.min(1, dt * 3.0);
+    cam.x += (0 - cam.x) * Math.min(1, dt * 3.0);
+
+    // Shake
+    if(sim.shake > 0.001){
+      sim.shake *= Math.pow(0.12, dt);
+      const s = sim.shake * 14;
+      cam.shakeX = (Math.random()-0.5) * s;
+      cam.shakeY = (Math.random()-0.5) * s;
+    } else {
+      cam.shakeX = 0; cam.shakeY = 0;
+    }
+  }
+
+  /* ============================================================
+     RENDER LOOP
+  ============================================================ */
+  let lastTime = performance.now();
+  let timeAccum = 0;
+
+  function render(now){
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    timeAccum += dt;
+
+    // Update physics
+    if(sim.running){
+      // sub-step for stability
+      let remaining = dt;
+      const maxStep = 0.02;
+      while(remaining > 0){
+        const s = Math.min(maxStep, remaining);
+        stepSim(s);
+        remaining -= s;
+        if(sim.finished) break;
+      }
+    }
+
+    updateParticles(dt);
+    updateCamera(dt);
+
+    // Settle dust after landing
+    if(sim.settleTimer > 0){
+      sim.settleTimer -= dt;
+    }
+
+    // Pad glow decay
+    if(sim.padGlow > 0){
+      sim.padGlow = Math.max(0, sim.padGlow - dt*0.15);
+    }
+
+    // --- DRAW ---
+    ctx.clearRect(0, 0, W, H);
+
+    // SKY BACKGROUND (deep space gradient)
+    drawSky(ctx, timeAccum);
+
+    // STARS
+    drawStars(ctx, timeAccum);
+
+    // EARTH
+    // Position Earth in upper-right sky, large and cinematic
+    const earthX = W * 0.78 + Math.sin(timeAccum*0.08)*W*0.01;
+    const earthY = H * 0.22 + Math.cos(timeAccum*0.05)*H*0.01;
+    const earthR = Math.min(W, H) * 0.16;
+    drawEarth(ctx, earthX, earthY, earthR, timeAccum);
+
+    // WORLD TRANSFORM
+    // We map world metres to screen pixels.
+    // Base scale: PIX_PER_M adjusted by zoom and screen size.
+    // We want ground (alt=0) near bottom of screen.
+    const baseScale = Math.min(W / (WORLD_W * 0.55), H / 130) * 1.0;
+    // Actually we want a specific vertical scale: 100m should fit in ~85% of screen height.
+    const vertScale = (H * 0.78) / START_ALT * cam.zoom;
+    const scale = vertScale;
+
+    // Horizontal scale same as vertical (isotropic)
+    // Center world x=0 at screen center, with slight camera x offset
+    const screenCenterX = W * 0.5;
+    const groundScreenY = H * 0.85; // ground line near bottom
+
+    // World x -> screen x
+    function wx(x){ return screenCenterX + (x - cam.x) * scale + cam.shakeX; }
+    // World altitude -> screen y (altitude 0 at groundScreenY)
+    // We also shift camera by cam.y (altitude follow)
+    function wy(alt){ return groundScreenY - (alt - cam.y) * scale + cam.shakeY; }
+
+    // We need to draw terrain in world coordinates but transformed.
+    // We'll use ctx.save/translate/scale to map world metres to screen.
+    ctx.save();
+    // Set transform so that world (x, y) where y is altitude maps correctly.
+    // We'll use a custom transform: screenX = wx(x), screenY = wy(alt)
+    // We can achieve by translating and scaling.
+    // Actually easier: draw everything with manual transform helper.
+    // We'll use ctx.setTransform for world drawing.
+    ctx.save();
+    ctx.translate(screenCenterX, groundScreenY);
+    ctx.scale(scale, -scale); // flip y so altitude positive goes up
+    // Now world x=0 is at screenCenterX, altitude 0 at groundScreenY.
+    // Camera offset: translate by -cam.x horizontally, and cam.y vertically.
+    ctx.translate(-cam.x, cam.y);
+    // Wait: our transform maps world (x, alt) -> screen (screenCenterX + (x-cam.x)*scale, groundScreenY - (alt-cam.y)*scale)
+    // With translate(screenCenterX, groundScreenY); scale(scale, -scale); translate(-cam.x, cam.y);
+    // A point (x, alt) becomes: (screenCenterX + (x - cam.x)*scale, groundScreenY - (alt - cam.y)*scale) ✓
+    // But our drawing functions use y = -alt (i.e., negative y for above ground).
+    // So we need to draw at (x, -alt) in this flipped coordinate system? Let's check:
+    // If we draw at y = -alt, then screenY = groundScreenY - ((-alt) - cam.y)*scale = groundScreenY + (alt + cam.y)*scale — wrong!
+    // Let's reconsider.
+
+    // Simpler: use manual world-to-screen mapping for each element.
+    // We'll restore and draw with explicit mapping functions.
+    ctx.restore();
+
+    // --- DRAW TERRAIN (manual mapping) ---
+    // We'll draw terrain using screen coordinates directly.
+    drawTerrainWorld(ctx, wx, wy, scale, timeAccum);
+
+    // --- DRAW GHOST ---
+    drawGhostWorld(ctx, wx, wy, scale);
+
+    // --- DRAW LANDER ---
+    // Lander at world (0, -alt) -> screen (wx(0), wy(alt))
+    const landerScreenX = wx(0);
+    const landerScreenY = wy(sim.alt);
+    ctx.save();
+    ctx.translate(landerScreenX, landerScreenY);
+    // Scale lander by scale (metres to pixels) but keep y orientation
+    // Our drawLander uses y positive downward (bodyH*0.5 etc), and local origin at lander center.
+    // In world, lander center is at altitude sim.alt, and we want y=0 at lander center.
+    // drawLander draws with y positive downward (legs go down to +legLen).
+    // Screen y increases downward, so that's consistent.
+    // We just scale by `scale` (positive) and draw.
+    ctx.scale(scale, scale);
+    // Draw lander with local coordinates in metres.
+    // drawLander expects altitude in metres and translates to (0, -alt) internally.
+    // We'll call a modified version that doesn't translate.
+    drawLanderLocal(ctx, sim.alt, sim.vel, timeAccum, sim.engineFiring && !sim.engineCut, sim.engineCut, sim.landed);
+    ctx.restore();
+
+    // --- DRAW PARTICLES (world) ---
+    ctx.save();
+    ctx.translate(screenCenterX, groundScreenY);
+    ctx.scale(scale, -scale);
+    ctx.translate(-cam.x, cam.y);
+    // Particles use y = -altitude (negative y). In flipped space, y positive goes up.
+    // Our particles store y as world altitude (negative for above ground? Let's define: particles store y as altitude-like, positive up? We stored y = -alt? In spawn we used y = 0 for ground, and dust upward negative? Let's check: spawnDust uses y + sin(ang)*spd where ang upward = -PI/2 -> sin=-1 -> y decreases. So y is negative upward. That matches screen-space y (up is negative). In our flipped transform, y positive goes up, so negative y goes down. Hmm.
+    // To keep consistency, we'll draw particles with manual mapping instead.
+    ctx.restore();
+
+    drawParticlesWorld(ctx, wx, wy, scale);
+
+    // --- SCREEN SPACE OVERLAY ELEMENTS ---
+    // Vignette
+    drawVignette(ctx);
+
+    // HUD altitude marker update (DOM)
+    updateHUD();
+
+    requestAnimationFrame(render);
+  }
+
+  /* ============================================================
+     SKY / STARS
+  ============================================================ */
+  function drawSky(ctx, t){
+    // Deep space gradient: near-black at top, slightly blue-grey near horizon
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#02040a');
+    grad.addColorStop(0.55, '#050a14');
+    grad.addColorStop(0.85, '#0a1220');
+    grad.addColorStop(1, '#101a2a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle nebula haze
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    const neb = ctx.createRadialGradient(W*0.2, H*0.35, 0, W*0.2, H*0.35, W*0.6);
+    neb.addColorStop(0, 'rgba(60, 100, 180, 0.6)');
+    neb.addColorStop(0.4, 'rgba(30, 60, 120, 0.2)');
+    neb.addColorStop(1, 'rgba(10, 20, 40, 0)');
+    ctx.fillStyle = neb;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  function drawStars(ctx, t){
+    ctx.save();
+    stars.forEach(s => {
+      const tw = 0.65 + 0.35 * Math.sin(t * s.speed + s.twinkle);
+      const a = s.bright * tw;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#e8f0ff';
+      // Slight color variation
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.size * 0.7, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  /* ============================================================
+     WORLD TERRAIN DRAWING (screen-space mapping)
+  ============================================================ */
+  function drawTerrainWorld(ctx, wx, wy, scale, t){
+    // We draw terrain silhouettes in screen space using wx/wy mapping.
+    // Far mountains first (parallax), then mid, then near, then pad.
+
+    // Helper to draw a silhouette path from terrainPts with a height transform
+    function drawSilhouette(pts, heightFn, fillStyle, alpha){
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      // Start at left edge ground
+      ctx.moveTo(wx(-WORLD_W/2), wy(0));
+      for(let i=0;i<pts.length;i++){
+        const p = pts[i];
+        const h = heightFn(p.x, p.h);
+        ctx.lineTo(wx(p.x), wy(h));
+      }
+      ctx.lineTo(wx(WORLD_W/2), wy(0));
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // FAR MOUNTAINS
+    drawSilhouette(terrainPts, (x, h) => {
+      return h * 2.2 + 18 + fbm(x*0.02, 21.3, 3)*22;
+    }, 'rgba(32, 40, 62, 0.85)', 0.85);
+
+    // MID MOUNTAINS
+    drawSilhouette(terrainPts, (x, h) => {
+      return h * 1.4 + 8 + fbm(x*0.03, 17.1, 3)*12;
+    }, 'rgba(48, 56, 80, 0.95)', 0.95);
+
+    // NEAR TERRAIN
+    drawSilhouette(terrainPts, (x, h) => h, 'rgba(58, 62, 78, 1)', 1);
+
+    // Add surface texture: subtle lighter rim on top of near terrain
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = 'rgba(150, 160, 180, 0.8)';
+    ctx.lineWidth = Math.max(0.6, scale*0.12);
+    ctx.beginPath();
+    let first = true;
+    for(let i=0;i<terrainPts.length;i++){
+      const p = terrainPts[i];
+      const sx = wx(p.x), sy = wy(p.h);
+      if(first){ ctx.moveTo(sx, sy); first = false; }
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Crater decorative ellipses near surface
+    ctx.save();
+    const craterXs = [-420, -300, -180, 180, 300, 420, -560, 560];
+    craterXs.forEach((cx, idx) => {
+      const h = terrainHeight(cx);
+      const r = 7 + (idx%3)*3;
+      const sx = wx(cx), sy = wy(h);
+      const sr = r * scale;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + sr*0.25, sr, sr*0.32, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(20, 24, 36, 0.85)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + sr*0.25, sr*0.8, sr*0.22, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(90, 96, 110, 0.65)';
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // LANDING PAD (screen space)
+    drawLandingPadScreen(ctx, wx, wy, scale, t);
+  }
+
+  function drawLandingPadScreen(ctx, wx, wy, scale, t){
+    const padW = PAD_HALF * 2;
+    const padThickness = 2.4;
+    const x0 = wx(-padW/2), x1 = wx(padW/2);
+    const y0 = wy(0), y1 = wy(padThickness);
+
+    // Base plate
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, x1-x0, y1-y0, Math.max(2, scale*0.8));
+    ctx.fillStyle = '#2e3442';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(140, 170, 200, 0.4)';
+    ctx.lineWidth = Math.max(0.6, scale*0.15);
+    ctx.stroke();
+    ctx.restore();
+
+    // Top surface highlight
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x0, y0 - Math.max(1, scale*0.4), x1-x0, Math.max(1.2, scale*0.9), Math.max(1, scale*0.4));
+    ctx.fillStyle = 'rgba(180, 200, 220, 0.28)';
+    ctx.fill();
+    ctx.restore();
+
+    // Pad glow (illuminated when landed)
+    if(sim.padGlow > 0.001){
+      ctx.save();
+      ctx.globalAlpha = sim.padGlow * 0.65;
+      const cx = wx(0), cy = wy(0);
+      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, padW*0.6*scale);
+      glow.addColorStop(0, 'rgba(120, 200, 255, 0.65)');
+      glow.addColorStop(0.5, 'rgba(80, 160, 220, 0.25)');
+      glow.addColorStop(1, 'rgba(60, 120, 180, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.ellipse(cx, cy, padW*0.6*scale, scale*4, 0, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Guidance lights
+    const blink = 0.55 + 0.45 * Math.sin(t * 3.2);
+    const lightPositions = [-padW/2 + 2, -padW/2 + 6, -padW/2 + 10, padW/2 - 10, padW/2 - 6, padW/2 - 2];
+    lightPositions.forEach((lx, i) => {
+      const on = (Math.sin(t*3.2 + i*0.9) > -0.2) ? 1 : 0.3;
+      ctx.save();
+      ctx.globalAlpha = on;
+      const sx = wx(lx), sy = wy(0);
+      ctx.beginPath();
+      ctx.arc(sx, sy - Math.max(1.2, scale*0.4), Math.max(2, scale*0.7), 0, Math.PI*2);
+      ctx.fillStyle = i%2 === 0 ? '#ffd36b' : '#ff9d3c';
+      ctx.shadowColor = i%2 === 0 ? '#ffd36b' : '#ff9d3c';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Center beacon
+    ctx.save();
+    ctx.globalAlpha = 0.65 + 0.35*Math.sin(t*2.1);
+    const bx = wx(0), by = wy(0);
+    ctx.beginPath();
+    ctx.arc(bx, by - Math.max(1.2, scale*0.4), Math.max(2.2, scale*0.8), 0, Math.PI*2);
+    ctx.fillStyle = '#7bdfff';
+    ctx.shadowColor = '#7bdfff';
+    ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.restore();
+
+    // Pad stripes
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 211, 107, 0.35)';
+    ctx.lineWidth = Math.max(0.5, scale*0.12);
+    for(let x = -padW/2 + 3; x < padW/2 - 3; x += 4){
+      const sx = wx(x);
+      ctx.beginPath();
+      ctx.moveTo(sx, y0);
+      ctx.lineTo(sx + Math.max(2, scale*0.4), y0 - Math.max(1, scale*0.5));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================
+     LANDER DRAWING (screen-space with local metres)
+  ============================================================ */
+  function drawLanderLocal(ctx, alt, vel, t, firing, cut, landed){
+    // Local coordinates in metres, origin at lander center.
+    // We draw with y positive downward (consistent with screen).
+    // Body dimensions
+    const bodyW = 4.2;
+    const bodyH = 3.4;
+    const legSpan = 2.4;
+    const legLen = 2.6;
+    const bw = bodyW * 0.5;
+    const bh = bodyH * 0.5;
+
+    // Subtle landing bob
+    let bob = 0;
+    if(landed){
+      bob = Math.sin(t*2.2) * 0.04;
+    }
+
+    ctx.save();
+    ctx.translate(0, bob);
+
+    // --- LEGS (back) ---
+    ctx.save();
+    ctx.globalAlpha = 0.65;
+    drawLeg(ctx, -legSpan*0.85, bh*0.85, -legSpan*0.85 - legSpan*0.1, bh + legLen*0.85, 0, '#3a3f4a');
+    drawLeg(ctx, legSpan*0.85, bh*0.85, legSpan*0.85 + legSpan*0.1, bh + legLen*0.85, 0, '#3a3f4a');
+    ctx.restore();
+
+    // --- LEGS (front) ---
+    drawLeg(ctx, -legSpan, bh*0.85, -legSpan - 0.9, bh + legLen, 0, '#c8a24a');
+    drawLeg(ctx, legSpan, bh*0.85, legSpan + 0.9, bh + legLen, 0, '#c8a24a');
+
+    // Foot pads
+    ctx.save();
+    ctx.fillStyle = '#8b7a3a';
+    ctx.beginPath(); ctx.ellipse(-legSpan - 0.9, bh + legLen, 0.55, 0.18, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(legSpan + 0.9, bh + legLen, 0.55, 0.18, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#5a4a20';
+    ctx.beginPath(); ctx.ellipse(-legSpan*0.85 - legSpan*0.1, bh + legLen*0.85, 0.4, 0.12, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(legSpan*0.85 + legSpan*0.1, bh + legLen*0.85, 0.4, 0.12, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // --- ENGINE BELL ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-1.1, bh);
+    ctx.lineTo(-0.85, bh + 1.3);
+    ctx.lineTo(0.85, bh + 1.3);
+    ctx.lineTo(1.1, bh);
+    ctx.closePath();
+    ctx.fillStyle = '#2a2d36';
+    ctx.fill();
+    ctx.strokeStyle = '#6a6f7a';
+    ctx.lineWidth = 0.12;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, bh + 1.3, 0.85, 0.18, 0, 0, Math.PI*2);
+    ctx.fillStyle = '#1a1d24';
+    ctx.fill();
+    ctx.strokeStyle = '#555a65';
+    ctx.lineWidth = 0.08;
+    ctx.stroke();
+    ctx.restore();
+
+    // --- ENGINE FLAME ---
+    if(firing){
+      drawEngineFlame(ctx, bh + 1.3, t);
+    }
+
+    // --- MAIN BODY ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-bw, -bh + 0.4);
+    ctx.lineTo(-bw + 0.4, -bh);
+    ctx.lineTo(bw - 0.4, -bh);
+    ctx.lineTo(bw, -bh + 0.4);
+    ctx.lineTo(bw, bh - 0.3);
+    ctx.lineTo(bw - 0.4, bh);
+    ctx.lineTo(-bw + 0.4, bh);
+    ctx.lineTo(-bw, bh - 0.3);
+    ctx.closePath();
+
+    const gold = ctx.createLinearGradient(-bw, -bh, bw, bh);
+    gold.addColorStop(0, '#f5d76e');
+    gold.addColorStop(0.25, '#e8c24a');
+    gold.addColorStop(0.5, '#c99b2e');
+    gold.addColorStop(0.75, '#a67c1a');
+    gold.addColorStop(1, '#6b4f0e');
+    ctx.fillStyle = gold;
+    ctx.fill();
+
+    // Foil wrinkles
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = '#fff3c0';
+    ctx.lineWidth = 0.04;
+    for(let i=0;i<7;i++){
+      const fx = -bw + 0.2 + (i/6)*(bw*2 - 0.4);
+      ctx.beginPath();
+      ctx.moveTo(fx, -bh + 0.5);
+      ctx.lineTo(fx + (i%2? 0.4 : -0.3), bh - 0.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Panel seams
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80, 60, 10, 0.55)';
+    ctx.lineWidth = 0.08;
+    ctx.beginPath();
+    ctx.moveTo(-bw, -bh*0.2);
+    ctx.lineTo(bw, -bh*0.2);
+    ctx.moveTo(-bw*0.4, -bh);
+    ctx.lineTo(-bw*0.4, bh);
+    ctx.moveTo(bw*0.4, -bh);
+    ctx.lineTo(bw*0.4, bh);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(60, 45, 10, 0.7)';
+    ctx.lineWidth = 0.12;
+    ctx.stroke();
+    ctx.restore();
+
+    // --- WINDOWS ---
+    ctx.save();
+    const winY = -bh + 0.95;
+    [-0.85, 0.85].forEach((wx2) => {
+      ctx.beginPath();
+      ctx.arc(wx2, winY, 0.42, 0, Math.PI*2);
+      ctx.fillStyle = '#0a1a2a';
+      ctx.fill();
+      ctx.strokeStyle = '#d4b24a';
+      ctx.lineWidth = 0.16;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(wx2 - 0.12, winY - 0.12, 0.14, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(150, 220, 255, 0.65)';
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // --- ANTENNAE ---
+    ctx.save();
+    ctx.strokeStyle = '#c8d6e2';
+    ctx.lineWidth = 0.08;
+    ctx.beginPath();
+    ctx.moveTo(0.2, -bh);
+    ctx.lineTo(0.2, -bh - 1.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0.2, -bh - 1.6, 0.45, 0.18, 0, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(200, 220, 240, 0.8)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-bw, -bh*0.6);
+    ctx.lineTo(-bw - 0.9, -bh*0.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bw, -bh*0.6);
+    ctx.lineTo(bw + 0.9, -bh*0.6);
+    ctx.stroke();
+    ctx.restore();
+
+    // --- NAV LIGHTS ---
+    ctx.save();
+    const navBlink = 0.5 + 0.5*Math.sin(t*4.0);
+    ctx.beginPath(); ctx.arc(-bw - 0.25, -bh*0.15, 0.16, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255, 80, 80, ${0.4 + navBlink*0.6})`;
+    ctx.shadowColor = '#ff5050'; ctx.shadowBlur = 6;
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(bw + 0.25, -bh*0.15, 0.16, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(80, 255, 120, ${0.4 + navBlink*0.6})`;
+    ctx.shadowColor = '#50ff70'; ctx.shadowBlur = 6;
+    ctx.fill();
+    ctx.restore();
+
+    // --- STRUTS ---
+    ctx.save();
+    ctx.fillStyle = '#3a3f4a';
+    ctx.beginPath(); ctx.moveTo(-bw*0.85, bh*0.6); ctx.lineTo(-legSpan + 0.2, bh*0.85); ctx.lineTo(-legSpan + 0.2, bh*0.85 + 0.25); ctx.lineTo(-bw*0.85, bh*0.6 + 0.25); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bw*0.85, bh*0.6); ctx.lineTo(legSpan - 0.2, bh*0.85); ctx.lineTo(legSpan - 0.2, bh*0.85 + 0.25); ctx.lineTo(bw*0.85, bh*0.6 + 0.25); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // --- TOP HATCH ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-0.9, -bh - 0.4, 1.8, 0.55, 0.2);
+    ctx.fillStyle = '#4a4f5a';
+    ctx.fill();
+    ctx.strokeStyle = '#8a8f9a';
+    ctx.lineWidth = 0.08;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawLeg(ctx, x1, y1, x2, y2, angle, color){
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.28;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x1, y1, 0.2, 0, Math.PI*2);
+    ctx.fillStyle = '#d4b24a';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEngineFlame(ctx, nozzleY, t){
+    const flick = 0.85 + 0.15*Math.sin(t*22) + 0.08*Math.sin(t*37);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const flameH = 3.6 * flick;
+    const flameW = 1.15 * flick;
+    const grad = ctx.createLinearGradient(0, nozzleY, 0, nozzleY + flameH);
+    grad.addColorStop(0, 'rgba(255, 245, 220, 0.95)');
+    grad.addColorStop(0.18, 'rgba(255, 180, 60, 0.85)');
+    grad.addColorStop(0.4, 'rgba(255, 120, 20, 0.6)');
+    grad.addColorStop(0.7, 'rgba(255, 60, 10, 0.25)');
+    grad.addColorStop(1, 'rgba(255, 40, 0, 0)');
+    ctx.beginPath();
+    ctx.moveTo(-flameW, nozzleY);
+    ctx.quadraticCurveTo(-flameW*0.4, nozzleY + flameH*0.55, 0, nozzleY + flameH);
+    ctx.quadraticCurveTo(flameW*0.4, nozzleY + flameH*0.55, flameW, nozzleY);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    const coreH = flameH * 0.65;
+    const coreW = flameW * 0.45;
+    const coreGrad = ctx.createLinearGradient(0, nozzleY, 0, nozzleY + coreH);
+    coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    coreGrad.addColorStop(0.5, 'rgba(255, 220, 120, 0.7)');
+    coreGrad.addColorStop(1, 'rgba(255, 180, 60, 0)');
+    ctx.beginPath();
+    ctx.moveTo(-coreW, nozzleY);
+    ctx.quadraticCurveTo(-coreW*0.3, nozzleY + coreH*0.5, 0, nozzleY + coreH);
+    ctx.quadraticCurveTo(coreW*0.3, nozzleY + coreH*0.5, coreW, nozzleY);
+    ctx.closePath();
+    ctx.fillStyle = coreGrad;
+    ctx.fill();
+
+    const halo = ctx.createRadialGradient(0, nozzleY + flameH*0.4, 0, 0, nozzleY + flameH*0.4, flameH*0.9);
+    halo.addColorStop(0, 'rgba(255, 160, 60, 0.35)');
+    halo.addColorStop(0.5, 'rgba(255, 100, 20, 0.12)');
+    halo.addColorStop(1, 'rgba(255, 60, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, nozzleY + flameH*0.4, flameH*0.9, 0, Math.PI*2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ============================================================
+     GHOST WORLD DRAWING
+  ============================================================ */
+  function drawGhostWorld(ctx, wx, wy, scale){
+    if(!sim.prevAttempt) return;
+    const g = sim.prevAttempt;
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    const sx = wx(0), sy = wy(g.alt);
+    ctx.translate(sx, sy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#c8d6e2';
+    ctx.beginPath();
+    ctx.roundRect(-2.2, -1.8, 4.4, 3.6, 0.5);
+    ctx.fill();
+    ctx.strokeStyle = '#c8d6e2';
+    ctx.lineWidth = 0.3;
+    ctx.beginPath();
+    ctx.moveTo(-2, 1.8); ctx.lineTo(-3.2, 4.2);
+    ctx.moveTo(2, 1.8); ctx.lineTo(3.2, 4.2);
+    ctx.stroke();
+    ctx.restore();
+
+    // ghost trail
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.strokeStyle = '#ffd36b';
+    ctx.lineWidth = Math.max(0.8, scale*0.12);
+    ctx.beginPath();
+    ctx.moveTo(wx(0), wy(START_ALT));
+    ctx.lineTo(wx(0), wy(g.alt));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ============================================================
+     PARTICLES WORLD DRAWING
+  ============================================================ */
+  function drawParticlesWorld(ctx, wx, wy, scale){
+    // Dust
+    ctx.save();
+    sim.dust.forEach(p => {
+      const a = p.alpha * (1 - p.age/p.life);
+      const sx = wx(p.x), sy = wy(-p.y); // p.y is negative upward
+      const sr = p.size * scale;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI*2);
+      ctx.fillStyle = p.color + a + ')';
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Explosion
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    sim.explosion.forEach(p => {
+      const a = p.alpha * (1 - p.age/p.life);
+      const sx = wx(p.x), sy = wy(-p.y);
+      const sr = p.size * scale * (1 + p.age*2.2);
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue}, 95%, 60%, ${a})`;
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Sparks
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    sim.sparks.forEach(p => {
+      const a = p.alpha * (1 - p.age/p.life);
+      const sx = wx(p.x), sy = wy(-p.y);
+      const lx = wx(p.x - p.vx*p.len*0.05), ly = wy(-(p.y - p.vy*p.len*0.05));
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(lx, ly);
+      ctx.strokeStyle = `rgba(255, 220, 140, ${a})`;
+      ctx.lineWidth = Math.max(1, scale*0.25);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Debris
+    ctx.save();
+    sim.debris.forEach(p => {
+      const a = 1 - p.age/p.life;
+      const sx = wx(p.x), sy = wy(-p.y);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.fillStyle = p.color;
+      const sz = p.size * scale;
+      ctx.fillRect(-sz, -sz*0.6, sz*2, sz*1.2);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  /* ============================================================
+     VIGNETTE
+  ============================================================ */
+  function drawVignette(ctx){
+    const grad = ctx.createRadialGradient(W*0.5, H*0.55, H*0.2, W*0.5, H*0.55, H*0.95);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(0.65, 'rgba(0,0,0,0.12)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.65)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  /* ============================================================
+     HUD UPDATE
+  ============================================================ */
+  const altValEl = document.getElementById('altVal');
+  const vsValEl = document.getElementById('vsVal');
+  const ignValEl = document.getElementById('ignVal');
+  const engValEl = document.getElementById('engVal');
+  const timeValEl = document.getElementById('timeVal');
+  const statusValEl = document.getElementById('statusVal');
+  const altMarker = document.getElementById('altMarker');
+  const ignLine = document.getElementById('ignLine');
+  const ignLabel = document.getElementById('ignLabel');
+
+  function updateHUD(){
+    altValEl.innerHTML = sim.alt.toFixed(2) + ' <small>m</small>';
+    vsValEl.innerHTML = sim.vel.toFixed(2) + ' <small>m/s</small>';
+    ignValEl.innerHTML = sim.ignitionAlt.toFixed(1) + ' <small>m</small>';
+    timeValEl.innerHTML = sim.time.toFixed(2) + ' <small>s</small>';
+
+    // Engine status
+    if(sim.engineFiring && !sim.engineCut){
+      engValEl.textContent = 'FIRING';
+      engValEl.className = 'val eng';
+    } else if(sim.engineCut){
+      engValEl.textContent = 'CUTOFF';
+      engValEl.className = 'val cut';
+    } else {
+      engValEl.textContent = 'STANDBY';
+      engValEl.className = 'val';
+    }
+
+    // Status
+    if(sim.finished){
+      statusValEl.textContent = sim.outcome === 'success' ? 'LANDED' : 'IMPACT';
+      statusValEl.className = 'v ' + (sim.outcome === 'success' ? 'ok' : 'bad');
+    } else if(sim.running){
+      statusValEl.textContent = sim.phase === 'engine' ? 'BURN' : 'DESCENT';
+      statusValEl.className = 'v';
+    } else {
+      statusValEl.textContent = 'READY';
+      statusValEl.className = 'v';
+    }
+
+    // Altitude marker: map altitude 0..100 to 0..100% (top=100m, bottom=0m)
+    const pct = 100 - Math.min(100, Math.max(0, sim.alt / START_ALT * 100));
+    altMarker.style.top = pct + '%';
+
+    // Ignition line
+    const ignPct = 100 - Math.min(100, Math.max(0, sim.ignitionAlt / START_ALT * 100));
+    ignLine.style.top = ignPct + '%';
+    ignLabel.style.top = ignPct + '%';
+    ignLabel.textContent = sim.ignitionAlt.toFixed(1);
+  }
+
+  /* ============================================================
+     UI EVENTS
+  ============================================================ */
+  const ignSlider = document.getElementById('ignSlider');
+  const ignNum = document.getElementById('ignNum');
+  const ignDisplay = document.getElementById('ignDisplay');
+  const launchBtn = document.getElementById('launchBtn');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovSub = document.getElementById('ovSub');
+  const ovIgn = document.getElementById('ovIgn');
+  const ovTouch = document.getElementById('ovTouch');
+  const retryBtn = document.getElementById('retryBtn');
+  const muteBtn = document.getElementById('muteBtn');
+
+  function syncIgnUI(val){
+    val = Math.min(100, Math.max(0, val));
+    sim.ignitionAlt = val;
+    ignSlider.value = val.toFixed(1);
+    ignNum.value = val.toFixed(1);
+    ignDisplay.textContent = val.toFixed(1) + ' m';
+    updateHUD();
+  }
+
+  ignSlider.addEventListener('input', () => {
+    syncIgnUI(parseFloat(ignSlider.value));
+  });
+  ignNum.addEventListener('change', () => {
+    let v = parseFloat(ignNum.value);
+    if(isNaN(v)) v = 20.0;
+    syncIgnUI(v);
+  });
+  ignNum.addEventListener('input', () => {
+    let v = parseFloat(ignNum.value);
+    if(!isNaN(v) && v >= 0 && v <= 100){
+      sim.ignitionAlt = v;
+      ignSlider.value = v.toFixed(1);
+      ignDisplay.textContent = v.toFixed(1) + ' m';
+      updateHUD();
+    }
+  });
+
+  launchBtn.addEventListener('click', () => {
+    if(sim.running || sim.finished) return;
+    playClick();
+    startMission();
+  });
+
+  retryBtn.addEventListener('click', () => {
+    playClick();
+    hideOverlay();
+    resetSim(true);
+  });
+
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? 'SOUND: OFF' : 'SOUND: ON';
+    if(muted){
+      stopEngineLoop();
+    } else if(sim.engineFiring && !sim.engineCut){
+      startEngineLoop();
+    }
+  });
+
+  /* ============================================================
+     OVERLAY
+  ============================================================ */
+  function showOverlay(){
+    ovTitle.textContent = sim.outcome === 'success' ? 'MISSION SUCCESS' : 'MISSION FAILED';
+    ovTitle.className = 'title ' + (sim.outcome === 'success' ? 'success' : 'fail');
+    ovSub.textContent = sim.outcome === 'success' ? 'TOUCHDOWN CONFIRMED' : 'IMPACT EVENT';
+    ovIgn.innerHTML = sim.ignitionAlt.toFixed(2) + ' <small>m</small>';
+    ovTouch.innerHTML = sim.touchdownSpeed.toFixed(2) + ' <small>m/s</small>';
+    overlay.classList.add('show');
+  }
+  function hideOverlay(){
+    overlay.classList.remove('show');
+  }
+
+  /* ============================================================
+     RESET / START
+  ============================================================ */
+  function resetSim(keepPrev){
+    // Save previous attempt ghost
+    if(sim.finished){
+      sim.prevAttempt = { alt: sim.alt, ignitionAlt: sim.ignitionAlt, touchdownSpeed: sim.touchdownSpeed };
+    }
+    sim.alt = START_ALT;
+    sim.vel = START_VEL;
+    sim.time = 0;
+    sim.engineFiring = false;
+    sim.engineCut = false;
+    sim.landed = false;
+    sim.crashed = false;
+    sim.outcome = null;
+    sim.touchdownSpeed = 0;
+    sim.running = false;
+    sim.finished = false;
+    sim.phase = 'ready';
+    sim.padGlow = 0;
+    sim.shake = 0;
+    sim.dust = [];
+    sim.explosion = [];
+    sim.sparks = [];
+    sim.debris = [];
+    sim.settleTimer = 0;
+    sim.successTonePlayed = false;
+    sim.failTonePlayed = false;
+    stopEngineLoop();
+    launchBtn.disabled = false;
+    launchBtn.textContent = 'LAUNCH';
+    updateHUD();
+  }
+
+  function startMission(){
+    ensureAudio();
+    resetSim(false);
+    sim.running = true;
+    sim.phase = 'descend';
+    launchBtn.disabled = true;
+    launchBtn.textContent = 'DESCENT';
+    hideOverlay();
+    updateHUD();
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  syncIgnUI(20.0);
+  resetSim(false);
+  updateHUD();
+
+  // Start render loop
+  requestAnimationFrame(render);
+
+  // Ensure audio initialized on first interaction
+  ['click','touchstart','keydown'].forEach(ev => {
+    window.addEventListener(ev, () => { ensureAudio(); }, { once: true });
+  });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+You are a creative game developer, physics programmer and visual designer.
+
+Build LAST BURN, a beautiful, cinematic and fully playable lunar landing game in a single self-contained HTML file.
+
+The game should look like a polished indie game that people would genuinely want to play.
+
+CREATIVE DIRECTION
+
+The year is 2087. A lunar lander is approaching the surface of the Moon. Its automatic landing computer has failed. The pilot has one opportunity to fire the engine.
+
+Create a cinematic side-view lunar environment featuring:
+
+- A breathtaking blue Earth hanging in the distant black sky, with visible oceans, continents, clouds and atmospheric glow.
+- A deep star field with subtle variations in brightness.
+- Multiple layers of procedurally generated lunar mountains, craters and rocky terrain.
+- A detailed gold-foil lunar lander with landing legs, windows, antennae, mechanical components and navigation lights.
+- A landing pad with illuminated guidance lights.
+- Animated engine exhaust, glowing particles and lunar dust during descent.
+- A smooth cinematic camera that follows the spacecraft and gradually zooms in as it approaches the surface.
+
+Give the game a premium aerospace aesthetic. Use beautiful typography, refined instrumentation, subtle motion and a coherent colour palette.
+
+Make the environment feel vast, atmospheric and alive.
+
+GAMEPLAY
+
+The player has exactly ONE decision to make.
+
+At what altitude should the lander ignite its engine?
+
+Before starting, allow the player to select the ignition altitude using both a slider and an editable numerical input, from 0 to 100 metres in increments of 0.1 metres.
+
+The default value is 20.0 metres.
+
+Pressing LAUNCH commits the decision and begins the simulation.
+
+There is no manual steering and no additional engine control.
+
+PHYSICS
+
+Implement the following simplified physics accurately.
+
+- Starting altitude: 100 metres above the landing pad.
+- Starting downward velocity: 8 metres per second.
+- Lunar gravitational acceleration: 1.6 metres per second squared downward.
+- At the selected ignition altitude, the engine fires.
+- While firing, the NET acceleration is 4 metres per second squared upward. This already accounts for gravity.
+- The engine continues firing until either the lander touches the ground or its downward velocity reaches zero, whichever happens first.
+- If the lander stops above the surface, the engine shuts down permanently and the lander falls again under lunar gravity.
+- There is no second ignition.
+- Ignore air resistance.
+
+A touchdown speed of 2.0 metres per second or less is a successful landing.
+
+Anything faster is a crash.
+
+Use accurate constant-acceleration equations, with precise handling of ignition, engine cutoff and ground contact. The simulation must be independent of frame rate.
+
+Do not artificially adjust the trajectory, provide automatic assistance, or clamp the impact velocity before evaluating the result.
+
+Do not calculate or reveal the correct ignition altitude to the player.
+
+USER INTERFACE
+
+Create an elegant mission-control interface showing:
+
+- Live altitude
+- Live vertical speed
+- Selected ignition altitude
+- Engine status
+- Mission elapsed time
+- A visual altitude indicator
+- A clear LAUNCH button
+
+Keep the main gameplay area large and unobstructed.
+
+Display measurements in metres and seconds.
+
+OUTCOMES
+
+On a successful landing:
+- Show the landing legs making contact.
+- Allow dust particles to settle.
+- Illuminate the landing pad.
+- Display a satisfying MISSION SUCCESS sequence.
+
+On a crash:
+- Create a dramatic impact with an explosion, sparks, debris, dust and subtle camera shake.
+- Make debris follow believable trajectories.
+- Display a cinematic MISSION FAILED sequence.
+
+After either outcome, display the selected ignition altitude and actual touchdown speed to two decimal places.
+
+Include a RETRY button that resets the simulation while retaining the previous ignition altitude for adjustment.
+
+If practical, show a faint ghost of the previous attempt during the next descent.
+
+AUDIO
+
+Use the Web Audio API to synthesise subtle cockpit sounds, button interactions, engine ignition, impact sounds and a landing confirmation tone. Include a mute toggle. Begin audio only after user interaction.
+
+TECHNICAL REQUIREMENTS
+
+- Deliver exactly one complete HTML file.
+- Use HTML, CSS, JavaScript and Canvas 2D.
+- All code and assets must be self-contained.
+- Generate all graphics procedurally.
+- No external libraries, images, fonts, APIs or network requests.
+- Support desktop and mobile browsers.
+- Optimise for a 16:9 desktop display.
+- Use requestAnimationFrame for smooth animation.
+- The game must work immediately when opened locally in a browser.
+- Prioritise accurate physics, functional gameplay and visual polish.
+- Complete the implementation in one pass.
+- Do not include placeholders or unfinished features.
+
+Return only the complete HTML code, starting with <!DOCTYPE html> and ending with </html>.
+
+No explanations, no planning commentary and no markdown fences.

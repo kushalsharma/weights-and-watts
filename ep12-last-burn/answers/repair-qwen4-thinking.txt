@@ -1,0 +1,464 @@
+We need to write a replacement `physStep(h)` that handles exact constant-acceleration physics with sub-step event detection, frame-rate independent, for ignition settings 0..100 m (fractional), starting alt 100, v=8 down, gravity 1.6 down, thrust net -4 (upward) when engine on.
+
+Key physics: descent, v positive downward. alt decreases at v. Ignition when alt <= ign (descending through selected altitude). During thrust, net accel a = -4 (i.e., dv/dt = -4, decelerating downward speed at 4 m/s²). Thrust ends at ground contact or when v <= 0 (downward speed reaches zero). If ship stops above ground, engine permanently spent, gravity takes over (a=+1.6 down), then continues falling to ground.
+
+Events inside a time step:
+- Ignition event: alt crosses ign during step (only if engine not yet on). Compute time to reach ign altitude.
+- Engine cutoff: v reaches 0 during thrust (if alt > 0 at that moment).
+- Ground contact: alt reaches 0.
+
+Also handle: ignition at alt exactly <= ign at start (immediate ignition, e.g., ign=100 → ignition at t=0 start? Start alt 100, v 8. If ign=100, alt<=ign at t=0 → immediate ignition). Contact coincident with ignition (ign=0: ship reaches alt 0... but wait with ign=0, does it ignite at ground? alt <= 0 means at ground contact. Then contact coincident with ignition — thrust for zero time, impact speed = sqrt(8²+2*1.6*100)=sqrt(64+320)=sqrt(384)≈19.6 → crash. Actually with ign=0, ignition triggers when alt<=0, i.e., contact coincident with ignition. So handle order: check ignition at start of step (alt<=ign), then integrate; when alt<=0, contact.
+
+Also ign could be > 100? No, 0..100.
+
+Frame timing independence: the original uses fixed substep 1/240 but the physics step should be exact regardless. The function should use exact equations so results independent of h.
+
+Also ghost sampling: push when S.t-lastGT>=.033 — preserve.
+
+Audio: engineSndOn/Off, humStart is in launch, humStop at contact. shakeA on ignition. Effects: successFX, crashFX(spd).
+
+State conventions: S.alt, S.v (downward positive), S.t, S.engine, S.touchV, S.state.
+
+Retry: resetSim resets things; physStep must not carry state beyond S.
+
+Also note: "Account for elapsed time through touchdown" — S.t should accumulate through the step, including partial time until touchdown event within the step. So S.t += time to contact if contact happens mid-step.
+
+Edge: what if ignition happens exactly when v becomes 0? E.g., cutoff coincident with ignition altitude — engine turns on and v<=0 → engine off immediately? Order matters: "Thrust ends at ground contact or when downward speed reaches zero, whichever happens first." If ignition occurs at same instant v=0... The ship ignites (engine on), then thrust ends at v<=0 → engine permanently spent. That's fine.
+
+What about ign above current alt? At t=0 alt=100; ign=100 → immediate. ign=100.5 not allowed.
+
+Algorithm for one step of size h:
+
+```
+function physStep(h){
+  // local time cursor
+  let t0=S.t;
+  let alt=S.alt, v=S.v;
+  let eng=S.engine;
+  let remaining=h;
+  // loop processing events
+  while(remaining>0){
+    // Determine if ignition should trigger now (before moving)
+    if(!eng && alt<=S.ign){
+      eng=true; engineSndOn(); shakeA=Math.max(shakeA,3);
+      // continue; engine on from this instant
+    }
+    // a
+    const a = eng ? -4 : 1.6;
+    // Candidate event times within remaining:
+    // 1) ignition crossing: alt reaches S.ign (if !eng and v>0... if v<=0? v can't be <=0 while descending pre-engine except... before engine v starts 8 and grows, so v>0. But after engine cutoff (engine spent), v>0 again. If !eng because engine spent, could alt<=ign? Ignition triggers only once: "When descending through the selected altitude, ignite once." So after engine spent, no re-ignition. Need a flag? S.engine=false both when cutoff and when spent. Hmm.
+```
+
+Important: "ignite once" — the original code checks `!S.engine && S.alt<=S.ign`. After engine cutoff (v<=0 above ground), engine=false; if alt still > ign (it is, since it cut off above... wait cutoff happens when v<=0 during thrust; alt at cutoff could be > ign or... ignition at ign, thrust decelerates; v reaches 0 at some altitude above ign (since it was moving down through ign with v>0, decelerating, it stops above ign). Then engine spent, gravity takes over, falling from rest; alt decreases but stays above ign? It falls from cutoff altitude which is > ign, so alt > ign until contact. So `!S.engine && alt<=S.ign` won't retrigger because alt>ign during the fall. Good. But what if cutoff exactly at ign? Can't happen with v>0 at ign and decel: v=0 only after traveling distance v²/(2*4) below ign, i.e., alt < ign. So cutoff altitude < ign. Then falling from there, alt decreases below ign again — but engine spent. Original code would re-ignite! Wait: after cutoff, engine=false, alt < ign (stopped below ignition altitude? Let's check: ignition at alt=ign with v>0. Thrust decel 4. Stops after distance d = v²/8 below, so alt_cut = ign - d < ign. Then gravity pulls down from rest; alt decreases from alt_cut < ign. Original check `!S.engine && S.alt<=S.ign` → true → re-ignite! That's a bug in original? But wait, original also has the cutoff condition `S.engine&&S.v<=0&&S.alt>0` → engine=false. Then next step: `!S.engine && S.alt<=S.ign` → alt <= ign (true since alt_cut<ign) → re-ignite. Hmm, so original re-ignites after cutoff. Is that intended? The brief says "ignite once" and "If the ship stops above ground, the engine is permanently spent for this flight and gravity takes over immediately. No hovering or second burn."
+
+So we need a flag to know engine has fired. But we can only use S fields? S has engine boolean. We could use a closure variable? Helpers inside the function... but state must persist across calls. We can use a property on S? "Preserve state conventions" — adding a property might be okay, but resetSim doesn't reset it. Hmm. On reset, S.engine=false, and S.ign may change. If we add S.fired, resetSim won't clear it. Problem.
+
+Alternative: derive from physics. Can we infer "already fired" without extra state? Note after cutoff, v=0 exactly (original sets S.v=0). Then gravity accelerates: v>0. Re-ignition condition alt<=ign. Hmm.
+
+But wait — can we detect? The cutoff sets v=0 and alt<ign. After that, falling. At the moment of re-ignition check, alt<=ign and !engine. We can't distinguish from initial descent.
+
+Options: use a module-level variable via closure? The function declaration is standalone; helpers inside. Could use a property on the function itself, e.g., `physStep.fired`. But resetSim doesn't reset it... However, reset sets S.alt=100 > ign always (ign<=100). If ign=100, alt=100<=ign → immediate ignition at start. We could detect "flight start" by S.t===0? resetSim sets S.t=0. physStep increments S.t+=h first. At the first step of a flight, S.t===0 before increment. So we can reset fired flag when S.t===0. But careful: retry — resetSim sets t=0, so next physStep sees t=0 → clear fired. That works! But is it robust? S.t starts 0 on launch (launch→resetSim sets t=0). Yes.
+
+Alternatively store fired on S as e.g. S.fired and initialize... but resetSim doesn't set it. Using S.t===0 detection is clean.
+
+Actually wait — can we avoid the flag entirely? Consider: after cutoff, v=0, alt<ign. Falling under gravity. Re-ignition would set engine=true, a=-4, decelerate... The original behavior: re-ignite when alt<=ign. Since alt<ign already, next step re-ignites immediately. So original does second burn — that's the bug causing suspends? Possibly.
+
+But hold on: does cutoff above ground ever happen? v at ignition: v_ign = sqrt(64 + 3.2*(100-ign)). Cutoff distance below ignition: d = v_ign²/8 = (64+3.2*(100-ign))/8 = 8 + 0.4*(100-ign). Cutoff altitude = ign - 8 - 0.4*(100-ign) = 0.6*ign - 32... let's compute: ign - 8 - 40 + 0.4*ign = 1.4*ign - 48. Cutoff above ground requires 1.4*ign - 48 > 0 → ign > 34.2857... m. So for ign > 240/7 ≈ 34.2857 m, the lander stops above ground, engine spent, falls from rest, and impact speed = sqrt(2*1.6*alt_cut) = sqrt(3.2*alt_cut).
+
+Safe if impact <= 2: alt_cut <= 4/3.2 = 1.25 m. 1.4*ign - 48 <= 1.25 → ign <= 49.25/1.4 = 35.178571... m. So ign in (34.2857, 35.1786] → stops above ground then falls, safe. ign <= 34.2857 → thrust continues to ground. Impact v² = v_ign² - 2*4*ign (decel 4 over distance ign): v_imp² = 64+3.2*(100-ign) - 8*ign = 64+320-3.2ign-8ign = 384 - 11.2*ign. Safe if <=4 → ign >= 380/11.2 = 33.928571... m.
+
+So safe range: ign ∈ [33.9286, 35.1786]. The report: 34.0 m crashes inconsistently (should be safe: 34.0 >= 33.9286 yes safe), 35.0 m suspends (35.0 in the stop-above-ground range; with re-ignition bug it could... hmm). Anyway.
+
+So we need the "fired once" logic. Use S.t===0 to clear a closure... but closure variables persist across game reloads? Function declaration is top-level; a helper variable inside function body would be re-initialized only if declared inside. We need persistent state across calls. Options:
+
+1. Property on S: S.fired. Reset issue: resetSim doesn't clear. But we can clear when S.t===0 (first step after reset). Set S.fired=true on ignition. At step start, if S.t===0 (before increment) → S.fired=false. Since t=0 only at flight start, works.
+
+2. Property on physStep function: physStep.fired — same reset logic needed.
+
+3. Derive: after cutoff, v=0 exactly. At the start of a step with !engine and v===0 and alt<ign... hmm, initial state v=8, never 0 before ignition. So condition `!eng && alt<=ign` could add `&& v>0`? After cutoff v=0, then gravity makes v>0 next step. With v>0 check: at the step right after cutoff, v=0 → no re-ignition check? But we integrate: v += 1.6*h → v>0, alt decreases... next step v>0 and alt<=ign → re-ignite. Still re-ignites.
+
+Unless we check ignition crossing via event time: ignition occurs when alt crosses ign from above. After cutoff, alt is already below ign, no crossing. So event-based: if !fired and alt > ign and alt - v*dt... crossing detection. Before engine, alt starts 100 >= ign. If alt>ign and v>0, time to reach ign: dt=(alt-ign)/v. If that's within remaining, process ignition at that time. After cutoff, alt<ign already → no crossing → no re-ignition. This handles "ignite once" naturally without a flag, as long as we only trigger on crossing (alt>ign before, alt<=ign after) or immediate (alt<=ign at start with... hmm immediate case: alt=100, ign=100 → alt<=ign at start, no crossing from above).
+
+Immediate ignition: ign=100 → at t=0, alt=100<=ign. Need to ignite. With crossing logic, alt==ign, not >ign. Time to cross = 0. So condition: if !fired && alt>=ign (>=, crossing at or below) → dt = (alt-ign)/v if v>0 else 0. If v could be 0 with alt>=ign... only at start v=8. Fine.
+
+But after cutoff, alt<ign and !fired? fired flag needed to prevent... with crossing logic: alt<ign, alt>=ign false → no ignition. alt decreases further. No re-ignition. 
+
+But wait: what about v sign? After cutoff v=0, then gravity v>0 (down). alt decreasing. alt<ign always (cutoff below ign). So no crossing. Good.
+
+What if ign=0: contact coincident with ignition. alt reaches 0; ign=0. Crossing: alt>0 initially, alt>=ign(0) true with dt=(alt-0)/v. Contact also at alt=0. Order: which event first? Ignition at alt=0 and contact at alt=0 coincide. Brief says handle "contact coincident with ignition". If ignition at alt 0, thrust for zero duration → impact speed = freefall speed ≈19.6 → crash. Either way crash. But engine sound on then immediately off; fine.
+
+Now, do we still need a fired flag? Consider scenario: ignition at ign, thrust until v<=0 (cutoff) or contact. During thrust, engine=true. Cutoff sets engine=false. After cutoff, alt<ign → no crossing → no re-ignition. During initial descent before ignition, alt>ign (or ==) → crossing → ignite once (engine=true after). Then no more crossing checks since eng true. After cutoff, eng false but alt<ign. Good. So no flag needed! The crossing-based approach inherently gives "ignite once".
+
+Edge: ign=100, alt=100=ign at start → dt=0 → ignite at t0. Good.
+
+Edge: what if v<=0 while !eng and alt>=ign? Only at t=0 v=8. Not an issue. But guard: if v===0 and alt===ign... only ign=100 start. dt=0.
+
+Now also: during thrust, could alt cross ign again? alt<ign during thrust (moving down). No.
+
+Now the step algorithm with events:
+
+```
+function physStep(h){
+  let rem=h;
+  // local vars
+  let alt=S.alt, v=S.v, eng=S.engine, t=S.t;
+  while(rem>1e-12){
+    const ign=S.ign;
+    let a = eng ? -4 : 1.6;
+    // event times
+    // ignition crossing (if !eng and alt>=ign and v>0... v could be 0? handle)
+    let tIgn=Infinity;
+    if(!eng && alt>=ign){
+      // time until alt reaches ign: alt - v*dt = ign → dt=(alt-ign)/v (v>0)
+      tIgn = v>0 ? (alt-ign)/v : 0;
+    }
+    // engine cutoff: v reaches 0 under a=-4: v - 4*dt = 0 → dt=v/4 (v>0)
+    let tCut=Infinity;
+    if(eng && v>0){ tCut = v/4; }
+    // ground: alt - v*dt = 0 → dt=alt/v (v>0)
+    let tGnd=Infinity;
+    if(v>0){ tGnd = alt/v; }
+    // also if v<=0 and a... during thrust v>0 always until cutoff. Pre-engine v>0. Post-spent v>=0.
+    // pick earliest event <= rem
+    let te = Math.min(tIgn, tCut, tGnd, rem);
+    // advance
+    if(te===rem){
+      // advance full remaining, no event (or event exactly at end — handle by treating as event at te then remaining 0)
+    }
+    ...
+  }
+}
+```
+
+Simpler: compute te = min(tIgn,tCut,tGnd,rem). Advance state by te: t+=te; alt -= v*te + 0.5*a*te²; v += a*te. Then if te<rem (an event occurred strictly inside), process event; loop continues with rem-=te. If te===rem, advance and done — but if the event equals rem exactly, we should still process it? If tGnd===rem, contact at end of step: alt becomes 0, we should register touchdown with this step. If we just advance and exit, alt=0 but no contact processing. So better: process events at te even when te===rem, then remaining becomes 0 and loop ends.
+
+Restructure:
+
+```
+while(true){
+  compute a, event times;
+  let te=Math.min(tIgn,tCut,tGnd,rem);
+  // integrate over te
+  t+=te; alt=alt - v*te + 0.5*a*te*te; v+=a*te; rem-=te;
+  // snap exact? floating errors: alt might be -1e-16 etc.
+  if(te===tGnd && tGnd<=rem_before? ...
+```
+
+Careful: events at te===rem should be processed (they're within the step, at its boundary). Events with te<rem processed and loop continues. Since we subtract rem, after processing an event with te===rem, rem=0, loop condition rem>0 ends.
+
+But floating point: te computed as min of candidates; if tGnd===rem exactly, fine. If tGnd slightly less due to fp, still processed. If tGnd slightly greater than rem (e.g., alt/v = rem + 1e-17), then te=rem, advance, alt≈0 but alt<=0 check? After advancing, alt might be tiny positive. Then loop ends, no contact. Next step handles. That's fine — frame independence: contact time determined exactly, sub-step resolution... but the requirement "Results must be independent of frame timing" — with exact event handling, impact speed computed from exact equations. If contact occurs at te slightly less than rem, we process contact exactly. If slightly more, next step. Impact speed: v at contact computed via v² = v0² + 2*a*distance, or v += a*te. To be exact, better to compute impact speed from energy: v_imp = sqrt(max(0, v0² + 2*a*d)) where d = distance fallen. Since a constant and distance alt→0. Actually v at contact: v² = v_at_eventstart² + 2*a*(alt) (a in downward-positive convention: v² = v0² + 2*a*Δalt where Δalt = alt - 0 = alt, a downward accel). For gravity a=1.6: v_imp² = v0²+3.2*alt. For thrust a=-4: v² = v0² - 8*alt.
+
+Using kinematic update v+=a*te with te=alt/v0 gives v = v0 - 4*alt/v0... for thrust: v = v0 - 4*alt/v0. Check: v² = v0² - 8*alt + 16alt²/v0². Slight fp error. Better to compute directly: when contact event, v_imp = sqrt(v0*v0 + 2*a*alt) with sign: if v0>=0 (descending), v_imp positive. Use Math.sqrt(Math.max(0,...)). That's exact-ish.
+
+Similarly cutoff: v=0 exactly (set to 0). Ignition: alt=ign exactly, v = v0 + a*te or sqrt? v at ignition: v0 + 1.6*te; te=(alt-ign)/v0. Could compute v=sqrt(v0²+3.2*(alt-ign)) for exactness. Either fine; use direct kinematic with snapping: alt=ign; v = sqrt(v0²+2*1.6*(alt-ign))... but alt-ign could be 0 → v=v0. Fine.
+
+Ground: alt=0; v=sqrt(v0²+2*a*alt) (a=-4 thrust or 1.6 gravity). v0>0 descending. If v0²+2*a*alt could be negative? During thrust, if v0² < 8*alt, cutoff would occur before ground (tCut < tGnd), so contact during thrust implies v0² >= 8*alt... equality means cutoff coincident with ground. Then v_imp=0 → safe. Handle: if tCut===tGnd, cutoff first or contact first? "Thrust ends at ground contact or when downward speed reaches zero, whichever happens first." Coincident — either way v=0 at ground → safe landing, engine off. Order: if we process cutoff first, engine off, then contact at alt=0 v=0 → landed. If contact first, contact with v=0 → landed. Same result. Good.
+
+Ignition coincident with cutoff: v=0 at alt=ign? Can't happen pre-engine (v>0 pre-engine). During thrust alt<ign. So no.
+
+Ignition coincident with ground: ign=0, alt=0. tIgn=0 (alt>=ign, v>0, dt=0). Also tGnd=0. Tie. Process ignition first (ignition check before ground?) — order in min selection: if tie, choose... If we process ignition at te=0: eng=true, alt=0, v unchanged. Then next loop iteration: contact tGnd=0 → contact with v=19.6, engine on → crash. Engine sound on then off. Fine. If contact first: crash, engine never on. touchV same. Either fine. But engineSndOn then humStop... engineSndOff at contact. Fine.
+
+Now event processing:
+
+```
+if(te===tGnd){ // contact (tGnd<=tIgn,tCut)
+  alt=0; 
+  const spd=Math.sqrt(Math.max(0, v*v + 2*a*alt_before?)) 
+```
+
+Hmm careful: compute spd from values at event start (v0, alt0, a) and distance alt0. Let me keep v0, alt0 at top of iteration.
+
+```
+const v0=v, alt0=alt;
+...
+if(te===tGnd){
+  v=Math.sqrt(Math.max(0,v0*v0+2*a*alt0)); // a is accel during this segment
+  alt=0;
+  S.t=t; S.alt=0; S.v=v; S.engine=false;
+  engineSndOff(); humStop();
+  S.touchV=v;
+  if(v<=2.0){S.state='landed';S.padLit=true;successFX();}
+  else{S.state='crashed';crashFX(v);}
+  resultT=0;resultShown=false;
+  break; // state no longer descent; caller breaks loop
+}
+else if(te===tIgn){
+  // v at ignition
+  v=Math.sqrt(v0*v0+2*1.6*(alt0-ign)); // alt0>=ign
+  alt=ign; eng=true;
+  engineSndOn(); shakeA=Math.max(shakeA,3);
+  // continue loop
+}
+else if(te===tCut){
+  v=0; alt=alt0 - v0*te + 0.5*(-4)*te*te; // = alt0 - v0²/8
+  eng=false; engineSndOff();
+  // continue: now gravity, v=0, alt>0
+}
+else { // te===rem, no event
+  alt=alt0 - v0*rem + 0.5*a*rem*rem;
+  v=v0+a*rem;
+  t+=rem;
+  break;
+}
+```
+
+Wait, but if te===tGnd and tGnd===rem, we process contact and break — good, time accounted through touchdown.
+
+If te is an interior event (te<rem), rem-=te, t+=te, continue.
+
+Tie handling: Math.min picks; need deterministic priority. Use: contact priority? Consider tIgn===tGnd (ign=0 case): both 0. We want... either. Consider tCut===tGnd: either. Consider tIgn===tCut: impossible as argued. So priority: check tIgn first? If tIgn===tGnd===0: process ignition, then next iteration contact. Engine on at alt 0, then contact → engine off, crash. Fine.
+
+But subtle: if tIgn===tGnd and we process ignition first with te=0, then loop again with same rem, tGnd=0 → contact. Fine.
+
+What about v===0 with !eng and alt>=ign (post-spent? no, post-spent alt<ign). At t=0 v=8. During... fine. Guard tIgn: if(!eng && alt>=ign){ tIgn = v>0 ? (alt-ign)/v : 0; } — if v===0 and alt===ign (ign=100, alt=100, v=8 not 0). Fine.
+
+tGnd: v>0 required; if v===0 and alt===0? Contact already processed. If v===0, alt>0 (post-cutoff): tGnd=Infinity; but wait, post-cutoff v=0, a=1.6, alt>0. Events: tCut: eng false → Infinity. tGnd: v>0 false → Infinity. tIgn: alt<ign → Infinity. So no event; te=rem; advance full step with gravity. Good.
+
+But hold on: post-cutoff, v=0, we advance v+=1.6*rem. Fine.
+
+Another subtlety: during thrust, v>0 until cutoff. tCut=v/4. tGnd=alt/v. tIgn: eng true → Infinity. Good.
+
+Pre-engine: a=1.6, v>0. tIgn=(alt-ign)/v. tGnd=alt/v. tCut: eng false → Infinity. If tIgn < tGnd → ignition first. Since ign < alt... if ign < alt and v>0, tIgn = (alt-ign)/v < alt/v = tGnd. So ignition always before ground when alt>ign>... unless ign=0 and alt>0: tIgn=alt/v=tGnd tie. Handled.
+
+Now the "fired once" concern again with crossing logic: after cutoff, alt<ign, eng=false. Next iteration: tIgn: alt>=ign? alt<ign → false. Good, no re-ignition. 
+
+But wait: what if cutoff happens exactly at alt===ign? Shown impossible (cutoff strictly below ign when v>0 at ign). If v=0 at ignition... only ign=100 start with v=8. Fine.
+
+What about ign such that ignition happens, thrust, cutoff, then... all good.
+
+Edge: ign=100, immediate ignition at t=0, te=0. Process: v=sqrt(64+0)=8, alt=100, eng=true. Loop continues with same rem. Good.
+
+Edge: what if S.ign is fractional, e.g., 34.5. Fine.
+
+Now, "Results must be independent of frame timing": the update loop uses fixed hs=1/240 substeps, but the requirement says the physics step must be exact regardless of h. Our event-based approach is exact for any h. Also ghost sampling: `if(S.t-lastGT>=.033)` — preserve. But note: on contact, we break before ghost sampling? Original samples after contact processing (S.t includes h, alt=0). In our version, after contact we should still do ghost sampling? Original code: contact handling then ghost push at end. To preserve, after break do ghost push. Let's structure:
+
+```
+function physStep(h){
+  let rem=h;
+  let alt=S.alt, v=S.v, eng=S.engine, t=S.t;
+  let done=false;
+  while(rem>0 && !done){
+    const ign=S.ign;
+    const a=eng?-4:1.6;
+    const v0=v, alt0=alt;
+    let tIgn=Infinity, tCut=Infinity, tGnd=Infinity;
+    if(!eng && alt>=ign) tIgn = v>0 ? (alt-ign)/v : 0;
+    if(eng && v>0) tCut = v/4;
+    if(v>0 && alt>0) tGnd = alt/v; // alt>0 always here
+    let te=Math.min(tIgn,tCut,tGnd,rem);
+    // advance time
+    t+=te; rem-=te;
+    if(te===tGnd){
+      v=Math.sqrt(Math.max(0,v0*v0+2*a*alt0));
+      alt=0; eng=false;
+      S.t=t;S.alt=0;S.v=v;S.engine=false;
+      engineSndOff();humStop();
+      S.touchV=v;
+      if(v<=2.0){S.state='landed';S.padLit=true;successFX();}
+      else{S.state='crashed';crashFX(v);}
+      resultT=0;resultShown=false;
+      done=true;
+    } else if(te===tIgn){
+      v=Math.sqrt(v0*v0+3.2*(alt0-ign));
+      alt=ign; eng=true;
+      engineSndOn(); shakeA=Math.max(shakeA,3);
+    } else if(te===tCut){
+      alt=alt0 - v0*te - 2*te*te; // 0.5*(-4)*te² = -2te²
+      v=0; eng=false;
+      engineSndOff();
+    } else {
+      alt=alt0 - v0*rem0... 
+```
+
+Careful: in the no-event branch, te===rem (the rem value before subtraction). I already subtracted. Let me keep remSub. Better: compute te, then `const adv=te; t+=adv; rem-=adv;` and in no-event branch use alt0,v0,adv: alt=alt0-v0*adv+0.5*a*adv*adv; v=v0+a*adv.
+
+But in event branches I also need t+=te (done) and alt update:
+- tIgn: alt=ign (exact snap).
+- tCut: alt=alt0 - v0*te - 2*te*te. Since te=v0/4, alt0 - v0²/4 - 2*v0²/16 = alt0 - v0²/4 - v0²/8 = alt0 - 3v0²/8? Check: distance = v0*te - 0.5*4*te² = v0²/4 - 2*(v0²/16)=v0²/4 - v0²/8 = v0²/8. Yes alt=alt0 - v0²/8. Use alt0 - v0*v0/8.
+- tGnd: alt=0, v=sqrt(v0²+2*a*alt0).
+
+Tie priority: Math.min with ties — I check tGnd first, then tIgn, then tCut. If tGnd===tIgn (ign=0), contact processed first → engine never ignites, crash at 19.6. Alternatively ignition first. Both crash. Fine.
+
+If tCut===tGnd: contact first → v=sqrt(v0²-8*alt0)=0 (since cutoff means v0²=8*alt0) → landed. Good.
+
+If tIgn===tCut: impossible.
+
+Now, one more: what if tGnd===0 at step start (alt=0)? Contact already handled at previous step (done=true, state changed). Not re-entered.
+
+What about alt slightly negative from fp? We snap alt=0 at contact. During no-event advance, alt could go slightly negative if tGnd was just above rem? Then alt<0 tiny; next step: v>0, alt>0 false → tGnd=Infinity → no event, alt decreases more negative! Bug. Guard: tGnd = alt/v if v>0 (alt could be tiny negative → tGnd negative → te negative!). Better: clamp: if v>0, tGnd = Math.max(0, alt/v)? If alt<=0 and v>0, contact should trigger: tGnd=0. Use `if(v>0) tGnd = alt>0 ? alt/v : 0;`. Then alt<=0 → contact at te=0. Good. Similarly tIgn: alt>=ign with alt possibly... alt>ign normally. If alt<ign and !eng (post-spent) → no ignition. Fine.
+
+Also during no-event advance, could alt undershoot 0 slightly? te=rem < tGnd means alt stays >0 mathematically; fp could give -1e-17. Next step tGnd=0 → contact with v computed sqrt(v0²+2*a*alt0) where alt0≈0 → v≈v0. Slight timing difference vs exact? Contact would have occurred at tGnd slightly > rem in exact math; we missed by fp epsilon. Impact speed differs by ~a*eps — negligible, and "independent of frame timing" in the sense that any h gives the same verdict. The verdict (<=2.0) could flip only if exactly at boundary within 1e-16 — acceptable. Actually to be safer, we could check after advancing: if alt<=0 → contact. But the event approach with tGnd computed from current alt handles it.
+
+Hmm, but consider h large (e.g., 1/60 with no substeps? update uses 1/240 fixed, but physStep could be called with any h per the brief). Our approach handles any h exactly.
+
+Now ghost sampling: after loop, `if(S.t-lastGT>=.033){lastGT=S.t;curGhost.push({t:S.t,alt:S.alt});}`. Preserve. Note original pushes after every step including contact step. Keep same.
+
+Also original: `S.t+=h` at start. We accumulate t through events including partial to contact. Good — "Account for elapsed time through touchdown."
+
+Cutoff event: original sets S.v=0 and engine off, sound off. We do engineSndOff(). Note at cutoff, engine sound off; then gravity. If later... no re-ignition. Good.
+
+Ignition: engineSndOn, shake. Good.
+
+Contact: engineSndOff, humStop, touchV, verdict, FX, resultT/resultShown reset. Good.
+
+One more consideration: the "fired once" — is there any path where !eng && alt>=ign after engine spent? Post-cutoff alt = alt0 - v0²/8 where v0 is v at ignition. alt_cut = ign - v0²/8 < ign. Then falling, alt decreases. So alt<ign always. Good. Unless cutoff at exactly ign (v0=0 at ignition — impossible). Good.
+
+But wait: what about ignition occurring when alt>=ign but the ship is... pre-engine only. Yes.
+
+Now what about ign=100 exactly and alt=100: tIgn=0, eng=true. Then during thrust... fine.
+
+What about ign slightly less than 100, e.g., 99.999: tIgn tiny. Fine.
+
+What about v>0 check for tIgn: pre-engine v always >0. Fine.
+
+Now, the `done` flag and caller: update loop calls physStep(hs) then checks S.state!=='descent'. Our function sets state on contact. Good.
+
+Also note original had `S.t+=h` even after landing? After state changes, loop breaks. Fine.
+
+Now write final function. Also need `Math.sqrt(Math.max(0,...))` for contact v: during thrust, v0²+2*(-4)*alt0 = v0²-8*alt0 >= 0 guaranteed if no cutoff before (tCut>=tGnd means v0/4 >= alt0/v0 → v0² >= 4alt0... wait tCut>=tGnd: v0/4 >= alt0/v0 → v0² >= 4*alt0. Hmm that gives v0²-8alt0 >= -4alt0, could be negative! Let me recheck: cutoff when v reaches 0: distance to stop = v0²/(2*4)=v0²/8. Contact before cutoff if alt0 <= v0²/8, i.e., v0² >= 8*alt0. Then v_imp² = v0² - 8alt0 >= 0. And tGnd <= tCut ⟺ alt0/v0 <= v0/4 ⟺ 4alt0 <= v0². Hmm, that's alt0 <= v0²/4, not v0²/8. Discrepancy!
+
+Distance to stop under decel 4 from v0: d = v0²/(2*4) = v0²/8. Time to stop: v0/4. Distance traveled in that time: v0*(v0/4) - 0.5*4*(v0/4)² = v0²/4 - 2*v0²/16 = v0²/4 - v0²/8 = v0²/8. OK so distance to stop is v0²/8, time v0/4. Contact before stop: alt0 <= v0²/8 ⟺ tGnd <= tCut? tGnd=alt0/v0, tCut=v0/4. alt0/v0 <= v0/4 ⟺ alt0 <= v0²/4. That's wrong — because during the fall to ground, distance isn't v0*t (deceleration). tGnd solves alt0 = v0*t - 2t². Not alt0/v0! I made an error: with acceleration, time to ground isn't alt/v.
+
+Right — ground contact time under constant acceleration: alt0 = v0*t + 0.5*a*t² → solve quadratic. For a=1.6: 0.8t² + v0 t - alt0 = 0 → t = (-v0 + sqrt(v0²+3.2*alt0))/(2*0.8) = (-v0+sqrt(v0²+3.2alt0))/1.6. For a=-4: -2t² + v0 t - alt0=0 → 2t² - v0 t + alt0=0 → t=(v0 - sqrt(v0²-8alt0))/4 (smaller root, first contact).
+
+Similarly ignition crossing: alt0 = ign solved with a (gravity pre-engine, a=1.6): 0.8t²+v0 t - (alt0-ign)=0 → t=(-v0+sqrt(v0²+3.2*(alt0-ign)))/1.6.
+
+Cutoff: t=v0/4 (v reaches 0), exact.
+
+So tGnd and tIgn need quadratic formula. Let me define helper:
+
+```
+function timeTo(v0,a,d){ // time until displacement d (downward positive) with accel a, v0>=0
+  // d = v0 t + 0.5 a t²
+  if(a===0) return d/v0;
+  const disc=v0*v0+2*a*d;
+  if(disc<0) return Infinity; // never reaches (e.g., decel before covering d)
+  const s=Math.sqrt(disc);
+  // roots: t=(-v0±s)/a
+  // for a>0: t=(-v0+s)/a (positive root)
+  // for a<0: t=(v0-s)/(-a)? Let's derive: 0.5 a t² + v0 t - d=0 → t=(-v0±sqrt(v0²+2ad))/a.
+  // a>0: (-v0+s)/a >=0 since s>=v0. Other root negative.
+  // a<0: roots: (-v0+s)/a and (-v0-s)/a. a<0: (-v0+s)/a = (s-v0)/(-a)... s<=v0 (since 2ad<0), so -v0+s<=0, divided by a<0 → >=0. (-v0-s)/a = (v0+s)/(-a) >0 larger. First contact = smaller root = (-v0+s)/a with a<0 → (s-v0)/a... let's just compute both and take min positive.
+}
+```
+
+Simpler: compute r1=(-v0+s)/a, r2=(-v0-s)/a; pick smallest non-negative. For a>0: r1=(s-v0)/a>=0, r2=-(s+v0)/a<0. For a<0: r1=(s-v0)/a = (v0-s)/(-a) >=0 (smaller), r2=(v0+s)/(-a) larger. So first root = (-v0+s)/a in both cases? For a<0: (-v0+s)/a: numerator s-v0 <=0, a<0 → >=0. Yes! So t = (s - v0)/a works for both, with a≠0. For a→0 handle separately (not needed; a is ±). Actually a=1.6 or -4 always.
+
+Check a=1.6, v0=8, alt0=100, d=100: s=sqrt(64+320)=19.5959; t=(19.5959-8)/1.6=7.2474. Check: 8*7.2474+0.8*7..2474²=57.98+42.02=100. ✓.
+
+Contact during thrust: a=-4, d=alt0, disc=v0²-8alt0. If disc<0 → ground not reachable before stop → but then cutoff occurs first (tCut). So tGnd=Infinity when disc<0. Good, handled.
+
+Ignition: a=1.6, d=alt0-ign >=0. disc=v0²+3.2d >=0. t=(s-v0)/1.6.
+
+Cutoff: t=v0/4.
+
+Now event selection: te=min(tIgn,tCut,tGnd,rem).
+
+Impact speed at contact: v_imp = v0 + a*t (a=-4 or 1.6) or sqrt(disc). Use sqrt(disc) with disc computed. For gravity: sqrt(v0²+3.2*alt0). For thrust: sqrt(v0²-8*alt0). Both = s. So v_imp = s (the sqrt). Nice: v_imp = Math.sqrt(v0*v0+2*a*alt0).
+
+Ignition speed: v_ign = sqrt(v0²+3.2*(alt0-ign)) = s. Or v0+1.6*t. Use sqrt for exactness.
+
+Cutoff: v=0, alt=alt0 - v0²/8.
+
+Now also: after cutoff, v=0, a=1.6, alt>0. Next iteration: tIgn: !eng && alt>=ign? alt<ign → no. tCut: eng false → no. tGnd: d=alt0, disc=0+3.2*alt0>0, t=(sqrt(3.2alt0)-0)/1.6. Fine.
+
+Edge: post-cutoff, could alt>=ign? alt_cut<ign strictly. Yes.
+
+Edge: what if ign=0 and tIgn=0 tie with tGnd=0? d_ign=alt0-0=alt0, tIgn = time to reach alt 0 = same as tGnd! Both equal time to ground. Tie. Priority: I check tGnd first → contact, engine never fires. Or tIgn first → ignite at alt 0 then contact. Either crash. But wait — with ign=0, is ignition supposed to happen at contact? "When descending through the selected altitude, ignite once." alt 0 is ground. Contact coincident with ignition. Result: crash at 19.6 either way. Fine.
+
+But hmm, what about ign=0 and we process tIgn first: eng=true, alt=0. Next iteration: tGnd: alt=0, d=0, t=0 → contact, v=sqrt(v0²+0)=v0. Same. Fine.
+
+Priority order in code: I'll check tIgn first? If tIgn===tGnd and tIgn processed first with te=0, engine on, then contact. Both fine. I'll pick order: tGnd, tIgn, tCut? Or tIgn, tCut, tGnd? Consider tCut===tGnd (cutoff exactly at ground): if tGnd first: contact, v=sqrt(v0²-8alt0)=0 → landed. If tCut first: v=0, alt=0, eng off; next iteration tGnd d=0 → contact v=0 → landed. Same.
+
+Consider tIgn===tCut: impossible (ignition requires !eng, cutoff requires eng).
+
+I'll order: tIgn, tCut, tGnd? If tIgn===tGnd (ign=0): ignition first, then contact. Engine fires at ground, immediately contact → crash. Sound on/off. Fine.
+
+Any case where order matters for verdict? tCut===tGnd: both give v=0. tIgn===tGnd: both give same v. So order irrelevant. 
+
+Now, also handle the case where the step starts with an event at te=0 repeatedly? E.g., ign=100: te=0 ignition, eng=true, next iteration no zero events (tCut=v/4>0, tGnd>0). Fine. Post-cutoff v=0: tGnd>0. Fine.
+
+Infinite loop risk: te=0 events processed and rem unchanged; each zero-te event changes state (eng on/off or contact). Ignition once, cutoff once. No loop.
+
+But careful: after ignition at te=0 (alt=ign), next iteration tIgn: eng true → Infinity. Good.
+
+What if alt>=ign and !eng and v===0? Only if... v=0 pre-engine impossible. Post-spent alt<ign. Skip.
+
+Now the no-event branch: alt=alt0 - v0*adv + 0.5*a*adv*adv; v=v0+a*adv. adv=te=rem. Could alt go slightly negative due to fp when tGnd≈rem? If tGnd computed exactly and rem slightly larger... te=min(...,rem). If tGnd<rem, event. If tGnd>rem (by fp), no event, alt = tiny negative? alt0 - v0*rem + 0.5a rem² with rem slightly less than tGnd → alt>0 mathematically, fp could give ±1e-16. Next step: tGnd from alt0 (tiny) → t≈0 → contact. v_imp=sqrt(v0²+2a*alt0)≈correct. Fine.
+
+Now ghost sampling placement: original pushes after physics, using S.t and S.alt. Keep at end.
+
+Also `S.t` must be updated even when no event: t+=adv. And S.alt, S.v at end: assign after loop.
+
+Structure:
+
+```
+function physStep(h){
+  const ign=S.ign;
+  let t=S.t, alt=S.alt, v=S.v, eng=S.engine, rem=h;
+  let touched=false;
+  while(rem>0 && !touched){
+    const a=eng?-4:1.6;
+    const v0=v, alt0=alt;
+    let tIgn=Infinity,tCut=Infinity,tGnd=Infinity;
+    if(!eng && alt>=ign){
+      const d=alt-ign;
+      const disc=v*v+3.2*d;
+      tIgn = disc<=0 ? 0 : (Math.sqrt(disc)-v)/1.6;
+      // if v>0 and d>0, disc>0. disc===0 only if v=0,d=0.
+    }
+    if(eng && v>0) tCut=v/4;
+    {
+      const disc=v*v+2*a*alt; // alt>=0
+      if(disc>=0){
+        const s=Math.sqrt(disc);
+        tGnd=(s-v)/a; // a≠0
+        // for a=1.6: (s-v)/1.6; a=-4: (s-v)/(-4)=(v-s)/4
+        if(tGnd<0) tGnd=0;
+      } else tGnd=Infinity;
+    }
+    let te=tIgn; if(tCut<te)te=tCut; if(tGnd<te)te=tGnd; if(rem<te)te=rem;
+    t+=te; rem-=te;
+    if(te===tGnd){
+      // contact
+      alt=0;
+      v=Math.sqrt(Math.max(0,v0*v0+2*a*alt0));
+      eng=false;
+      S.t=t;S.alt=0;S.v=v;S.engine=false;
+      engineSndOff();humStop();
+      S.touchV=v;
+      if(v<=2.0){S.state='landed';S.padLit=true;successFX();}
+      else{S.state='crashed';crashFX(v);}
+      resultT=0;resultShown=false;
+      touched=true;
+    } else if(te===tIgn){
+      v=Math.sqrt(v0*v0+3.2*(alt0-ign));
+      alt=ign; eng=true;
+      engineSndOn(); shakeA=Math.max(shakeA,3);
+    } else if(te===tCut){
+      alt=alt0 - v0*v0/8;
+      v=0; eng=false;
+      engineSndOff();
+    } else {
+      alt=alt0 - v0*te + 0.5*a*te*te;
+      v=v0+a*te;
+    }
+  }
+  S.t=t;S.alt=alt;S.v=v;S.engine=eng;
+  if(S.t-lastGT>=.033){lastGT=S.t;curGhost.push({t:S.t,alt:S.alt});}
+}
+```
+
+Wait: in contact branch I set S fields then touched=true, then after loop S.t=t etc. reassign — fine, but S.alt=0 then reassigned to alt=0. OK. Actually simpler: set local alt=0,v=v,eng=false in contact branch, let final assignment handle. But engineSndOff/humStop/FX use locals. Fine.
+
+Check tGnd formula for a=-4: (s-v)/(-4) = (v-s)/4. s=sqrt(v²-8alt) <= v. So tGnd=(v-s)/4 >=0. ✓. For a=1.6: (s-v)/1.6, s>=v → >=0 ✓.
+
+Edge: a=-4, disc<0 → tGnd=Infinity, but tCut=v/4 will be < tGnd... is tCut < time when disc hits 0? disc=0 when alt = v²/8 = stop distance. tCut=v/4 = stop time. Contact time would be... if alt > v²/8, disc<0, ground beyond stop → cutoff first. ✓.
+
+Edge: alt=0 at iteration start with v>0 (fp undershoot): disc=v², s=v, tGnd=0 → contact. ✓.
+
+Edge: tIgn when disc<=0: v=0,d=0 → t=0. But then ignition at alt=ign with v=0... only ign=100 & v=0? v=8 at start. Skip worry; formula (s-v)/1.6 with s=0,v=0 → 0. Fine, just compute directly: tIgn=(Math.sqrt(Math.max(0,v*v+3.2*d))-v)/1.6.
+
+Now check the "suspended above pad" scenario (ign=35): v at ignition: sqrt(64+3.2*65)=sqrt(64+208)=sqrt(272)=16.4924. Cutoff: alt=35 - 272/8=35-34=1.0 m. v=0. Fall from 1.0: v_imp=sqrt(3.2*1)=1.789 <=2 → landed. ✓. With original buggy re-ignition: after cutoff at alt=1, next step alt<=35 → re-ignite, a=-4, v=0 → v goes negative (upward!) → v<=0 && alt>0 → engine off... actually original: v+= -4*h → v
+
+I have thought about this long enough; time to give my answer.

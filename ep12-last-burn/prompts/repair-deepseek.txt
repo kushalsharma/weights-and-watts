@@ -1,0 +1,239 @@
+Repair the flight physics in your existing LAST BURN lunar landing game. You have one attempt. The original game is already built. Only the JavaScript physics step function may change.
+
+Playtest report across the builds: 34.0 m can crash inconsistently, and 35.0 m can leave the lander suspended above the pad. Investigate your own code. Both settings should end in a safe touchdown. The fix must work for every ignition setting from 0 to 100 m, including fractional values. Results must be independent of frame timing.
+
+Rules from the original brief:
+Start 100 m above the pad moving down at 8 m/s. Gravity accelerates downward at 1.6 m/s². When descending through the selected altitude, ignite once. During thrust the NET acceleration is 4 m/s² upward, already including gravity. Thrust ends at ground contact or when downward speed reaches zero, whichever happens first. If the ship stops above ground, the engine is permanently spent for this flight and gravity takes over immediately. No hovering or second burn. Exactly 2.0 m/s or slower at contact is safe. Use actual unrounded impact speed for the verdict.
+
+Use exact constant-acceleration equations, including events inside a time step. Account for elapsed time through touchdown. Handle immediate ignition, contact coincident with ignition or cutoff, and retry. Preserve state conventions, audio, ghost sampling and effects where present. Existing controls, caller, reset and rendering code must work unchanged. No lookup tables, hardcoded outcomes, artificial assistance or speed clamps to force a result.
+
+Return only a single complete JavaScript function declaration with the same name and parameter as the original physics step. Put any helpers inside that function. No HTML, Markdown fences, tests or explanation. The surrounding code below is read-only context.
+
+Read-only excerpts, separated by omitted code:
+  const START_ALT = 100.0;        // metres
+  const START_VEL = -8.0;         // m/s downward
+  const GRAV = 1.6;               // m/s^2 downward
+  const NET_ACC = 4.0;            // m/s^2 upward net when engine firing
+  const SUCCESS_SPEED = 2.0;      // m/s touchdown threshold
+
+// ...
+  const sim = {
+    alt: START_ALT,
+    vel: START_VEL,
+    time: 0,
+    ignitionAlt: 20.0,
+    engineFiring: false,
+    engineCut: false,
+    landed: false,
+    crashed: false,
+    outcome: null,       // 'success' | 'fail'
+    touchdownSpeed: 0,
+    running: false,
+    finished: false,
+    ignitionTime: 0,
+    phase: 'ready',      // ready | descend | engine | post
+    prevAttempt: null,   // ghost
+    ghostPath: [],
+    shake: 0,
+    shakeDecay: 0,
+    dust: [],
+    debris: [],
+    sparks: [],
+    explosion: [],
+    padGlow: 0,
+    engineFlame: 0,
+    flameSeed: 0,
+    lastImpactX: 0,
+    lastImpactY: 0,
+    impactTime: 0,
+    settleTimer: 0,
+    successTonePlayed: false,
+    failTonePlayed: false,
+  };
+
+// ...
+  function render(now){
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    timeAccum += dt;
+
+    // Update physics
+    if(sim.running){
+      // sub-step for stability
+      let remaining = dt;
+      const maxStep = 0.02;
+      while(remaining > 0){
+        const s = Math.min(maxStep, remaining);
+        stepSim(s);
+        remaining -= s;
+        if(sim.finished) break;
+      }
+
+// ...
+  function resetSim(keepPrev){
+    // Save previous attempt ghost
+    if(sim.finished){
+      sim.prevAttempt = { alt: sim.alt, ignitionAlt: sim.ignitionAlt, touchdownSpeed: sim.touchdownSpeed };
+    }
+    sim.alt = START_ALT;
+    sim.vel = START_VEL;
+    sim.time = 0;
+    sim.engineFiring = false;
+    sim.engineCut = false;
+    sim.landed = false;
+    sim.crashed = false;
+    sim.outcome = null;
+    sim.touchdownSpeed = 0;
+    sim.running = false;
+    sim.finished = false;
+    sim.phase = 'ready';
+    sim.padGlow = 0;
+    sim.shake = 0;
+    sim.dust = [];
+    sim.explosion = [];
+    sim.sparks = [];
+    sim.debris = [];
+    sim.settleTimer = 0;
+    sim.successTonePlayed = false;
+    sim.failTonePlayed = false;
+    stopEngineLoop();
+    launchBtn.disabled = false;
+    launchBtn.textContent = 'LAUNCH';
+    updateHUD();
+  }
+
+  function startMission(){
+    ensureAudio();
+    resetSim(false);
+    sim.running = true;
+    sim.phase = 'descend';
+    launchBtn.disabled = true;
+    launchBtn.textContent = 'DESCENT';
+    hideOverlay();
+    updateHUD();
+  }
+
+Original physics step to replace:
+  function stepSim(dt){
+    if(!sim.running || sim.finished) return;
+
+    sim.time += dt;
+
+    // Determine engine firing
+    if(!sim.engineCut && sim.alt <= sim.ignitionAlt && !sim.engineFiring){
+      sim.engineFiring = true;
+      sim.ignitionTime = sim.time;
+      sim.phase = 'engine';
+      playIgnition();
+      startEngineLoop();
+    }
+
+    // Acceleration
+    let acc;
+    if(sim.engineFiring && !sim.engineCut){
+      // Net upward acceleration 4 m/s^2
+      acc = NET_ACC; // upward
+    } else {
+      // Gravity only, downward
+      acc = -GRAV;
+    }
+
+    // Integrate with precise constant-acceleration equations
+    // We use analytic updates for each frame step.
+    const prevAlt = sim.alt;
+    const prevVel = sim.vel;
+
+    // v = v0 + a*t
+    // For downward velocity, we treat positive as upward.
+    // Our sim.vel is negative downward (starts -8).
+    // Let's define vel as vertical velocity (positive = upward).
+    // So initial vel = -8 (downward).
+    // Gravity acceleration = -1.6 (downward).
+    // Engine net acceleration = +4.0 (upward).
+    let a = acc; // positive upward or negative downward
+
+    // Update velocity
+    let newVel = prevVel + a * dt;
+    let newAlt = prevAlt + prevVel * dt + 0.5 * a * dt * dt;
+
+    // Check ground contact
+    if(newAlt <= 0){
+      // Find exact time to ground using quadratic: alt = 0
+      // 0.5*a*t^2 + prevVel*t + prevAlt = 0
+      let tHit = dt;
+      if(Math.abs(a) < 1e-9){
+        tHit = prevAlt > 0 ? prevAlt / Math.max(0.0001, -prevVel) : 0;
+      } else {
+        const disc = prevVel*prevVel - 2*a*prevAlt;
+        if(disc >= 0){
+          const t1 = (-prevVel - Math.sqrt(disc)) / a;
+          const t2 = (-prevVel + Math.sqrt(disc)) / a;
+          // choose smallest positive
+          const cands = [t1, t2].filter(t => t >= 0);
+          tHit = cands.length ? Math.min(...cands) : dt;
+        }
+      }
+      // clamp
+      if(tHit < 0) tHit = 0;
+      if(tHit > dt) tHit = dt;
+
+      const hitVel = prevVel + a * tHit;
+      const hitAlt = 0;
+
+      sim.alt = hitAlt;
+      sim.vel = hitVel;
+      sim.time += tHit;
+
+      // Evaluate touchdown speed
+      sim.touchdownSpeed = Math.abs(hitVel);
+      sim.landed = true;
+
+      if(sim.touchdownSpeed <= SUCCESS_SPEED){
+        sim.outcome = 'success';
+        sim.crashed = false;
+        sim.padGlow = 1.0;
+        sim.settleTimer = 0;
+        playSuccessTone();
+        sim.successTonePlayed = true;
+        // spawn gentle dust
+        spawnDust(0, 0, 18, Math.PI*0.9, true);
+      } else {
+        sim.outcome = 'fail';
+        sim.crashed = true;
+        sim.shake = 1.0;
+        sim.lastImpactX = 0;
+        sim.lastImpactY = 0;
+        sim.impactTime = sim.time;
+        playImpact();
+        playFailTone();
+        sim.failTonePlayed = true;
+        spawnExplosion(0, 0);
+      }
+      sim.engineFiring = false;
+      sim.engineCut = true;
+      stopEngineLoop();
+      sim.finished = true;
+      sim.running = false;
+      sim.phase = 'post';
+      showOverlay();
+      return;
+    }
+
+    sim.vel = newVel;
+    sim.alt = newAlt;
+
+    // Engine cutoff if upward velocity reaches zero (or becomes positive)
+    if(sim.engineFiring && !sim.engineCut){
+      if(sim.vel >= 0){
+        sim.engineFiring = false;
+        sim.engineCut = true;
+        stopEngineLoop();
+      }
+    }
+
+    // If engine cut and not firing, gravity resumes (already handled by acc logic)
+    // Check if engine was cut and we're falling again
+    if(sim.engineCut && !sim.engineFiring){
+      // already gravity-only
+    }
+  }
