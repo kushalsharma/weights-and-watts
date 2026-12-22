@@ -2,6 +2,8 @@
 
 Production `2026-12-22-claude-5-6-first-tests`. Watch the live stream: https://youtu.be/cFooc1APJjk
 
+Results page, with each model's finished video and the last picture it checked: https://claude.ai/artifact/CqnmdcnHssdgfwErsTDdgk
+
 Claude Opus 5.6 and Sonnet 5.6 launched on 21 December 2026. The next night both got the same six prompts, live, on the
 same machine. Each prompt went to both models at the same time, word for word, in separate locked folders. Extra-high
 effort in Claude Code 2.1.354. One prompt each and no follow-up messages.
