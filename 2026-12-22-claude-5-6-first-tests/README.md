@@ -61,8 +61,9 @@ These tests ran two at a time on one machine. That caused four problems. All fou
    conversation with one message saying our setup had closed its session. Test 5's times count working time only,
    before and after the cut. From then on each run sees only its own processes.
 
-Opus's time on test 4 also includes a first final render that ended in an error at about 91 minutes. It changed its
-atmosphere code and rendered again.
+Opus's time on test 4 also includes a first full render that it threw away. All 240 frames came out clean, but
+the render took 30 min 32 s and the prompt's limit was 30 minutes. It lowered two quality settings, checked that the
+frames looked the same, and rendered again in 23 min 31 s.
 
 ## What is in this folder
 
