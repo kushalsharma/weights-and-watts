@@ -8,7 +8,7 @@ Claude Opus 5.6 and Sonnet 5.6 launched on 21 December 2026. The next night both
 same machine. Each prompt went to both models at the same time, word for word, in separate locked folders. Extra-high
 effort in Claude Code 2.1.354. One prompt each and no follow-up messages.
 
-Tests 1 to 5 are here. Test 6 is added when it finishes.
+Tests 1 to 5 are here, and Opus 5.6's test 6. Sonnet 5.6's test 6 is added when it finishes.
 
 | Test | Prompt | | Sonnet 5.6 | Opus 5.6 |
 |---|---|---|---|---|
@@ -32,7 +32,10 @@ Tests 1 to 5 are here. Test 6 is added when it finishes.
 | | | Tool calls, files written | 255, 43 | 125, 34 |
 | | | API list price | $7.30 | $12.41 |
 | | | Delivered | Yes, a sandbox it named Ruin Bay | Yes, a sandbox it named Disaster Sandbox |
-| 6. Vertical 3D short | [prompt](prompts/06-vertical-3d-short.txt) | | To be added | To be added |
+| 6. Vertical 3D short | [prompt](prompts/06-vertical-3d-short.txt) | Time | Still running | 89 min 13 s |
+| | | Tool calls, files written | Still running | 135, 26 |
+| | | API list price | Still running | $6.43 |
+| | | Delivered | Still running | Yes, a 30-second vertical short |
 
 - **Time** runs from the moment the prompt was sent to the model's last words.
 - **API list price** is what the tokens each run used would cost at Anthropic's list prices. The runs themselves used a
@@ -71,6 +74,7 @@ atmosphere code and rendered again.
 | `test-3-animated-explainer/` | Each model's code for the film |
 | `test-4-cgi-shot-blender/` | Each model's Blender scripts and sound code |
 | `test-5-disaster-sandbox/` | Each model's sandbox as it left it. Each model's own README says how to start it |
+| `test-6-vertical-3d-short/` | Each model's Blender scripts, captions and sound code for the short |
 | [`records/`](records/) | One row for each run: time, tool calls, files, tokens and price |
 
 Inside each test, `sonnet-5-6/` and `opus-5-6/` hold what that model wrote. Nothing in them has been edited.
@@ -90,6 +94,7 @@ https://github.com/kushalsharma/weights-and-watts/releases/tag/2026-12-22-claude
 | `test-3-explainer-sonnet-5-6.mp4` | 3 | Sonnet 5.6 |
 | `test-4-cgi-shot-sonnet-5-6.mp4`, `test-4-cgi-shot-sonnet-5-6.blend` | 4 | Sonnet 5.6 |
 | `test-4-cgi-shot-opus-5-6.mp4`, `test-4-cgi-shot-opus-5-6.blend` | 4 | Opus 5.6 |
+| `test-6-vertical-short-opus-5-6.mp4` | 6 | Opus 5.6 |
 
 ## What it ran on
 
