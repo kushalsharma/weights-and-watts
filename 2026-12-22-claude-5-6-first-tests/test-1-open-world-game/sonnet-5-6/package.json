@@ -1,0 +1,10 @@
+{
+  "name": "starwake",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An endless open-world exploration game: relight the sky.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

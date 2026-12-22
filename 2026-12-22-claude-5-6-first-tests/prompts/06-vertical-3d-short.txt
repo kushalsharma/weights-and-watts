@@ -1,0 +1,3 @@
+Make a 30-second vertical video for YouTube Shorts, 1080×1920, 30 fps, MP4 with sound, in a blocky toy 3D style. Story: a delivery robot's last parcel of the night goes wrong three times before it reaches the right door. Tell it with clear staging, big readable captions, comic timing, music and sound effects. Render the final file as short.mp4. When it's done, give me the file name and the caption text.
+
+This machine is Linux with a 10-core Intel i9, 53 GB of RAM and an RTX 3060 with 12 GB. Node, Python, ffmpeg, g++, Blender and Chrome are installed, and you can install packages. Make every model, texture, image and sound yourself in code: download no assets.

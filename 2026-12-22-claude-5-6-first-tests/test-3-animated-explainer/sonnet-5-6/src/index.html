@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+addEventListener('error', e => fetch('/log', {method:'POST', body: String(e.message) + ' @' + e.lineno}));
+addEventListener('unhandledrejection', e => fetch('/log', {method:'POST', body: 'rejection: ' + (e.reason && e.reason.stack || e.reason)}));
+</script>
+<script src="/src/scene.js"></script>
+</body></html>

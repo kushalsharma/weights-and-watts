@@ -14,8 +14,11 @@ Code, prompts and measured numbers from [Weights & Watts](https://www.youtube.co
 | 10 | [`ep10-qwen4-watches-video/`](ep10-qwen4-watches-video/) | Qwen4-35B-A3B on the same RTX 3060 12 GB, now reading video: Qwen's update to the draft layer (90.9 to about 100 tokens a second), the video Strata drops without a word, the open pull request that adds video built with our three fixes (reading on the card, each video read once, uploaded once), what a second of video costs in tokens, and a skill that walks a coding agent through the video build |
 | 11 | [`ep11-qwen4-makes-an-anime/`](ep11-qwen4-makes-an-anime/) | Qwen4-35B-A3B and HyperFlow H3 Flash on the same RTX 3060 12 GB: Strata lends card memory for each shot, and Qwen4 in OpenCode runs an anime shoot. What sharing the card costs each model, the run, and a script and skill for sharing a card |
 | 12 | [`ep12-last-burn/`](ep12-last-burn/) | DeepSeek V4.1 Flash and Qwen4-35B-A3B on the same RTX 3060 12 GB, with the same prompt: a lunar landing game in one HTML file. What each took to write it, the bugs in the flight code, one repair try each, and 7,098 test flights for each repair. With every game, the prompts and the test programs |
+| 22 Dec 2026 | [`2026-12-22-claude-5-6-first-tests/`](2026-12-22-claude-5-6-first-tests/) | Claude Opus 5.6 and Sonnet 5.6, the day after launch: six prompts, both models at once on the same machine, live. An open-world game in three.js, a VFX shot from a C++ renderer, an animated explainer, a CGI shot in Blender, a disaster sandbox and a vertical 3D short. What each took, what it cost at API list prices, every file each model wrote, and the finished videos |
 
 Each folder has its own README, which covers everything from installing to reading the results.
+
+From 22 December 2026 a folder is named by the date its work was made, then a short name. That name never changes, and a video's finished files are attached to a release with the same name.
 
 This repository holds code, prompts, settings and numbers. It holds no model weights and no generated pictures or audio: the scripts fetch the weights from the makers' own pages, and those come under the makers' own licences. Episodes 4, 5, 6 and 12 also hold the text, the web pages and the code the language models wrote, since those are their results.
 

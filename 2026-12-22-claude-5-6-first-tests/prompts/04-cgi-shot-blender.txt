@@ -1,0 +1,3 @@
+Using Blender from the command line, build and render a 10-second CGI shot at 1920×1080, 24 fps: a small robot waters a single plant on the windowsill of an abandoned greenhouse at sunrise, while the camera slowly pushes in. I want believable materials, glass, dust in the light, and animation with weight. Render it to shot.mp4 and save the .blend file. Keep the final render under 30 minutes on this machine. When it's done, give me the file names.
+
+This machine is Linux with a 10-core Intel i9, 53 GB of RAM and an RTX 3060 with 12 GB. Node, Python, ffmpeg, g++, Blender and Chrome are installed, and you can install packages. Make every model, texture, image and sound yourself in code: download no assets.
