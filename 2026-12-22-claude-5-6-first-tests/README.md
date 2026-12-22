@@ -8,7 +8,7 @@ Claude Opus 5.6 and Sonnet 5.6 launched on 21 December 2026. The next night both
 same machine. Each prompt went to both models at the same time, word for word, in separate locked folders. Extra-high
 effort in Claude Code 2.1.354. One prompt each and no follow-up messages.
 
-Tests 1 to 5 are here, and Opus 5.6's test 6. Sonnet 5.6's test 6 is added when it finishes.
+All six tests are here.
 
 | Test | Prompt | | Sonnet 5.6 | Opus 5.6 |
 |---|---|---|---|---|
@@ -32,10 +32,10 @@ Tests 1 to 5 are here, and Opus 5.6's test 6. Sonnet 5.6's test 6 is added when 
 | | | Tool calls, files written | 255, 43 | 125, 34 |
 | | | API list price | $7.30 | $12.41 |
 | | | Delivered | Yes, a sandbox it named Ruin Bay | Yes, a sandbox it named Disaster Sandbox |
-| 6. Vertical 3D short | [prompt](prompts/06-vertical-3d-short.txt) | Time | Still running | 89 min 13 s |
-| | | Tool calls, files written | Still running | 135, 26 |
-| | | API list price | Still running | $6.43 |
-| | | Delivered | Still running | Yes, a 30-second vertical short |
+| 6. Vertical 3D short | [prompt](prompts/06-vertical-3d-short.txt) | Time | 133 min 39 s | 89 min 13 s |
+| | | Tool calls, files written | 1,057, 22 | 135, 26 |
+| | | API list price | $4.52 | $6.43 |
+| | | Delivered | Yes, a 30-second vertical short | Yes, a 30-second vertical short |
 
 - **Time** runs from the moment the prompt was sent to the model's last words.
 - **API list price** is what the tokens each run used would cost at Anthropic's list prices. The runs themselves used a
@@ -94,6 +94,7 @@ https://github.com/kushalsharma/weights-and-watts/releases/tag/2026-12-22-claude
 | `test-3-explainer-sonnet-5-6.mp4` | 3 | Sonnet 5.6 |
 | `test-4-cgi-shot-sonnet-5-6.mp4`, `test-4-cgi-shot-sonnet-5-6.blend` | 4 | Sonnet 5.6 |
 | `test-4-cgi-shot-opus-5-6.mp4`, `test-4-cgi-shot-opus-5-6.blend` | 4 | Opus 5.6 |
+| `test-6-vertical-short-sonnet-5-6.mp4` | 6 | Sonnet 5.6 |
 | `test-6-vertical-short-opus-5-6.mp4` | 6 | Opus 5.6 |
 
 ## What it ran on
