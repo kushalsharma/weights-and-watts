@@ -7,3 +7,5 @@ test,model,time_prompt_to_last_words,tool_calls,files_written,output_tokens,inpu
 3,Opus 5.6,31:51,120,18,136460,66,4307984,227598,5.41,no,"Last words at 31:51 with its renders still running. Our test setup closed its session at 77:45, before the film was put together. Not a fair result"
 4,Sonnet 5.6,60:11,642,262,208858,144,14810573,292165,4.74,yes,shot.mp4 and shot.blend
 4,Opus 5.6,116:41,147,29,163065,104,8490153,257871,7.02,yes,shot.mp4 and shot.blend. Includes about 19 minutes waiting for the shared card and a first render that failed
+5,Sonnet 5.6,59:21,255,43,326979,210,18700972,539798,7.30,yes,"A sandbox it named Ruin Bay. Cut at 49:23 when our test setup stopped, reopened with one message, 9:57 more"
+5,Opus 5.6,51:52,125,34,311422,110,9759151,528455,12.41,yes,"A sandbox it named Disaster Sandbox. Cut at 49:24 when our test setup stopped, reopened with one message, 2:27 more"

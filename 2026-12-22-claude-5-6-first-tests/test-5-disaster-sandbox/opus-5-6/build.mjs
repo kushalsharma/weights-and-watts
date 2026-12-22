@@ -1,0 +1,10 @@
+import { build } from 'esbuild';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), src = (f) => path.join(here, 'src', f), out = path.join(here, 'dist');
+rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
+await build({ entryPoints: { main: src('main.js'), 'physics.worker': src('sim/physics.worker.js'), 'water.worker': src('sim/water.worker.js'), 'synth.worker': src('audio/synth.worker.js') }, outdir: out, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', logLevel: 'warning' });
+cpSync(src('index.html'), path.join(out, 'index.html')); cpSync(src('style.css'), path.join(out, 'style.css'));
+cpSync(path.join(here, 'node_modules/jolt-physics/dist/jolt-physics.multithread.wasm-compat.js'), path.join(out, 'jolt-physics.multithread.wasm-compat.js'));
+console.log('Built dist/');

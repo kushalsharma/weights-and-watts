@@ -8,7 +8,7 @@ Claude Opus 5.6 and Sonnet 5.6 launched on 21 December 2026. The next night both
 same machine. Each prompt went to both models at the same time, word for word, in separate locked folders. Extra-high
 effort in Claude Code 2.1.354. One prompt each and no follow-up messages.
 
-Tests 1 to 4 are here. Tests 5 and 6 are added as they finish.
+Tests 1 to 5 are here. Test 6 is added when it finishes.
 
 | Test | Prompt | | Sonnet 5.6 | Opus 5.6 |
 |---|---|---|---|---|
@@ -28,7 +28,10 @@ Tests 1 to 4 are here. Tests 5 and 6 are added as they finish.
 | | | Tool calls, files written | 642, 262 | 147, 29 |
 | | | API list price | $4.74 | $7.02 |
 | | | Delivered | Yes, a 10-second shot and its Blender file | Yes, a 10-second shot and its Blender file |
-| 5. Real-time disaster sandbox | [prompt](prompts/05-disaster-sandbox.txt) | | To be added | To be added |
+| 5. Real-time disaster sandbox | [prompt](prompts/05-disaster-sandbox.txt) | Time | 59 min 21 s | 51 min 52 s |
+| | | Tool calls, files written | 255, 43 | 125, 34 |
+| | | API list price | $7.30 | $12.41 |
+| | | Delivered | Yes, a sandbox it named Ruin Bay | Yes, a sandbox it named Disaster Sandbox |
 | 6. Vertical 3D short | [prompt](prompts/06-vertical-3d-short.txt) | | To be added | To be added |
 
 - **Time** runs from the moment the prompt was sent to the model's last words.
@@ -38,7 +41,7 @@ Tests 1 to 4 are here. Tests 5 and 6 are added as they finish.
 
 ## Read this before you compare the two
 
-These tests ran two at a time on one machine. That caused three problems. All three are ours, not the models'.
+These tests ran two at a time on one machine. That caused four problems. All four are ours, not the models'.
 
 1. **The two runs could see each other.** Each run was locked to its own folder, but both shared the machine's local
    ports and its one graphics card. In test 1, Sonnet's server found its port taken, moved to the next one, and its
@@ -49,6 +52,11 @@ These tests ran two at a time on one machine. That caused three problems. All th
    renders, so Opus never put its film together. Its code is here. Its film is not.
 3. **Frame rates and render times were measured on a shared machine.** Each model timed its own work while the other
    model, and the live stream's encoder, were using the same processor and card.
+4. **Test 5 was cut once and reopened.** At 49 minutes Sonnet ended a test of its own start script by stopping every
+   process with its server's command line. Our test setup's main program had the same command line and a run could
+   see every process on the machine, so it stopped too, and both runs ended with it. We reopened each run in its own
+   conversation with one message saying our setup had closed its session. Test 5's times count working time only,
+   before and after the cut. From then on each run sees only its own processes.
 
 Opus's time on test 4 also includes a first final render that ended in an error at about 91 minutes. It changed its
 atmosphere code and rendered again.
@@ -62,6 +70,7 @@ atmosphere code and rendered again.
 | `test-2-vfx-shot-cpp-renderer/` | Each model's renderer, its sound code and its build script |
 | `test-3-animated-explainer/` | Each model's code for the film |
 | `test-4-cgi-shot-blender/` | Each model's Blender scripts and sound code |
+| `test-5-disaster-sandbox/` | Each model's sandbox as it left it. Each model's own README says how to start it |
 | [`records/`](records/) | One row for each run: time, tool calls, files, tokens and price |
 
 Inside each test, `sonnet-5-6/` and `opus-5-6/` hold what that model wrote. Nothing in them has been edited.

@@ -1,0 +1,17 @@
+{
+  "name": "disaster-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "jolt-physics": "1.1",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}

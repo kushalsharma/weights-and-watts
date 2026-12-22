@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disaster Sandbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313202b'/%3E%3Cpath d='M27 5 15 13' stroke='%23ffb25e' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17' r='7' fill='%23ff6a2b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D city. Click to trigger the selected disaster."></canvas>
+<div id="load"><div class="load-in"><h1>Disaster Sandbox</h1><p id="load-msg">Starting</p><div class="bar"><i id="load-bar"></i></div></div></div>
+<div id="ui" hidden>
+  <p id="hint" role="status"></p>
+  <div id="dock">
+    <div class="grp"><label class="sl" for="power"><span>Power</span><input id="power" type="range" min="0" max="1" step="0.01" value="0.5"></label></div>
+    <div class="grp tools" role="radiogroup" aria-label="Disaster"></div>
+    <div class="grp"><button id="slow" class="btn" aria-pressed="false" title="Slow motion (Space)"></button><label class="sl" for="speed"><span id="speed-l">Speed 1×</span><input id="speed" type="range" min="0" max="1" step="0.01" value="1"></label></div>
+    <div class="grp"><button id="rebuild" class="btn wide" title="Rebuild the city (R)"></button><button id="sound" class="btn" title="Sound (M)"></button><button id="tod" class="btn" title="Time of day (T)"></button><button id="help" class="btn" title="Controls (H)"></button></div>
+  </div>
+  <div id="keys" hidden>
+    <h2>Controls</h2>
+    <dl>
+      <dt>Click</dt><dd>Trigger the selected disaster there</dd>
+      <dt>1 2 3 4</dt><dd>Meteor, earthquake, tornado, tsunami</dd>
+      <dt>Drag</dt><dd>Orbit around the point you grabbed</dd>
+      <dt>Right-drag</dt><dd>Look around</dd>
+      <dt>Shift-drag</dt><dd>Slide the view (middle-drag works too)</dd>
+      <dt>Wheel</dt><dd>Move towards the cursor</dd>
+      <dt>W A S D</dt><dd>Fly, with Q and E for down and up, Shift for speed</dd>
+      <dt>Space</dt><dd>Slow motion on or off</dd>
+      <dt>[ ]</dt><dd>Slow motion speed</dd>
+      <dt>P</dt><dd>Pause (you can still fly)</dd>
+      <dt>R</dt><dd>Rebuild the city</dd>
+      <dt>− +</dt><dd>Power</dd>
+      <dt>T</dt><dd>Day, sunset, night</dd>
+      <dt>M</dt><dd>Sound</dd>
+      <dt>C</dt><dd>Reset the camera</dd>
+      <dt>U</dt><dd>Hide the interface</dd>
+      <dt>I</dt><dd>Performance readout</dd>
+    </dl>
+  </div>
+  <output id="stats" hidden></output>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
