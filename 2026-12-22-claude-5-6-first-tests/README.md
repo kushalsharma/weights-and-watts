@@ -1,6 +1,9 @@
 # Claude Opus 5.6 and Sonnet 5.6: first tests
 
-Production `2026-12-22-claude-5-6-first-tests`. Watch the live stream: https://youtu.be/cFooc1APJjk
+Production `2026-12-22-claude-5-6-first-tests`.
+
+- Watch the film: https://youtu.be/5bTGCJwK1iA
+- Watch the live stream: https://youtu.be/cFooc1APJjk
 
 Results page, with each model's finished video and the last picture it checked: https://claude.ai/artifact/CqnmdcnHssdgfwErsTDdgk
 
